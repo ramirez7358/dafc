@@ -29,7 +29,7 @@ test('Lectura pública sin proveedor; capturas desktop y móvil', async ({ page 
   await expect(page.getByTestId('project-2')).toContainText('Fallida');
   await go(page, '/tesoreria');
   await expect(page.getByRole('button', { name: 'Ejecutar pago', exact: true, includeHidden: true })).toBeDisabled();
-  await page.getByRole('button', { name: 'Conectar wallet' }).click();
+  await page.getByRole('button', { name: 'Conectar cuenta', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('No se detectó wallet');
   await page.screenshot({ path: 'test-results/public-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -40,8 +40,8 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
   await wallet(page); await page.goto('/tesoreria');
   await expect(page.getByTestId('free')).toHaveText('530');
   await choose(page, 4);
-  await revealForm(page, 'Depositar tokens mock');
-  const depositForm = page.getByRole('form', { name: 'Depositar tokens mock', exact: true });
+  await revealForm(page, 'Depositar tokens');
+  const depositForm = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   await depositForm.getByLabel('Importe del depósito', { exact: true }).fill('12.345678');
   await depositForm.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   await depositForm.getByRole('button', { name: 'Autorizar depósito', exact: true }).click(); await confirmed(page);
@@ -67,7 +67,7 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
   } finally { await client.request({ method: 'anvil_setAutomine' as never, params: [true] as never }); }
   await expect(page.getByTestId('free')).toHaveText('542.345678');
   // Deliberately insufficient execution gas: a mined revert, accounting unchanged.
-  await revealForm(page, 'Depositar tokens mock');
+  await revealForm(page, 'Depositar tokens');
   await depositForm.getByLabel('Importe del depósito', { exact: true }).fill('1');
   await depositForm.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   await depositForm.getByRole('button', { name: 'Autorizar depósito', exact: true }).click(); await confirmed(page);
@@ -95,15 +95,15 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
   await payment.getByRole('button', { name: 'Revisar pago', exact: true }).click();
   await expect(payment.getByRole('alert')).toContainText('LimitExceeded');
   await expect(payment.getByRole('button', { name: 'Ejecutar pago', exact: true })).toBeDisabled();
-  await expect(page.getByTestId('budget-Cancha')).toHaveText('100 mock');
+  await expect(page.getByTestId('budget-Cancha')).toHaveText('100 MOCK');
   await submit(page, 'Pagar desde presupuesto', { 'Destinatario del pago': beneficiary, 'Importe del pago': '10' }, 'Ejecutar pago');
-  await expect(page.getByTestId('budget-Cancha')).toHaveText('90 mock');
+  await expect(page.getByTestId('budget-Cancha')).toHaveText('90 MOCK');
   await choose(page, 0);
   await propose(page, 'proposeRevokeDelegate', 'Revocar delegación', { 'Cuenta de la acción': manifest.accounts.tesorero }, 'Cancha');
   await enact(page);
   await choose(page, 3);
   await expect(page.getByRole('button', { name: 'Ejecutar pago', exact: true, includeHidden: true })).toBeDisabled();
-  await expect(page.getByText('Cuenta sin permiso de gasto vigente.')).toBeVisible();
+  await expect(page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Tu permiso de gasto' }) }).getByText(/Cuenta sin permiso de gasto vigente/)).toBeVisible();
   // Two campaigns funded and refunded entirely through UI transactions.
   await choose(page, 0);
   await propose(page, 'proposeCreateProject', 'Crear campaña', { 'Beneficiario fijo': beneficiary, 'Meta exacta': '10', 'Vencimiento (hora local)': await future() });

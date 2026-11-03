@@ -85,10 +85,10 @@ test('Traductor: precisión, enteros no monetarios, fallback y vínculos inexist
 
 test('Teclado público/consejero/operador: panel, errores, retorno y reflujo', async ({ page }) => {
   await wallet(page); await page.goto('/tesoreria'); await choose(page, 0);
-  const panel = page.getByText('Preparar pago desde presupuesto', { exact: true });
-  await panel.focus(); await panel.press('Enter');
-  await page.keyboard.press('Escape'); await expect(panel).toBeFocused();
-  await expect(panel.locator('..')).not.toHaveAttribute('open');
+  const panel = page.getByRole('button', { name: 'Preparar pago', exact: true });
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Proponer presupuesto' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Proponer permiso de gasto' })).toBeVisible();
   await go(page, '/consejo');
   const council = page.getByText('Preparar propuesta del consejo', { exact: true });
   await council.focus(); await council.press('Enter');
@@ -112,14 +112,20 @@ test('Teclado público/consejero/operador: panel, errores, retorno y reflujo', a
   const id = (parseEventLogs({ abi: gov.abi, logs: proposed.logs, eventName: 'OperationProposed' })[0].args as { id: string }).id;
   await write('approve', [id]); await write('approve', [id], manifest.accounts.secretario); await write('execute', [id]);
   await go(page, '/tesoreria'); await choose(page, 3);
+  await page.getByRole('button', { name: 'Información', exact: true }).click();
   const addressSummary = page.getByText('Dirección completa de la wallet', { exact: true });
   await addressSummary.focus(); await addressSummary.press('Enter');
   await expect(addressSummary.locator('..').locator('code')).toHaveText(manifest.accounts.tesorero);
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).click();
   await page.setViewportSize({ width: 320, height: 844 });
   await panel.focus(); await panel.press('Enter');
   await expect(page.getByRole('combobox', { name: 'Categoría del pago', exact: true })).toBeFocused();
   await page.keyboard.press('Escape'); await expect(panel).toBeFocused();
-  const permissions = page.getByText('Delegaciones e historial de permisos', { exact: true });
+  const budgetPayment = page.getByRole('button', { name: 'Preparar pago para Cancha' });
+  await budgetPayment.click();
+  await expect(page.getByRole('combobox', { name: 'Categoría del pago', exact: true })).toHaveValue(manifest.categories.Cancha);
+  await page.keyboard.press('Escape'); await expect(budgetPayment).toBeFocused();
+  const permissions = page.getByText('Ver historial de permisos', { exact: true });
   await permissions.focus(); await permissions.press('Enter');
   await fits(page);
   await expect(page.locator('table').locator('code').first()).toBeVisible();

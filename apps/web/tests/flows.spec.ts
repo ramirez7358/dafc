@@ -19,8 +19,8 @@ async function approve(value: bigint) {
 
 test('Depósito guiado: cancelaciones, importe modificado, autorización exacta, navegación y saldos/eventos', async ({ page }) => {
   await wallet(page); await page.goto('/tesoreria'); await choose(page, 4);
-  await revealForm(page, 'Depositar tokens mock');
-  const form = page.getByRole('form', { name: 'Depositar tokens mock', exact: true });
+  await revealForm(page, 'Depositar tokens');
+  const form = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   const field = form.getByLabel('Importe del depósito', { exact: true });
   for (const invalid of ['1,25', '1.0000001', '1e3', '0', '1,000.00']) {
     await field.fill(invalid); await form.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
@@ -39,7 +39,7 @@ test('Depósito guiado: cancelaciones, importe modificado, autorización exacta,
   await expect(form.locator('.flow-review')).toContainText('1 confirmación');
   await field.fill('3.123456'); await expect(form.getByRole('button', { name: 'Depositar', exact: true })).toBeDisabled();
   await form.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
-  await expect(form.locator('.flow-review')).toContainText('Autorización actual: 2.123456 mock');
+  await expect(form.locator('.flow-review')).toContainText('Autorización actual: 2.123456 MOCK');
   await form.getByRole('button', { name: 'Autorizar depósito', exact: true }).click(); await confirmed(page);
   await expect(form.getByRole('button', { name: 'Depositar', exact: true })).toBeEnabled();
   expect(await allowance()).toBe(3123456n);
@@ -47,7 +47,7 @@ test('Depósito guiado: cancelaciones, importe modificado, autorización exacta,
   await form.getByRole('button', { name: 'Depositar', exact: true }).click();
   await expect(page.getByTestId('transaction')).toContainText('Cancelada antes del envío');
   expect(await allowance()).toBe(3123456n);
-  await go(page, '/campanas'); await go(page, '/tesoreria'); await revealForm(page, 'Depositar tokens mock');
+  await go(page, '/campanas'); await go(page, '/tesoreria'); await revealForm(page, 'Depositar tokens');
   await expect(field).toHaveValue('3.123456');
   await expect(form.getByRole('button', { name: 'Autorizar depósito', exact: true })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/deposit-review.png', fullPage: true });
@@ -67,8 +67,8 @@ test('Depósito guiado: cancelaciones, importe modificado, autorización exacta,
 
 test('Allowance suficiente/insuficiente y cambio cuenta/red invalidan revisión sin reutilizar autorización', async ({ page }) => {
   await approve(5000000n);
-  await wallet(page); await page.goto('/tesoreria'); await choose(page, 4); await revealForm(page, 'Depositar tokens mock');
-  const form = page.getByRole('form', { name: 'Depositar tokens mock', exact: true });
+  await wallet(page); await page.goto('/tesoreria'); await choose(page, 4); await revealForm(page, 'Depositar tokens');
+  const form = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   const field = form.getByLabel('Importe del depósito', { exact: true });
   await field.fill('4'); await form.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   await expect(form.locator('.flow-review')).toContainText('1 confirmación');
@@ -78,16 +78,16 @@ test('Allowance suficiente/insuficiente y cambio cuenta/red invalidan revisión 
   await form.getByRole('button', { name: 'Depositar', exact: true }).click();
   await expect(form.getByRole('alert')).toContainText('autorización actual no alcanza');
   await expect(form.getByRole('button', { name: 'Autorizar depósito', exact: true })).toBeVisible();
-  await choose(page, 6); await revealForm(page, 'Depositar tokens mock');
+  await choose(page, 6); await revealForm(page, 'Depositar tokens');
   await expect(field).toHaveValue(''); await expect(form.locator('.flow-review')).toHaveCount(0);
-  await choose(page, 4); await revealForm(page, 'Depositar tokens mock');
+  await choose(page, 4); await revealForm(page, 'Depositar tokens');
   await expect(field).toHaveValue(''); await field.fill('1');
   await form.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   await page.evaluate(() => (window as any).walletTest.chain('0x1'));
   await expect(page.getByRole('alert')).toContainText('Red incorrecta');
   await page.evaluate(() => (window as any).walletTest.chain('0x7a69'));
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await revealForm(page, 'Depositar tokens mock');
+  await revealForm(page, 'Depositar tokens');
   await expect(field).toHaveValue(''); await expect(form.locator('.flow-review')).toHaveCount(0);
   await field.fill('1'); await form.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   await form.getByRole('button', { name: 'Depositar', exact: true }).click(); await confirmed(page);
@@ -110,11 +110,11 @@ test('Pago revisado: dirección completa, límite, presupuesto insuficiente y ef
   await form.getByLabel('Importe del pago').fill('10');
   await form.getByRole('button', { name: 'Revisar pago', exact: true }).click();
   await expect(form.locator('.flow-review')).toContainText(manifest.accounts.beneficiario);
-  await expect(form).toContainText('límite por pago: 1000 mock');
+  await expect(form.locator('.payment-breakdown')).toContainText('Límite por pago1000 MOCK');
   await page.screenshot({ path: 'test-results/payment-review.png', fullPage: true });
   const before = await client.readContract({ ...token, functionName: 'balanceOf', args: [manifest.accounts.beneficiario] }) as bigint;
   await form.getByRole('button', { name: 'Ejecutar pago', exact: true }).click(); await confirmed(page);
-  await expect(page.getByTestId('budget-Cancha')).toHaveText('90 mock');
+  await expect(page.getByTestId('budget-Cancha')).toHaveText('90 MOCK');
   expect(await client.readContract({ ...token, functionName: 'balanceOf', args: [manifest.accounts.beneficiario] })).toBe(before + 10000000n);
 });
 
@@ -143,10 +143,10 @@ test('Aporte guiado: sobreaporte y saldo insuficiente se bloquean antes de autor
   await expect(page.getByTestId('project-3')).toContainText('Financiada');
   await expect(page.getByTestId('obligations')).toHaveText('10');
   expect(await projectAllowance()).toBe(0n);
-  await go(page, '/tesoreria'); await revealForm(page, 'Depositar tokens mock');
-  const deposit = page.getByRole('form', { name: 'Depositar tokens mock', exact: true });
+  await go(page, '/tesoreria'); await revealForm(page, 'Depositar tokens');
+  const deposit = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   await deposit.getByLabel('Importe del depósito', { exact: true }).fill('999999999999');
   await deposit.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
-  await expect(deposit.getByRole('alert')).toContainText('Saldo mock insuficiente');
+  await expect(deposit.getByRole('alert')).toContainText('Saldo insuficiente');
   await expect(deposit.getByRole('button', { name: 'Autorizar depósito', exact: true })).toHaveCount(0);
 });

@@ -53,7 +53,7 @@ export async function confirmed(page: Page) {
   if (previous) await expect(hash).not.toHaveText(previous);
   await expect(tx).toContainText('Transacción confirmada.');
   await expect(hash).toHaveText(/^0x[0-9a-fA-F]{64}$/);
-  await expect(page.getByRole('button', { name: 'Actualizar estado', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Actualizar estado', exact: true, includeHidden: true })).toBeEnabled();
   lastConfirmed.set(page, (await hash.textContent())!);
 }
 export async function submit(page: Page, form: string, fields: Record<string, string>, button: string) {
@@ -98,6 +98,8 @@ export async function enact(page: Page) {
 
 export async function go(page: Page, path: string) {
   if (new URL(page.url()).pathname === path) return;
+  const depositDialog = page.getByRole('dialog', { name: 'Depositar tokens', exact: true });
+  if (await depositDialog.isVisible()) await depositDialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
   if (!['/', '/tesoreria', '/consejo', '/socios', '/campanas', '/consultas', '/actividad'].includes(path)) {
     await page.evaluate(async path => { window.history.pushState(null, '', path); window.dispatchEvent(new PopStateEvent('popstate')); }, path);
     await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search).toBe(path); return;
@@ -114,6 +116,10 @@ export async function revealForm(page: Page, name: string) {
   if (campaign) await go(page, `/campanas/${campaign[1]}`);
   const form = page.locator(`form[aria-label="${name}"]`);
   await form.waitFor({ state: 'attached' });
+  if (!await form.isVisible()) {
+    const trigger = { 'Depositar tokens': 'Depositar tokens', 'Pagar desde presupuesto': 'Preparar pago' }[name];
+    if (trigger) await page.getByRole('button', { name: trigger, exact: true }).click();
+  }
   const panels = form.locator('xpath=ancestor::details');
   for (const panel of await panels.all()) if (!await panel.getAttribute('open').then(v => v !== null)) await panel.locator(':scope > summary').click();
 }

@@ -137,7 +137,7 @@ export interface Snapshot {
   monthly?: { fee: bigint; period: bigint; start: bigint; end: bigint; graceDays: number };
   responsesAvailable: boolean; responses: CouncilResponse[];
   votingAvailable: boolean; consultations: Consultation[]; lastOpenedAt: bigint;
-  lineage: number; blockHash: string; instance: string; block: bigint; timestamp: bigint; decimals: number; events: ActivityEvent[]; members: Member[]; delegations: Delegation[]; operations: Operation[]; projects: Project[];
+  lineage: number; blockHash: string; instance: string; block: bigint; timestamp: bigint; decimals: number; tokenSymbol: string; events: ActivityEvent[]; members: Member[]; delegations: Delegation[]; operations: Operation[]; projects: Project[];
   threshold: number; version: bigint; council: boolean; member: boolean; walletBalance: bigint;
   treasury: { balance: bigint; accounted: bigint; reserved: bigint; free: bigint; surplus: bigint; paused: boolean; budgets: { name: string; id: Hex; remaining: bigint }[] };
   campaigns: { balance: bigint; obligations: bigint; surplus: bigint; paused: boolean };
@@ -164,8 +164,8 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
       async number => (await client.getBlock({ blockNumber: number })).hash,
       (from, to) => eventsThrough(to, from), options.rebuild);
     const events = prepared.events;
-    const [decimals, threshold, version, balance, accounted, reserved, free, surplus, paused, projectBalance, obligations, projectSurplus, projectsPaused, walletBalance] = await Promise.all([
-      at<number>('MockToken', 'decimals'), at<number>('ClubGovernance', 'threshold'), at<bigint>('ClubGovernance', 'councilVersion'),
+    const [decimals, tokenSymbol, threshold, version, balance, accounted, reserved, free, surplus, paused, projectBalance, obligations, projectSurplus, projectsPaused, walletBalance] = await Promise.all([
+      at<number>('MockToken', 'decimals'), at<string>('MockToken', 'symbol'), at<number>('ClubGovernance', 'threshold'), at<bigint>('ClubGovernance', 'councilVersion'),
       at<bigint>('MockToken', 'balanceOf', [contracts.ClubTreasury.address]), at<bigint>('ClubTreasury', 'accountedFunds'), at<bigint>('ClubTreasury', 'totalReserved'), at<bigint>('ClubTreasury', 'freeFunds'), at<bigint>('ClubTreasury', 'externalSurplus'), at<boolean>('ClubTreasury', 'paused'),
       at<bigint>('MockToken', 'balanceOf', [contracts.CommunityProjects.address]), at<bigint>('CommunityProjects', 'totalObligations'), at<bigint>('CommunityProjects', 'externalSurplus'), at<boolean>('CommunityProjects', 'paused'), account ? at<bigint>('MockToken', 'balanceOf', [account]) : 0n,
     ]);
@@ -222,7 +222,7 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
       history.clear(); throw new InvalidSnapshotError('La cadena cambió durante la lectura. Actualizá el estado.');
     }
     prepared.commit();
-    return { monthly, lineage: history.lineage, blockHash: block.hash, instance, responsesAvailable, responses, votingAvailable, consultations, lastOpenedAt, block: block.number, timestamp: block.timestamp, decimals, threshold, version, events, members, delegations, operations, projects, walletBalance,
+    return { monthly, lineage: history.lineage, blockHash: block.hash, instance, responsesAvailable, responses, votingAvailable, consultations, lastOpenedAt, block: block.number, timestamp: block.timestamp, decimals, tokenSymbol, threshold, version, events, members, delegations, operations, projects, walletBalance,
       council: members.some(m => same(m.address, account) && m.council), member: members.some(m => same(m.address, account) && m.active),
       treasury: { balance, accounted, reserved, free, surplus, paused, budgets }, campaigns: { balance: projectBalance, obligations, surplus: projectSurplus, paused: projectsPaused } };
   } catch (error) {

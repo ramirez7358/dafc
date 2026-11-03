@@ -96,12 +96,12 @@ test('Reorganización a igual altura y retroceso reconstruyen sin mezclar histor
 test('Falla RPC conserva lectura marcada, bloquea escrituras y oculta cuenta previa; recuperación explícita', async ({ page }) => {
   test.skip(!!process.env.DAFC_READS_BASELINE);
   await wallet(page); await page.goto('/tesoreria'); await choose(page, 4);
-  await page.getByText('Depositar o autorizar tokens mock', { exact: true }).click();
+  await page.getByRole('button', { name: 'Depositar tokens', exact: true }).click();
   const previousFree = await page.getByTestId('free').textContent();
-  const form = page.getByRole('form', { name: 'Depositar tokens mock', exact: true });
+  const form = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   await form.getByLabel('Importe del depósito', { exact: true }).fill('1');
   await page.route('http://127.0.0.1:18545/', route => route.abort());
-  await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
+  await page.getByRole('button', { name: 'Actualizar estado', exact: true, includeHidden: true }).evaluate((button: HTMLButtonElement) => button.click());
   await expect(page.getByTestId('connection-status')).toContainText('Datos desactualizados');
   await expect(page.getByTestId('free')).toHaveText(previousFree!);
   await expect(form.getByRole('button', { name: 'Revisar depósito', exact: true })).toBeDisabled();
@@ -119,8 +119,7 @@ test('Falla RPC conserva lectura marcada, bloquea escrituras y oculta cuenta pre
   await page.evaluate(() => (window as unknown as { walletTest: { chain(s: string): void } }).walletTest.chain('0x1'));
   await expect(page.getByRole('alert')).toContainText('Red incorrecta');
   await expect(page.locator('.account-state')).toHaveAttribute('data-account', manifest.accounts.socioB);
-  await page.getByText('Depositar o autorizar tokens mock', { exact: true }).click();
-  await expect(form.getByRole('button', { name: 'Revisar depósito', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Depositar tokens', exact: true })).toBeDisabled();
   await page.evaluate(() => (window as unknown as { walletTest: { chain(s: string): void } }).walletTest.chain('0x7a69'));
   await expect(page.getByRole('alert')).toHaveCount(0);
   await go(page, '/actividad'); await expect(page.getByTestId('activity-event').first()).toBeVisible();
@@ -240,8 +239,8 @@ test('Un refresco durante preflight espera sin perder la autorización explícit
   test.skip(!!process.env.DAFC_READS_BASELINE);
   await client.waitForTransactionReceipt({ hash: await signer.writeContract({ ...token, chain: null, functionName: 'approve', args: [manifest.contracts.ClubTreasury.address, 0n] }) });
   await wallet(page); await page.goto('/tesoreria'); await choose(page, 4);
-  await page.getByText('Depositar o autorizar tokens mock', { exact: true }).click();
-  const form = page.getByRole('form', { name: 'Depositar tokens mock', exact: true });
+  await page.getByRole('button', { name: 'Depositar tokens', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   await form.getByLabel('Importe del depósito', { exact: true }).fill('1');
   await form.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   await expect(form.getByRole('button', { name: 'Autorizar depósito', exact: true })).toBeEnabled();
@@ -265,7 +264,7 @@ test('Un refresco durante preflight espera sin perder la autorización explícit
   try {
     await form.getByRole('button', { name: 'Autorizar depósito', exact: true }).click(); await waitingAllowance;
     holdSnapshot = true;
-    await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click(); await waitingSnapshot;
+    await page.getByRole('button', { name: 'Actualizar estado', exact: true, includeHidden: true }).evaluate((button: HTMLButtonElement) => button.click()); await waitingSnapshot;
     allow();
     // Give preflight a turn to reach Send while the shared snapshot remains in flight.
     await page.waitForTimeout(200); read(); await confirmed(page);
@@ -281,8 +280,8 @@ test('Refresco normal conserva controles utilizables y espera antes de firmar', 
   test.skip(!!process.env.DAFC_READS_BASELINE);
   await client.waitForTransactionReceipt({ hash: await signer.writeContract({ ...token, chain: null, functionName: 'approve', args: [manifest.contracts.ClubTreasury.address, 0n] }) });
   await wallet(page); await page.goto('/tesoreria'); await choose(page, 4);
-  await page.getByText('Depositar o autorizar tokens mock', { exact: true }).click();
-  const form = page.getByRole('form', { name: 'Depositar tokens mock', exact: true });
+  await page.getByRole('button', { name: 'Depositar tokens', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   await form.getByLabel('Importe del depósito', { exact: true }).fill('1');
   await form.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   const authorize = form.getByRole('button', { name: 'Autorizar depósito', exact: true }); await expect(authorize).toBeEnabled();
@@ -297,7 +296,7 @@ test('Refresco normal conserva controles utilizables y espera antes de firmar', 
     await route.continue();
   });
   try {
-    await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click(); await started;
+    await page.getByRole('button', { name: 'Actualizar estado', exact: true, includeHidden: true }).evaluate((button: HTMLButtonElement) => button.click()); await started;
     await expect(authorize).toBeEnabled();
     await authorize.click(); await page.waitForTimeout(200);
     expect(sends).toBe(0);
