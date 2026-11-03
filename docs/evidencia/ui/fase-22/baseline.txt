@@ -1,0 +1,910 @@
+
+> dafc@0.0.0 web:test
+> node scripts/local/test-dashboard.mjs --reads-only
+
+
+> dafc@0.0.0 demo:local
+> npm run demo:deploy && npm run demo:seed && npm run demo:export
+
+
+> dafc@0.0.0 demo:deploy
+> npm run contracts:build && node scripts/local/deploy.mjs
+
+
+> dafc@0.0.0 contracts:build
+> forge build --root contracts && node scripts/local/export-response-build.mjs
+
+No files changed, compilation skipped
+Warning: AST source not found for /Users/bramirez/Develop/dafc-starter/contracts/src/Dependencies.sol
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/ClubVoting.sol:75:17
+   │
+75 │     constructor(address governance_) {
+   │                 ━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/CommunityProjects.sol:60:17
+   │
+60 │     constructor(address governance_, IERC20 token_) {
+   │                 ━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+   ╭▸ contracts/src/CommunityProjects.sol:79:9
+   │
+79 │         nonReentrant
+   │         ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+   ╭▸ contracts/src/ClubVoting.sol:99:39
+   │
+99 │         if (nextConsultationId > 1 && block.timestamp < lastOpenedAt + OPENING_INTERVAL) {
+   │                                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+   ╭▸ contracts/src/CommunityProjects.sol:87:13
+   │
+87 │         if (deadline <= block.timestamp) revert InvalidDeadline();
+   │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubVoting.sol:118:13
+    │
+118 │         if (block.timestamp >= c.closesAt) revert Closed();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubVoting.sol:134:16
+    │
+134 │         return block.timestamp < _known(id).closesAt ? State.Open : State.Closed;
+    │                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubVoting.sol:139:13
+    │
+139 │         if (block.timestamp < c.closesAt) return Result.Pending;
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+   ╭▸ contracts/src/CommunityProjects.sol:93:60
+   │
+93 │     function setPaused(bool value) external onlyGovernance nonReentrant {
+   │                                                            ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/CommunityProjects.sol:109:13
+    │
+109 │         if (block.timestamp >= p.deadline) return State.Failed;
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[uninitialized-local]: local variable is read before being initialized
+   ╭▸ contracts/src/ClubRegistry.sol:45:16
+   │
+45 │         while (low < high) {
+   │                ━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/uninitialized-local
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/CommunityProjects.sol:128:13
+    │
+128 │         if (token.balanceOf(address(this)) != beforeBalance + amount) {
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+   ╭▸ contracts/src/ClubRegistry.sol:86:36
+   │
+86 │         if (account == address(0)) revert ZeroAddress();
+   │                                    ━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+   ╭▸ contracts/src/ClubRegistry.sol:87:32
+   │
+87 │         if (isMember[account]) revert AlreadyMember(account);
+   │                                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/CommunityProjects.sol:162:13
+    │
+162 │             token.balanceOf(address(this)) != beforeBalance - amount
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/CommunityProjects.sol:163:20
+    │
+163 │                 || token.balanceOf(recipient) != beforeRecipient + amount
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubGovernance.sol:115:13
+    │
+115 │         if (deadline <= block.timestamp) revert CommunityProjects.InvalidDeadline();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[unused-return]: return value of an external call is not used
+    ╭▸ contracts/src/ClubGovernance.sol:180:17
+    │
+180 │                 projects.createProject(p.beneficiary, p.goal, p.deadline);
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/unused-return
+
+warning[unused-return]: return value of an external call is not used
+    ╭▸ contracts/src/ClubGovernance.sol:276:13
+    │
+276 │             voting.openConsultation(p.title, p.uri, p.contentHash, p.durationDays);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/unused-return
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubGovernance.sol:400:13
+    │
+400 │         if (block.timestamp < c.closesAt) revert ResponseBeforeClose();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubGovernance.sol:407:17
+    │
+407 │             if (p.reviewAt <= block.timestamp || p.reviewAt > block.timestamp + 30 days) {
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubGovernance.sol:407:50
+    │
+407 │             if (p.reviewAt <= block.timestamp || p.reviewAt > block.timestamp + 30 days) {
+    │                                                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+    ╭▸ contracts/src/ClubGovernance.sol:477:62
+    │
+477 │             if (founder == address(0) || isCouncil[founder]) revert InvalidCouncil();
+    │                                                              ━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubGovernance.sol:576:13
+    │
+576 │         if (expiresAt <= block.timestamp) revert ClubTreasury.InvalidExpiry();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[reentrancy-no-eth]: external call can be reentered before `isCouncil` is updated
+    ╭▸ contracts/src/ClubGovernance.sol:801:50
+    │
+801 │             if (address(treasury) != address(0)) treasury.invalidateDelegations(op.replacement);
+    │                                                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-no-eth
+
+warning[reentrancy-no-eth]: external call can be reentered before `_status` is updated
+    ╭▸ contracts/src/ClubGovernance.sol:797:13
+    │
+797 │             registry.addMember(op.account);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-no-eth
+
+warning[reentrancy-no-eth]: external call can be reentered before `_status` is updated
+    ╭▸ contracts/src/ClubGovernance.sol:799:13
+    │
+799 │             registry.removeMember(op.account);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-no-eth
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:771:13
+    │
+771 │             emit OperationExecuted(id, msg.sender);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:777:13
+    │
+777 │             emit OperationExecuted(id, msg.sender);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:783:13
+    │
+783 │             emit OperationExecuted(id, msg.sender);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:789:13
+    │
+789 │             emit OperationExecuted(id, msg.sender);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:810:13
+    │
+810 │             emit CouncilReplaced(op.account, op.replacement, ++councilVersion);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:815:9
+    │
+815 │         emit OperationExecuted(id, msg.sender);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubGovernance.sol:896:13
+    │
+896 │         if (block.timestamp >= op.expiresAt) revert OperationExpired();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[missing-events-access-control]: `delegations` is changed without an event but is used for access control
+    ╭▸ contracts/src/ClubTreasury.sol:115:9
+    │
+115 │         delegations[spender][category] =
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/missing-events-access-control
+
+warning[missing-events-access-control]: `delegations` is changed without an event but is used for access control
+    ╭▸ contracts/src/ClubTreasury.sol:130:16
+    │
+130 │         delete delegations[spender][category];
+    │                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/missing-events-access-control
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/ClubTreasury.sol:77:17
+   │
+77 │     constructor(address governance_, IERC20 token_) {
+   │                 ━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+   ╭▸ contracts/src/ClubTreasury.sol:95:60
+   │
+95 │     function setPaused(bool value) external onlyGovernance nonReentrant {
+   │                                                            ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:104:9
+    │
+104 │         nonReentrant
+    │         ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubTreasury.sol:113:13
+    │
+113 │         if (expiresAt <= block.timestamp) revert InvalidExpiry();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:126:9
+    │
+126 │         nonReentrant
+    │         ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:136:77
+    │
+136 │     function invalidateDelegations(address spender) external onlyGovernance nonReentrant {
+    │                                                                             ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubTreasury.sol:144:32
+    │
+144 │         return d.limit != 0 && block.timestamp < d.expiresAt && registry.isMember(spender)
+    │                                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/ClubTreasury.sol:169:13
+    │
+169 │             token.balanceOf(address(this)) != beforeBalance - amount
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/ClubTreasury.sol:170:20
+    │
+170 │                 || token.balanceOf(recipient) != recipientBalance + amount
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/ClubTreasury.sol:187:13
+    │
+187 │         if (token.balanceOf(address(this)) != beforeBalance + amount) {
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:194:71
+    │
+194 │     function createCategory(bytes32 category) external onlyGovernance nonReentrant {
+    │                                                                       ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:204:9
+    │
+204 │         nonReentrant
+    │         ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:215:86
+    │
+215 │     function releaseBudget(bytes32 category, uint256 amount) external onlyGovernance nonReentrant {
+    │                                                                                      ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:227:9
+    │
+227 │         nonReentrant
+    │         ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:240:71
+    │
+240 │     function recognizeSurplus(uint256 amount) external onlyGovernance nonReentrant {
+    │                                                                       ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ contracts/test/ClubCouncilResponses.invariant.t.sol:54:64
+   │
+54 │         enact(g.proposeGrantDelegate(address(4), CATEGORY, 10, block.timestamp + 100 days));
+   │                                                                ━━━━━━━━━━━━━━━
+   ‡
+64 │         vm.warp(block.timestamp + 1 days);
+   │         ───────────────────────────────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ contracts/test/ClubCouncilResponses.invariant.t.sol:56:55
+   │
+56 │         enact(g.proposeCreateProject(address(8), 100, block.timestamp + 10));
+   │                                                       ━━━━━━━━━━━━━━━
+   ‡
+64 │         vm.warp(block.timestamp + 1 days);
+   │         ───────────────────────────────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+   ╭▸ contracts/test/ClubCouncilResponses.invariant.t.sol:64:17
+   │
+64 │         vm.warp(block.timestamp + 1 days);
+   │         ────────━━━━━━━━━━━━━━━────────── `vm.warp` changes this environment here
+   │
+   ├ help: capture it with `vm.getBlockTimestamp()` instead
+   ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/ClubCouncilResponses.invariant.t.sol:94:42
+    │
+ 94 │         uint256 review = decision == 3 ? block.timestamp + 1 days : 0;
+    │                                          ━━━━━━━━━━━━━━━
+    ‡
+115 │         if (stale) vm.warp(block.timestamp + 7 days);
+    │                    ───────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/ClubCouncilResponses.invariant.t.sol:115:28
+    │
+115 │         if (stale) vm.warp(block.timestamp + 7 days);
+    │                    ────────━━━━━━━━━━━━━━━────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/ClubPayments.t.sol:169:26
+    │
+169 │         uint256 expiry = block.timestamp + 100;
+    │                          ━━━━━━━━━━━━━━━
+    ‡
+177 │         vm.warp(expiry - 1);
+    │         ─────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/ClubPayments.t.sol:285:26
+    │
+285 │         uint256 expiry = block.timestamp + 100;
+    │                          ━━━━━━━━━━━━━━━
+    ‡
+310 │         vm.warp(expiry);
+    │         ─────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/CommunityProjects.t.sol:145:28
+    │
+145 │         uint256 deadline = block.timestamp + 100;
+    │                            ━━━━━━━━━━━━━━━
+    ‡
+157 │         vm.warp(deadline - 1);
+    │         ───────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/CommunityProjects.t.sol:183:28
+    │
+183 │         uint256 deadline = block.timestamp + 100;
+    │                            ━━━━━━━━━━━━━━━
+184 │         uint256 id = _project(1, deadline);
+185 │         vm.warp(deadline - 1);
+    │         ───────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/CommunityProjects.t.sol:235:28
+    │
+235 │         uint256 deadline = block.timestamp + 100;
+    │                            ━━━━━━━━━━━━━━━
+    ‡
+252 │         vm.warp(deadline);
+    │         ───────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+Deployment exported: /Users/bramirez/Develop/dafc-starter/deployments/localhost.json (initial block 1)
+
+> dafc@0.0.0 demo:seed
+> node scripts/local/seed.mjs
+
+Acceptance step 1 OK
+Acceptance step 3 OK
+Acceptance step 4 OK
+Acceptance step 2 OK
+Acceptance step 5 OK
+Acceptance step 6 OK
+Acceptance step 7 OK
+Acceptance step 8 OK
+Acceptance step 9 OK
+Seed complete. Run npm run demo:export to verify/export acceptance step 10.
+
+> dafc@0.0.0 demo:export
+> node scripts/local/export.mjs
+
+Acceptance step 10 OK: 125 events, 104 transactions; public artifacts in deployments/
+
+> dafc@0.0.0 demo:proposals
+> node scripts/local/prepare-proposals.mjs
+
+{
+  "calendar-v1": {
+    "path": "proposals/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/calendar-v1.json",
+    "uri": "https://127.0.0.1:29443/proposals/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/calendar-v1.json",
+    "hash": "0xa50612f4682955191cf605a56da917c5d148dc4f0b8ed07355fb58c7f1b4cca7",
+    "title": "Calendario comunitario"
+  },
+  "equipment-v1": {
+    "path": "proposals/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/equipment-v1.json",
+    "uri": "https://127.0.0.1:29443/proposals/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/equipment-v1.json",
+    "hash": "0x5ced150325fee1104530d26483299b4e9c2f8ab1e26dd9038a44d41b3739e645",
+    "title": "Equipamiento comunitario"
+  },
+  "equipment-v2": {
+    "path": "proposals/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/equipment-v2.json",
+    "uri": "https://127.0.0.1:29443/proposals/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/equipment-v2.json",
+    "hash": "0xff80c075bfd63372cf21aad14da1e0c5e0dcd1239323296d15149609c318efb8",
+    "title": "Equipamiento comunitario"
+  }
+}
+Responses demo OK: 3 consultations, 4 institutional records, real budget operation 0x374cfefa7f470a6dfdb10aedf2566eecec4aebcd88dba340603912cc0293358e
+Acceptance step 10 OK: 125 events, 104 transactions; public artifacts in deployments/
+Public local copy: https://127.0.0.1:29443/consultation.json
+keccak256: 0xbf030ce5584deb8b737e6b434d4168bfa0216fd4fcc53b08f9d1eb73453f4ed3
+Public local copy: https://127.0.0.1:29443/proposals/published/064ad49c2518ee0fa2b55eaef6e268ef3f35851ac6bd798f7c928509f4c4754c/ce410ee05ded569d/calendar-v1.json
+keccak256: 0x03be49468d29b0978f9dd68715c81a65c1b86beb12d1bd614079c2e55f618bd2
+Public local copy: https://127.0.0.1:29443/proposals/published/064ad49c2518ee0fa2b55eaef6e268ef3f35851ac6bd798f7c928509f4c4754c/ce410ee05ded569d/equipment-v1.json
+keccak256: 0xdd626e9c7b038e9528de34a57caf1b2d9f18f5212f0254727b48f27a32b472a9
+Public local copy: https://127.0.0.1:29443/proposals/published/064ad49c2518ee0fa2b55eaef6e268ef3f35851ac6bd798f7c928509f4c4754c/ce410ee05ded569d/equipment-v2.json
+keccak256: 0x0a0df17d13eb70d485b13e684e132427609b28135e2748c2c8dd6238f4d457c9
+Public local copy: https://127.0.0.1:29443/proposals/published/0b4851f89bb4f88d3e216833fd008666a3455f59e19228baa73214804f071804/5850f06a32b16261/calendar-v1.json
+keccak256: 0x2b5bcf01b624fd8aae114a8c93df98b73ff76e869c56456dfcc0035b86d30777
+Public local copy: https://127.0.0.1:29443/proposals/published/0b4851f89bb4f88d3e216833fd008666a3455f59e19228baa73214804f071804/5850f06a32b16261/equipment-v1.json
+keccak256: 0x09a97c73e6b6c01263514ac71555ee2421a4ae4b2f29295c9c1b1d651c6cc83c
+Public local copy: https://127.0.0.1:29443/proposals/published/0b4851f89bb4f88d3e216833fd008666a3455f59e19228baa73214804f071804/5850f06a32b16261/equipment-v2.json
+keccak256: 0xe2489d31a87606c7b080bc99225eb52538509c1e867c8524f3cb376189117d09
+Public local copy: https://127.0.0.1:29443/proposals/published/1db90dc84789d5b5821d2c65ed99374dbaca5578fea59e2e6b81a3cb011735a3/83da39286ba4bbae/calendar-v1.json
+keccak256: 0xc6a87e5deed8a9ecc1101d21432560be28e36637ddabcbe80b7a30b82f834094
+Public local copy: https://127.0.0.1:29443/proposals/published/1db90dc84789d5b5821d2c65ed99374dbaca5578fea59e2e6b81a3cb011735a3/83da39286ba4bbae/equipment-v1.json
+keccak256: 0x0f564c21d8891c5bd43752db85da9af74d371f8c1cc6808b4e90c1fc4d37db89
+Public local copy: https://127.0.0.1:29443/proposals/published/1db90dc84789d5b5821d2c65ed99374dbaca5578fea59e2e6b81a3cb011735a3/83da39286ba4bbae/equipment-v2.json
+keccak256: 0x4164c0b02566d37fe69d8418f68c022b15ce0441fb56d0b055a7d24e767cde6f
+Public local copy: https://127.0.0.1:29443/proposals/published/1df0a1bcfed08e332217159ea56717544a4f543c43029b4a72faa4b6fdba1aff/022b09fe9bb620db/calendar-v1.json
+keccak256: 0x3faac1b218ab8a4205fb1e04b90441f49a6f49a83384a6f4fd503f24eb488480
+Public local copy: https://127.0.0.1:29443/proposals/published/1df0a1bcfed08e332217159ea56717544a4f543c43029b4a72faa4b6fdba1aff/022b09fe9bb620db/equipment-v1.json
+keccak256: 0x66faad616abc7fcbd4224deea3051562f6f3c09a83d3be0486eaee005eb5b52d
+Public local copy: https://127.0.0.1:29443/proposals/published/1df0a1bcfed08e332217159ea56717544a4f543c43029b4a72faa4b6fdba1aff/022b09fe9bb620db/equipment-v2.json
+keccak256: 0x8b85a55270beb67adc72eeeb0ef0f470d33e02238897abc01afa8c56f2b7a246
+Public local copy: https://127.0.0.1:29443/proposals/published/3a8684fbb787994ecfd2330676fbf64d3910d762f09d6a625e1ea92436860a7a/8cae5808d641a742/calendar-v1.json
+keccak256: 0xbcb43b4c506592c215010f357f39231099d4f6c6db006abeab60e24e7d96f98e
+Public local copy: https://127.0.0.1:29443/proposals/published/3a8684fbb787994ecfd2330676fbf64d3910d762f09d6a625e1ea92436860a7a/8cae5808d641a742/equipment-v1.json
+keccak256: 0x8561f3d01c668495e17fc99566b3c4e154de3223745162085046ef023fe62839
+Public local copy: https://127.0.0.1:29443/proposals/published/3a8684fbb787994ecfd2330676fbf64d3910d762f09d6a625e1ea92436860a7a/8cae5808d641a742/equipment-v2.json
+keccak256: 0xf96e236b2af94456f8f6bc61800c44a2edc8ebd57c8277638bde18e87258e1d0
+Public local copy: https://127.0.0.1:29443/proposals/published/405684c924b70bbe8052660f8e8440fe550d27cf0ebd31ff5453aedf0c0f6206/1c40c64e28c34b06/calendar-v1.json
+keccak256: 0xffdf7c8a8da72141c8b02c00525a8ed83a2c6959bf0fbc29a979b83eb7d36904
+Public local copy: https://127.0.0.1:29443/proposals/published/405684c924b70bbe8052660f8e8440fe550d27cf0ebd31ff5453aedf0c0f6206/1c40c64e28c34b06/equipment-v1.json
+keccak256: 0x666c356daeb2ff8c9202cbf2af40d13bfc21ff8a34731ec5b0422040f1974711
+Public local copy: https://127.0.0.1:29443/proposals/published/405684c924b70bbe8052660f8e8440fe550d27cf0ebd31ff5453aedf0c0f6206/1c40c64e28c34b06/equipment-v2.json
+keccak256: 0x0dedba93178c6d2ce88154543f8e680bb4cd52e7cbb5f76854334edc986b0e79
+Public local copy: https://127.0.0.1:29443/proposals/published/4128a5929ea72291a1ec105c5494d7ee25881fba5c4b160e3213e1b55ec01a5c/e80ce142f12aeafb/calendar-v1.json
+keccak256: 0x7bdd496cc59c508f3b20a0960e3b320c550731d5053bd73e0cfc8e51846f70ed
+Public local copy: https://127.0.0.1:29443/proposals/published/4128a5929ea72291a1ec105c5494d7ee25881fba5c4b160e3213e1b55ec01a5c/e80ce142f12aeafb/equipment-v1.json
+keccak256: 0x83137d26fa0b9562810feb4c360d1579813ab4f5dbd1bb767096a644fa68327b
+Public local copy: https://127.0.0.1:29443/proposals/published/4128a5929ea72291a1ec105c5494d7ee25881fba5c4b160e3213e1b55ec01a5c/e80ce142f12aeafb/equipment-v2.json
+keccak256: 0x4bb258ffb298166d693254a96b38b660caa5de8b960ab5c23871a540d238b44e
+Public local copy: https://127.0.0.1:29443/proposals/published/430659731ca26c46c4f72181af708deff8f76d0fe579b00e5620c4869df28665/27d1f903f0503961/calendar-v1.json
+keccak256: 0x2b4b87fb3622823ef8e9d0840d809339226efda6d18ba3591a1c183fa3031cca
+Public local copy: https://127.0.0.1:29443/proposals/published/430659731ca26c46c4f72181af708deff8f76d0fe579b00e5620c4869df28665/27d1f903f0503961/equipment-v1.json
+keccak256: 0xbfae1709ebb7c499c6d984e341ccb0d9d5147e021a8cb07721cb6c2547734943
+Public local copy: https://127.0.0.1:29443/proposals/published/430659731ca26c46c4f72181af708deff8f76d0fe579b00e5620c4869df28665/27d1f903f0503961/equipment-v2.json
+keccak256: 0x52b1971c9bd7b56d3be651af6d036c85b8d3b87ec483e028cd252e8b0f9eeab0
+Public local copy: https://127.0.0.1:29443/proposals/published/43e4c8e00fc8f7b22e9fe4b0d72e7c8a06ee2e0174c868b292cfad542e571127/fd401e11a8d7fe2f/calendar-v1.json
+keccak256: 0x1bdcd48d766d475b95b0b8de9601affd66737e2f097dd31831209f3b92d2dda3
+Public local copy: https://127.0.0.1:29443/proposals/published/43e4c8e00fc8f7b22e9fe4b0d72e7c8a06ee2e0174c868b292cfad542e571127/fd401e11a8d7fe2f/equipment-v1.json
+keccak256: 0x931f1b61d5e9fab27d6cc3162402d1578817e80d4731de6086fe78673f88e21d
+Public local copy: https://127.0.0.1:29443/proposals/published/43e4c8e00fc8f7b22e9fe4b0d72e7c8a06ee2e0174c868b292cfad542e571127/fd401e11a8d7fe2f/equipment-v2.json
+keccak256: 0x8a19f7e25f1f109bef11342fd0793a461dcad93842d700f57af0e687a8924a49
+Public local copy: https://127.0.0.1:29443/proposals/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/calendar-v1.json
+keccak256: 0xa50612f4682955191cf605a56da917c5d148dc4f0b8ed07355fb58c7f1b4cca7
+Public local copy: https://127.0.0.1:29443/proposals/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/equipment-v1.json
+keccak256: 0x5ced150325fee1104530d26483299b4e9c2f8ab1e26dd9038a44d41b3739e645
+Public local copy: https://127.0.0.1:29443/proposals/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/equipment-v2.json
+keccak256: 0xff80c075bfd63372cf21aad14da1e0c5e0dcd1239323296d15149609c318efb8
+Public local copy: https://127.0.0.1:29443/proposals/published/4d08e7d4742ed3817a6fb9dcdb38dc4bfc7552be368b155b349d095cb04feb7b/cad9f6fcfe972823/calendar-v1.json
+keccak256: 0xa1bb94f80b664fe021af44664daeda9f48aaf1b4263460d978885ac23dde1e1d
+Public local copy: https://127.0.0.1:29443/proposals/published/4d08e7d4742ed3817a6fb9dcdb38dc4bfc7552be368b155b349d095cb04feb7b/cad9f6fcfe972823/equipment-v1.json
+keccak256: 0xbed02dfa747a1a6e801bb3624f4f41682269c1cf2213830b3c027141c76c3e68
+Public local copy: https://127.0.0.1:29443/proposals/published/4d08e7d4742ed3817a6fb9dcdb38dc4bfc7552be368b155b349d095cb04feb7b/cad9f6fcfe972823/equipment-v2.json
+keccak256: 0x7a035cb9781f0065fe98b0e13acaedaeac87e1dd019c9ee76a22484c36f8026c
+Public local copy: https://127.0.0.1:29443/proposals/published/54dd7347bdc34de954a9f01f1ee7bc778d522b8bf8dbe0530fe94fd6ff34c0c8/f2c15e7309d5f7b6/calendar-v1.json
+keccak256: 0xea25c0d0be2220683951a525608775fede8bf28a9113d4b5b6a8a987b4b2b59a
+Public local copy: https://127.0.0.1:29443/proposals/published/54dd7347bdc34de954a9f01f1ee7bc778d522b8bf8dbe0530fe94fd6ff34c0c8/f2c15e7309d5f7b6/equipment-v1.json
+keccak256: 0x129348b5a39e0b1ab3626d791a926d1d287b36941061742afaec4d50334c8348
+Public local copy: https://127.0.0.1:29443/proposals/published/54dd7347bdc34de954a9f01f1ee7bc778d522b8bf8dbe0530fe94fd6ff34c0c8/f2c15e7309d5f7b6/equipment-v2.json
+keccak256: 0x3b2018b1223b51a725d08d18895ead4c54521f21454557d650eb28ea746825c3
+Public local copy: https://127.0.0.1:29443/proposals/published/8774f59eb367eb03b98b5dec29906f1f68d8dc084375450543bea04da4f3a99c/014849ee69bdb8f7/calendar-v1.json
+keccak256: 0x67e9cdfa6b356f7cb38ebad9a47537d3a4508bed6a7990a1d040abaf7ddc6cb9
+Public local copy: https://127.0.0.1:29443/proposals/published/8774f59eb367eb03b98b5dec29906f1f68d8dc084375450543bea04da4f3a99c/014849ee69bdb8f7/equipment-v1.json
+keccak256: 0xdfa6075f6e4bb509c7c68c68afb97afac3b90ebccf573c1998c96b297a227c18
+Public local copy: https://127.0.0.1:29443/proposals/published/8774f59eb367eb03b98b5dec29906f1f68d8dc084375450543bea04da4f3a99c/014849ee69bdb8f7/equipment-v2.json
+keccak256: 0x90d438f03bb7945134abd64835181f08bdcded55381c3bae9da2d8ceebaa5fbf
+Public local copy: https://127.0.0.1:29443/proposals/published/8bac0cbc5f591ad5b2d1ce92d50590cdd8a96a572ec9a09a8672b98c275f2cd9/84b3ef3dc7f04911/calendar-v1.json
+keccak256: 0xb3ee244cd6520c74fcfc918356964d3efaba994a4db25d76d3c5988e6d824d24
+Public local copy: https://127.0.0.1:29443/proposals/published/8bac0cbc5f591ad5b2d1ce92d50590cdd8a96a572ec9a09a8672b98c275f2cd9/84b3ef3dc7f04911/equipment-v1.json
+keccak256: 0x00f218eca63058c83edac778e8ade535a17be4e8f5c6d29b1bb7646664e23b3f
+Public local copy: https://127.0.0.1:29443/proposals/published/8bac0cbc5f591ad5b2d1ce92d50590cdd8a96a572ec9a09a8672b98c275f2cd9/84b3ef3dc7f04911/equipment-v2.json
+keccak256: 0x005157533ea5130b5a38d53bd631f854e65b4a6a7dd5f4b4feff6a7517bb83ff
+Public local copy: https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/calendar-v1.json
+keccak256: 0xdf96b1db820dba5bbe0c3462c6e0d979e266da4cf8b01578f996e0d45ef7ddbf
+Public local copy: https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/equipment-v1.json
+keccak256: 0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a
+Public local copy: https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/equipment-v2.json
+keccak256: 0x0084ca6260d5121f61233c3615df1c0062a950e5f4d7e74539d413b3d0d86fb0
+Public local copy: https://127.0.0.1:29443/proposals/published/a7e52fd1fd5e5c7d09d1c985fb0e383236853e084e150935f5faef01a15220f9/2a62c63d0d671a8f/calendar-v1.json
+keccak256: 0x7b4a6a03287a92ad3a29607142594d83f98003c21e601cf1fda5891ca622ba53
+Public local copy: https://127.0.0.1:29443/proposals/published/a7e52fd1fd5e5c7d09d1c985fb0e383236853e084e150935f5faef01a15220f9/2a62c63d0d671a8f/equipment-v1.json
+keccak256: 0xee024c380ce3db4d4cd7f85333e75edd417ce3aa3421f7a18ee5edd567a6bca3
+Public local copy: https://127.0.0.1:29443/proposals/published/a7e52fd1fd5e5c7d09d1c985fb0e383236853e084e150935f5faef01a15220f9/2a62c63d0d671a8f/equipment-v2.json
+keccak256: 0x881c78d2cd0661a88c638bbb03449f8e07e5155600d5ae4a5ea5b74a380ad91d
+Public local copy: https://127.0.0.1:29443/proposals/published/aa6b698eced2994d879e15ed553f3e00dee929b3d1335d96da0ab0affd04d399/0fd588d5a1accbed/calendar-v1.json
+keccak256: 0x32f13b40f879ebf7a7292978ce89be45708dd70f6a80b94c224da425c76236a2
+Public local copy: https://127.0.0.1:29443/proposals/published/aa6b698eced2994d879e15ed553f3e00dee929b3d1335d96da0ab0affd04d399/0fd588d5a1accbed/equipment-v1.json
+keccak256: 0xd2e3d5b69c69b5b4e04b2ba74b0c239da4b0ec83201163210ef17e54d00c8806
+Public local copy: https://127.0.0.1:29443/proposals/published/aa6b698eced2994d879e15ed553f3e00dee929b3d1335d96da0ab0affd04d399/0fd588d5a1accbed/equipment-v2.json
+keccak256: 0x989c4892a0bcc5f5ca7047720c5fd11c0c81596fbb29fd9dd14e7cfc81c8040c
+Public local copy: https://127.0.0.1:29443/proposals/published/b4e1fa01f979482cc87335c4342d86600f4b39be7b4b2db23ec8024d3babd09e/0b77bc7f5a25c1c7/calendar-v1.json
+keccak256: 0x54c4f543e3159c25c6cb4216c244f8c94a8c1faae98202c768ab47cab5e9d7ce
+Public local copy: https://127.0.0.1:29443/proposals/published/b4e1fa01f979482cc87335c4342d86600f4b39be7b4b2db23ec8024d3babd09e/0b77bc7f5a25c1c7/equipment-v1.json
+keccak256: 0x2684b6af2cdbfe2cd3ae6a82fd484ab0f546ed788d1928c910026e095c334fa7
+Public local copy: https://127.0.0.1:29443/proposals/published/b4e1fa01f979482cc87335c4342d86600f4b39be7b4b2db23ec8024d3babd09e/0b77bc7f5a25c1c7/equipment-v2.json
+keccak256: 0xd5532a2c6cbc5fd724bbaf6d60d8b37bbfafddb44eb4acdb88ef1e5c344c082d
+Public local copy: https://127.0.0.1:29443/proposals/published/b64c36f662bdf6db722cbde1ec75907b460aa37a8baaab572cddd041a46c8ed6/475431c103a3cd20/calendar-v1.json
+keccak256: 0x6acd52c60179d10d2f1772c6c52859a705c84ad89b4c5bba7cf570ebb9b473b6
+Public local copy: https://127.0.0.1:29443/proposals/published/b64c36f662bdf6db722cbde1ec75907b460aa37a8baaab572cddd041a46c8ed6/475431c103a3cd20/equipment-v1.json
+keccak256: 0x3b719a82d277cb190c1b4f0f32e49f992758a4c1f827038b556ee5cb7e59948f
+Public local copy: https://127.0.0.1:29443/proposals/published/b64c36f662bdf6db722cbde1ec75907b460aa37a8baaab572cddd041a46c8ed6/475431c103a3cd20/equipment-v2.json
+keccak256: 0xd4b93ff2d84065f052b92acf63a06481bb469b8d4163a7de631b59d53dd73300
+Public local copy: https://127.0.0.1:29443/proposals/published/bad76eb933c875cba2efab25dbe7094c23fd32c3c377835ea81baa2e4b3833a6/95fbe0ceff5e4daf/calendar-v1.json
+keccak256: 0x71b8c8a9b85a4c5a6126cfd0c0ad0b5f7f62634b38731972ed808ad8a3029363
+Public local copy: https://127.0.0.1:29443/proposals/published/bad76eb933c875cba2efab25dbe7094c23fd32c3c377835ea81baa2e4b3833a6/95fbe0ceff5e4daf/equipment-v1.json
+keccak256: 0x626f5cbeff1bc4289bd67c7d6adc4c64295ebeb7d7e8a4ed423979badec98479
+Public local copy: https://127.0.0.1:29443/proposals/published/bad76eb933c875cba2efab25dbe7094c23fd32c3c377835ea81baa2e4b3833a6/95fbe0ceff5e4daf/equipment-v2.json
+keccak256: 0x155586c5418a203fdfee52bb3ef03d6f6ea7ad6f85f480563a50183c2ff81666
+Public local copy: https://127.0.0.1:29443/proposals/published/bde0c24b42d62b808531588c39d4d5da031e66e5136d98d55e50f3739cf0119e/ad5e82256d1fe1b8/calendar-v1.json
+keccak256: 0x10e4ef1ac73fab191461ce91eb116e0cd847ea6f9745609717279976a31d0097
+Public local copy: https://127.0.0.1:29443/proposals/published/bde0c24b42d62b808531588c39d4d5da031e66e5136d98d55e50f3739cf0119e/ad5e82256d1fe1b8/equipment-v1.json
+keccak256: 0x4a13e490af2560a195723b5a0e2a43719dade46b67985243ec77d2e4b9240ce5
+Public local copy: https://127.0.0.1:29443/proposals/published/bde0c24b42d62b808531588c39d4d5da031e66e5136d98d55e50f3739cf0119e/ad5e82256d1fe1b8/equipment-v2.json
+keccak256: 0xf399f2c3b2ff42685d5fba21f804595b4002fe7493d5e12e810130c0f3872c79
+Public local copy: https://127.0.0.1:29443/proposals/published/c48e12d0a4d24c9e0297b0ed816901f18542ac3336c3af4229065e331358ab95/e98997d67a0169d7/calendar-v1.json
+keccak256: 0x5d90db7b0899f5d564899947e9f920ee3bc13cdcd239cf8a3f0d5c2b6727c2f8
+Public local copy: https://127.0.0.1:29443/proposals/published/c48e12d0a4d24c9e0297b0ed816901f18542ac3336c3af4229065e331358ab95/e98997d67a0169d7/equipment-v1.json
+keccak256: 0xe78b45f09a7a6d7c423106f9218b6c2e87cb5fe4998c2559a37f097ed0461f46
+Public local copy: https://127.0.0.1:29443/proposals/published/c48e12d0a4d24c9e0297b0ed816901f18542ac3336c3af4229065e331358ab95/e98997d67a0169d7/equipment-v2.json
+keccak256: 0xe9ca1c5d7d6eaa3a85815781f2f69b67a7535de831a6e7e493ad889f430b6a95
+Public local copy: https://127.0.0.1:29443/proposals/published/e37810c5d39df15ece2c1a122fccd0935744cc68ac08346a64f3b736def645fa/2e79978f37908199/calendar-v1.json
+keccak256: 0x8448d7c6a0cf725ba2dbe755685c0b7db68352cacdada5c1d6fc1ff6240d641f
+Public local copy: https://127.0.0.1:29443/proposals/published/e37810c5d39df15ece2c1a122fccd0935744cc68ac08346a64f3b736def645fa/2e79978f37908199/equipment-v1.json
+keccak256: 0x35520a00d2b69ebecb3ed276b3ef5de3cb6e9425a462915e9937717a25f97bdf
+Public local copy: https://127.0.0.1:29443/proposals/published/e37810c5d39df15ece2c1a122fccd0935744cc68ac08346a64f3b736def645fa/2e79978f37908199/equipment-v2.json
+keccak256: 0x2c21ad11db48085afe94495327b910242285ed2754e729e7505b8cdf076f332e
+Public local copy: https://127.0.0.1:29443/proposals/published/e55c819f9bf5fde5a3f300fe2d295d55d0d989ddcde55ddd30fb877c70e2f314/26053a61b4a71630/calendar-v1.json
+keccak256: 0xf1ab8d0fa71bc37136511ef07d61d3d9520bf2c09bb5c344b747c07759031359
+Public local copy: https://127.0.0.1:29443/proposals/published/e55c819f9bf5fde5a3f300fe2d295d55d0d989ddcde55ddd30fb877c70e2f314/26053a61b4a71630/equipment-v1.json
+keccak256: 0xeb4b144e4a7e860f1be02c656673a711d7d8294a38811587fdcdeaab25ec60c5
+Public local copy: https://127.0.0.1:29443/proposals/published/e55c819f9bf5fde5a3f300fe2d295d55d0d989ddcde55ddd30fb877c70e2f314/26053a61b4a71630/equipment-v2.json
+keccak256: 0x8fa2b17491605275c737651c7cc6d87084a8c899e0bb75e1c32795ea9f103529
+Public local copy: https://127.0.0.1:29443/proposals/published/ed7a536a034e19d2499621310054b9a8c03b22d8eaec94d336ea29967500a49f/baf69633da6d6715/calendar-v1.json
+keccak256: 0x47a1b4b0b63c8bf0dfb1c4639a7ed70131e434470ceffd75581e27bd55d97bef
+Public local copy: https://127.0.0.1:29443/proposals/published/ed7a536a034e19d2499621310054b9a8c03b22d8eaec94d336ea29967500a49f/baf69633da6d6715/equipment-v1.json
+keccak256: 0x3e48548f91289cfa1be498a11393d0a04b51393a264ef2c605b931811c14d54a
+Public local copy: https://127.0.0.1:29443/proposals/published/ed7a536a034e19d2499621310054b9a8c03b22d8eaec94d336ea29967500a49f/baf69633da6d6715/equipment-v2.json
+keccak256: 0xa9e9bf9a012e8b2964091b5bbd91e4f5ed21754ee7763fcd84aaee4fbea329e7
+Public local copy: https://127.0.0.1:29443/responses/published/064ad49c2518ee0fa2b55eaef6e268ef3f35851ac6bd798f7c928509f4c4754c/ce410ee05ded569d/consultation-1-previous-0-ca26644a1de01a1d.json
+keccak256: 0xca26644a1de01a1d49b2fffc828313e6214dff4f9fd70df58d7b85aa155761a8
+Public local copy: https://127.0.0.1:29443/responses/published/064ad49c2518ee0fa2b55eaef6e268ef3f35851ac6bd798f7c928509f4c4754c/ce410ee05ded569d/consultation-1-previous-1-f1a08860e2f90c0f.json
+keccak256: 0xf1a08860e2f90c0f9e159276d65ee8f2ede24eb40cc35035ceb5cc10b4bc317e
+Public local copy: https://127.0.0.1:29443/responses/published/064ad49c2518ee0fa2b55eaef6e268ef3f35851ac6bd798f7c928509f4c4754c/ce410ee05ded569d/consultation-2-previous-0-cd6d0fee16bfa6d6.json
+keccak256: 0xcd6d0fee16bfa6d636498e2713371269b5871519b92012374d3b661e87893934
+Public local copy: https://127.0.0.1:29443/responses/published/064ad49c2518ee0fa2b55eaef6e268ef3f35851ac6bd798f7c928509f4c4754c/ce410ee05ded569d/consultation-3-previous-0-271bf0f723894403.json
+keccak256: 0x271bf0f723894403b05365b435321637f25c25578c623c0d6432234a4f703a5a
+Public local copy: https://127.0.0.1:29443/responses/published/1db90dc84789d5b5821d2c65ed99374dbaca5578fea59e2e6b81a3cb011735a3/83da39286ba4bbae/consultation-1-previous-0-c144e124093a3ed8.json
+keccak256: 0xc144e124093a3ed8a2c3a991eb613d04d510482e42d64cd9e7ded26ee9b9fcfb
+Public local copy: https://127.0.0.1:29443/responses/published/1db90dc84789d5b5821d2c65ed99374dbaca5578fea59e2e6b81a3cb011735a3/83da39286ba4bbae/consultation-1-previous-1-183ed9fab870151c.json
+keccak256: 0x183ed9fab870151cf8663ed3a5f603422d11b7c61e66e9d79d9d46e4d5269b7c
+Public local copy: https://127.0.0.1:29443/responses/published/1db90dc84789d5b5821d2c65ed99374dbaca5578fea59e2e6b81a3cb011735a3/83da39286ba4bbae/consultation-2-previous-0-17cd3d905a8b5dd5.json
+keccak256: 0x17cd3d905a8b5dd534078d79777b885e2af5024773bdbb1cb9bd30379abd1e7a
+Public local copy: https://127.0.0.1:29443/responses/published/1db90dc84789d5b5821d2c65ed99374dbaca5578fea59e2e6b81a3cb011735a3/83da39286ba4bbae/consultation-3-previous-0-1844119ba389e674.json
+keccak256: 0x1844119ba389e674410fc81d9814c64527f5d0b6d8fc4077d2154160b0846e23
+Public local copy: https://127.0.0.1:29443/responses/published/1df0a1bcfed08e332217159ea56717544a4f543c43029b4a72faa4b6fdba1aff/022b09fe9bb620db/consultation-1-previous-0-3b53bbc208080e79.json
+keccak256: 0x3b53bbc208080e796742260cf9688eca3e916b043ce0664d66bd196bfe64da3d
+Public local copy: https://127.0.0.1:29443/responses/published/1df0a1bcfed08e332217159ea56717544a4f543c43029b4a72faa4b6fdba1aff/022b09fe9bb620db/consultation-1-previous-1-dcb6257c496ae92a.json
+keccak256: 0xdcb6257c496ae92a8af7776a6333696df8d705aa46f22c1fec87139dc6059473
+Public local copy: https://127.0.0.1:29443/responses/published/1df0a1bcfed08e332217159ea56717544a4f543c43029b4a72faa4b6fdba1aff/022b09fe9bb620db/consultation-2-previous-0-23d66cc97936db0d.json
+keccak256: 0x23d66cc97936db0deef9cc4df9ad58c4e0bd36c554ecbee27c5c76c4d50dfb74
+Public local copy: https://127.0.0.1:29443/responses/published/1df0a1bcfed08e332217159ea56717544a4f543c43029b4a72faa4b6fdba1aff/022b09fe9bb620db/consultation-3-previous-0-3df4b453c041c80f.json
+keccak256: 0x3df4b453c041c80fa1d46448675c6d0ed199042d7f6f3552d460147ad594bd25
+Public local copy: https://127.0.0.1:29443/responses/published/3a8684fbb787994ecfd2330676fbf64d3910d762f09d6a625e1ea92436860a7a/8cae5808d641a742/consultation-1-previous-0-9a6a2f22cac84fcd.json
+keccak256: 0x9a6a2f22cac84fcd592e5a37807cf3199c55973b2ce0b95573a49cdfe27fb382
+Public local copy: https://127.0.0.1:29443/responses/published/3a8684fbb787994ecfd2330676fbf64d3910d762f09d6a625e1ea92436860a7a/8cae5808d641a742/consultation-1-previous-1-2b4334dffcea32f6.json
+keccak256: 0x2b4334dffcea32f6489e7710dcd3527159580df1b8a397220b0a55e548e13e60
+Public local copy: https://127.0.0.1:29443/responses/published/3a8684fbb787994ecfd2330676fbf64d3910d762f09d6a625e1ea92436860a7a/8cae5808d641a742/consultation-2-previous-0-547e0bd9d88c38f8.json
+keccak256: 0x547e0bd9d88c38f80a0dd01e83587d6f3942238158401f12b3a187e6456ff043
+Public local copy: https://127.0.0.1:29443/responses/published/3a8684fbb787994ecfd2330676fbf64d3910d762f09d6a625e1ea92436860a7a/8cae5808d641a742/consultation-3-previous-0-f64d27ea234fa67b.json
+keccak256: 0xf64d27ea234fa67b4183158e64502321659734b0d27b4191c0d822066da1b7b2
+Public local copy: https://127.0.0.1:29443/responses/published/405684c924b70bbe8052660f8e8440fe550d27cf0ebd31ff5453aedf0c0f6206/1c40c64e28c34b06/consultation-1-previous-0-92f7349a9bd53900.json
+keccak256: 0x92f7349a9bd5390051f702237ff3fd721568466d2fcb8af01b4d6c46f1124a05
+Public local copy: https://127.0.0.1:29443/responses/published/405684c924b70bbe8052660f8e8440fe550d27cf0ebd31ff5453aedf0c0f6206/1c40c64e28c34b06/consultation-1-previous-1-253cf12358ded0b0.json
+keccak256: 0x253cf12358ded0b02cce1eb20c2225df266acdedb519a9cdac9f00eefeda14ce
+Public local copy: https://127.0.0.1:29443/responses/published/405684c924b70bbe8052660f8e8440fe550d27cf0ebd31ff5453aedf0c0f6206/1c40c64e28c34b06/consultation-2-previous-0-073b8b68b69026f3.json
+keccak256: 0x073b8b68b69026f330b5a119f07e1755a4caacc19c252d945dc1eab645c8f7cb
+Public local copy: https://127.0.0.1:29443/responses/published/405684c924b70bbe8052660f8e8440fe550d27cf0ebd31ff5453aedf0c0f6206/1c40c64e28c34b06/consultation-3-previous-0-322baf2a71db93ec.json
+keccak256: 0x322baf2a71db93ec82d8f2cad57dfcf7c926037e85f80a22ad70ec9377937750
+Public local copy: https://127.0.0.1:29443/responses/published/4128a5929ea72291a1ec105c5494d7ee25881fba5c4b160e3213e1b55ec01a5c/e80ce142f12aeafb/consultation-1-previous-0-fb0fc897a1cbe37d.json
+keccak256: 0xfb0fc897a1cbe37d2602f70f0376c73fce403c5cc5e63d1f953f17f9e85fb76c
+Public local copy: https://127.0.0.1:29443/responses/published/4128a5929ea72291a1ec105c5494d7ee25881fba5c4b160e3213e1b55ec01a5c/e80ce142f12aeafb/consultation-1-previous-1-84f708d22e457298.json
+keccak256: 0x84f708d22e45729835ba2a8ea70b6b94e5b6a206e79e9d6d0aa4fc81c89a95f7
+Public local copy: https://127.0.0.1:29443/responses/published/4128a5929ea72291a1ec105c5494d7ee25881fba5c4b160e3213e1b55ec01a5c/e80ce142f12aeafb/consultation-2-previous-0-ff66e6f765ccf764.json
+keccak256: 0xff66e6f765ccf7644dadbacc7b345d630ebfa49cb1417923dc3cfa8f1078c72f
+Public local copy: https://127.0.0.1:29443/responses/published/4128a5929ea72291a1ec105c5494d7ee25881fba5c4b160e3213e1b55ec01a5c/e80ce142f12aeafb/consultation-3-previous-0-f9255c3d6e5fee0a.json
+keccak256: 0xf9255c3d6e5fee0ae5341d422fc9f9cffb589acf7ac823b46c76dcd9650b74f8
+Public local copy: https://127.0.0.1:29443/responses/published/430659731ca26c46c4f72181af708deff8f76d0fe579b00e5620c4869df28665/27d1f903f0503961/consultation-1-previous-0-affbcb514983a802.json
+keccak256: 0xaffbcb514983a80283d8f6aa5d4d032c3cc9947d28e6d6fb8091cbc38ded1a96
+Public local copy: https://127.0.0.1:29443/responses/published/430659731ca26c46c4f72181af708deff8f76d0fe579b00e5620c4869df28665/27d1f903f0503961/consultation-1-previous-1-a704fc0d68986165.json
+keccak256: 0xa704fc0d6898616539c7acad6ddc565483b18ba2371adac9b0f7281958e382f0
+Public local copy: https://127.0.0.1:29443/responses/published/430659731ca26c46c4f72181af708deff8f76d0fe579b00e5620c4869df28665/27d1f903f0503961/consultation-2-previous-0-1f2226102e2e3f72.json
+keccak256: 0x1f2226102e2e3f72d3ad6c114a2b1bad71a0dc8218c33566dba23ac0b611ba47
+Public local copy: https://127.0.0.1:29443/responses/published/430659731ca26c46c4f72181af708deff8f76d0fe579b00e5620c4869df28665/27d1f903f0503961/consultation-3-previous-0-76788d03e6edd9ac.json
+keccak256: 0x76788d03e6edd9acc6fb5d2493fcdc0aa984faddcbe0b623fc398ef589eb8c64
+Public local copy: https://127.0.0.1:29443/responses/published/43e4c8e00fc8f7b22e9fe4b0d72e7c8a06ee2e0174c868b292cfad542e571127/fd401e11a8d7fe2f/consultation-1-previous-0-c5e99c18c9f1920a.json
+keccak256: 0xc5e99c18c9f1920aa2348923fe6e0ff2c56e94416cd87a75309aac5c920fee5c
+Public local copy: https://127.0.0.1:29443/responses/published/43e4c8e00fc8f7b22e9fe4b0d72e7c8a06ee2e0174c868b292cfad542e571127/fd401e11a8d7fe2f/consultation-1-previous-1-6627dab2ab43a7b9.json
+keccak256: 0x6627dab2ab43a7b995f7bc432585ed4d06cad0d30ae2c41891516066187d5aaa
+Public local copy: https://127.0.0.1:29443/responses/published/43e4c8e00fc8f7b22e9fe4b0d72e7c8a06ee2e0174c868b292cfad542e571127/fd401e11a8d7fe2f/consultation-2-previous-0-d3cf3481699f649a.json
+keccak256: 0xd3cf3481699f649a1d825f10f521acfff148c1552da6dce0053bfbfe92679068
+Public local copy: https://127.0.0.1:29443/responses/published/43e4c8e00fc8f7b22e9fe4b0d72e7c8a06ee2e0174c868b292cfad542e571127/fd401e11a8d7fe2f/consultation-3-previous-0-300bbadb9debc6ea.json
+keccak256: 0x300bbadb9debc6ea1788f9e191ad02d7c05242cff86758d77fa2a445165330f2
+Public local copy: https://127.0.0.1:29443/responses/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/consultation-1-previous-0-079c5030c51f897f.json
+keccak256: 0x079c5030c51f897f1171968b11eff9b7145867909c577afbb73de9db7c179348
+Public local copy: https://127.0.0.1:29443/responses/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/consultation-1-previous-1-01026f3371e5e297.json
+keccak256: 0x01026f3371e5e297212d2e6123b1b82d4e23076f5ae77794d8cd4bc3cf624347
+Public local copy: https://127.0.0.1:29443/responses/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/consultation-2-previous-0-91330dd0ce5d3b55.json
+keccak256: 0x91330dd0ce5d3b55e02e702642d45e0e5f333e991c0d2c08e3b132dd80065a86
+Public local copy: https://127.0.0.1:29443/responses/published/4bfbb24205d4b37d4b05a8e3113b17b086744aa3695d7e7f3338ecf0bb9cca94/a6b857cde957f9eb/consultation-3-previous-0-0c690686473bac2d.json
+keccak256: 0x0c690686473bac2dac8ba6adb975fabfc08e15f4ec32497e88e635e1771e05ad
+Public local copy: https://127.0.0.1:29443/responses/published/4d08e7d4742ed3817a6fb9dcdb38dc4bfc7552be368b155b349d095cb04feb7b/cad9f6fcfe972823/consultation-1-previous-0-c7de2af34064d1de.json
+keccak256: 0xc7de2af34064d1de571a22ba4038022e267d03aa55d3cc9ac48a4dacdfba4af4
+Public local copy: https://127.0.0.1:29443/responses/published/4d08e7d4742ed3817a6fb9dcdb38dc4bfc7552be368b155b349d095cb04feb7b/cad9f6fcfe972823/consultation-1-previous-1-2b11bfd6d6a47c50.json
+keccak256: 0x2b11bfd6d6a47c508b3e55e6cd7d256b36a2989ef3ab45de5b5fdbd1700c26e0
+Public local copy: https://127.0.0.1:29443/responses/published/4d08e7d4742ed3817a6fb9dcdb38dc4bfc7552be368b155b349d095cb04feb7b/cad9f6fcfe972823/consultation-2-previous-0-c3b4e5ffd48642a3.json
+keccak256: 0xc3b4e5ffd48642a3442ef67176d6adead828ba23b8b70bee52210699c735d5d7
+Public local copy: https://127.0.0.1:29443/responses/published/4d08e7d4742ed3817a6fb9dcdb38dc4bfc7552be368b155b349d095cb04feb7b/cad9f6fcfe972823/consultation-3-previous-0-ec565b38584c4fbe.json
+keccak256: 0xec565b38584c4fbe45084784120cfe2ae6f84a55d4cfb501d0130753e69b48c3
+Public local copy: https://127.0.0.1:29443/responses/published/8774f59eb367eb03b98b5dec29906f1f68d8dc084375450543bea04da4f3a99c/014849ee69bdb8f7/consultation-1-previous-0-e34a8915e492384d.json
+keccak256: 0xe34a8915e492384d44129dd20d6335dab02d03a4dfe39318174c484de6414637
+Public local copy: https://127.0.0.1:29443/responses/published/8774f59eb367eb03b98b5dec29906f1f68d8dc084375450543bea04da4f3a99c/014849ee69bdb8f7/consultation-1-previous-1-4c6725ba0be5dae7.json
+keccak256: 0x4c6725ba0be5dae75aa6ed88b9c1658115f6070a982120d0d92858b878de33ca
+Public local copy: https://127.0.0.1:29443/responses/published/8774f59eb367eb03b98b5dec29906f1f68d8dc084375450543bea04da4f3a99c/014849ee69bdb8f7/consultation-2-previous-0-a8449fcafbd38e42.json
+keccak256: 0xa8449fcafbd38e42c459e99a779d3e606580de8f1b68bde6aa0151e05faa45a6
+Public local copy: https://127.0.0.1:29443/responses/published/8774f59eb367eb03b98b5dec29906f1f68d8dc084375450543bea04da4f3a99c/014849ee69bdb8f7/consultation-3-previous-0-42b984c75e033bb0.json
+keccak256: 0x42b984c75e033bb0368e8b45d7b222cb6e899b3abb838280c612d1835a806207
+Public local copy: https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-0-ba159d258b66c3b5.json
+keccak256: 0xba159d258b66c3b5882ec307cd093bc04ddae56b3d2c413a7cb8ef59a98c96af
+Public local copy: https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-1-1a2b968a0405d77b.json
+keccak256: 0x1a2b968a0405d77bf75dcbce42ab8c1dcd2204b36c72c1d75f463f690ee9b84c
+Public local copy: https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-2-previous-0-8c6b5ee04d2a8e72.json
+keccak256: 0x8c6b5ee04d2a8e7242fe411cc1f11452b0fbe411ce7b978e872201cf4b048e40
+Public local copy: https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-3-previous-0-395debe0e15eab8e.json
+keccak256: 0x395debe0e15eab8e38bb24e4666df627559bf30632a608227708399c475cff7f
+Public local copy: https://127.0.0.1:29443/responses/published/a7e52fd1fd5e5c7d09d1c985fb0e383236853e084e150935f5faef01a15220f9/2a62c63d0d671a8f/consultation-1-previous-0-294a3f67b80a31cb.json
+keccak256: 0x294a3f67b80a31cb3378a3ce446e41eeaced4a2ca769848a47e8c9526da46a58
+Public local copy: https://127.0.0.1:29443/responses/published/a7e52fd1fd5e5c7d09d1c985fb0e383236853e084e150935f5faef01a15220f9/2a62c63d0d671a8f/consultation-1-previous-1-b1ee6a123fec584c.json
+keccak256: 0xb1ee6a123fec584c0ce87aa6d6056796839532918940ee88c4e3cb56efa696f8
+Public local copy: https://127.0.0.1:29443/responses/published/a7e52fd1fd5e5c7d09d1c985fb0e383236853e084e150935f5faef01a15220f9/2a62c63d0d671a8f/consultation-2-previous-0-39e792612775a67f.json
+keccak256: 0x39e792612775a67f27de7d64d71c98d4cc1cb6e2ad16bbbda6986dd22137ba37
+Public local copy: https://127.0.0.1:29443/responses/published/a7e52fd1fd5e5c7d09d1c985fb0e383236853e084e150935f5faef01a15220f9/2a62c63d0d671a8f/consultation-3-previous-0-521d87270cc08c95.json
+keccak256: 0x521d87270cc08c9588f7bdf3e71215c81eb604ebb55cc08811ef3ade53ea9fbe
+Public local copy: https://127.0.0.1:29443/responses/published/aa6b698eced2994d879e15ed553f3e00dee929b3d1335d96da0ab0affd04d399/0fd588d5a1accbed/consultation-1-previous-0-0f8884536c8af4e1.json
+keccak256: 0x0f8884536c8af4e1346aab4c216c0ad21b0910e242222ed9017a86a21b6189c0
+Public local copy: https://127.0.0.1:29443/responses/published/aa6b698eced2994d879e15ed553f3e00dee929b3d1335d96da0ab0affd04d399/0fd588d5a1accbed/consultation-1-previous-1-2700563303db84cd.json
+keccak256: 0x2700563303db84cd693e430aa9377939fd0405939a6c3896df85e43c8b9b6435
+Public local copy: https://127.0.0.1:29443/responses/published/aa6b698eced2994d879e15ed553f3e00dee929b3d1335d96da0ab0affd04d399/0fd588d5a1accbed/consultation-2-previous-0-f1e29a96119d2208.json
+keccak256: 0xf1e29a96119d220805754f50474733b62fc2a28a8dffc782c5100776c88b6e4b
+Public local copy: https://127.0.0.1:29443/responses/published/aa6b698eced2994d879e15ed553f3e00dee929b3d1335d96da0ab0affd04d399/0fd588d5a1accbed/consultation-3-previous-0-5c7f3112194d26a6.json
+keccak256: 0x5c7f3112194d26a65c341a2669290202975e8f918bb0973c242cdd1040125856
+Public local copy: https://127.0.0.1:29443/responses/published/b4e1fa01f979482cc87335c4342d86600f4b39be7b4b2db23ec8024d3babd09e/0b77bc7f5a25c1c7/consultation-1-previous-0-11e6e20ed9cc0173.json
+keccak256: 0x11e6e20ed9cc017302d74752c86a6776d590043b3ad5597c736a8996dc494ef6
+Public local copy: https://127.0.0.1:29443/responses/published/b4e1fa01f979482cc87335c4342d86600f4b39be7b4b2db23ec8024d3babd09e/0b77bc7f5a25c1c7/consultation-1-previous-1-a8934599b022ea2f.json
+keccak256: 0xa8934599b022ea2f5df0bfdef25d4701205574dbae2c8007625664884382d555
+Public local copy: https://127.0.0.1:29443/responses/published/b4e1fa01f979482cc87335c4342d86600f4b39be7b4b2db23ec8024d3babd09e/0b77bc7f5a25c1c7/consultation-2-previous-0-1b31f73242da13b7.json
+keccak256: 0x1b31f73242da13b741c57890b3e2a2fd5e41e912aa6e37a56d15630dca7c4830
+Public local copy: https://127.0.0.1:29443/responses/published/b4e1fa01f979482cc87335c4342d86600f4b39be7b4b2db23ec8024d3babd09e/0b77bc7f5a25c1c7/consultation-3-previous-0-aee8ffebe8b5c85c.json
+keccak256: 0xaee8ffebe8b5c85c66acca938a7b8c193dd66dea0042344577b39e27e9686f4b
+Public local copy: https://127.0.0.1:29443/responses/published/b64c36f662bdf6db722cbde1ec75907b460aa37a8baaab572cddd041a46c8ed6/475431c103a3cd20/consultation-1-previous-0-c275b8a3681aedf8.json
+keccak256: 0xc275b8a3681aedf8b597518a0ebaeb2e30bf0397a3b827b285eaece971471d0b
+Public local copy: https://127.0.0.1:29443/responses/published/b64c36f662bdf6db722cbde1ec75907b460aa37a8baaab572cddd041a46c8ed6/475431c103a3cd20/consultation-1-previous-1-e11c2e5a27c1d530.json
+keccak256: 0xe11c2e5a27c1d530fa4033be5a6afda872590000cf52b3202ef94d5a0e369835
+Public local copy: https://127.0.0.1:29443/responses/published/b64c36f662bdf6db722cbde1ec75907b460aa37a8baaab572cddd041a46c8ed6/475431c103a3cd20/consultation-2-previous-0-4ebe2a4c54d4517d.json
+keccak256: 0x4ebe2a4c54d4517df4ca61b9dfb5dfa7e818458f806326d1452ad5278f850bc8
+Public local copy: https://127.0.0.1:29443/responses/published/b64c36f662bdf6db722cbde1ec75907b460aa37a8baaab572cddd041a46c8ed6/475431c103a3cd20/consultation-3-previous-0-b023f9065adc16a6.json
+keccak256: 0xb023f9065adc16a6fbe3b4695ce4ebd2c3b5ae3fb392b2e7dbf5d44f8e64a1e2
+Public local copy: https://127.0.0.1:29443/responses/published/bad76eb933c875cba2efab25dbe7094c23fd32c3c377835ea81baa2e4b3833a6/95fbe0ceff5e4daf/consultation-1-previous-0-eec3f5c86a27783a.json
+keccak256: 0xeec3f5c86a27783a0a94948f3ce2bdff2f29b4a9e3f03d48c8abb8b2f36bb855
+Public local copy: https://127.0.0.1:29443/responses/published/bad76eb933c875cba2efab25dbe7094c23fd32c3c377835ea81baa2e4b3833a6/95fbe0ceff5e4daf/consultation-1-previous-1-f4875350587d85a6.json
+keccak256: 0xf4875350587d85a63c777762588cb59319f98a6326b8c81d592125854405c95e
+Public local copy: https://127.0.0.1:29443/responses/published/bad76eb933c875cba2efab25dbe7094c23fd32c3c377835ea81baa2e4b3833a6/95fbe0ceff5e4daf/consultation-2-previous-0-d4539a2d494b42d2.json
+keccak256: 0xd4539a2d494b42d260817abcf098f28f89959cad3ecd918a0049aaf34af8761d
+Public local copy: https://127.0.0.1:29443/responses/published/bad76eb933c875cba2efab25dbe7094c23fd32c3c377835ea81baa2e4b3833a6/95fbe0ceff5e4daf/consultation-3-previous-0-0ac01c6dcb455843.json
+keccak256: 0x0ac01c6dcb455843ea360b64c3acbf64b372ad7fefe9c7317b39515dcd1e2331
+Public local copy: https://127.0.0.1:29443/responses/published/c48e12d0a4d24c9e0297b0ed816901f18542ac3336c3af4229065e331358ab95/e98997d67a0169d7/consultation-1-previous-0-9e2eeb630a29fb2f.json
+keccak256: 0x9e2eeb630a29fb2f932caa3cf8840e9c8864454593edce954840580a0cfa5bce
+Public local copy: https://127.0.0.1:29443/responses/published/c48e12d0a4d24c9e0297b0ed816901f18542ac3336c3af4229065e331358ab95/e98997d67a0169d7/consultation-1-previous-1-fa534442672561a4.json
+keccak256: 0xfa534442672561a4ec764c0d4be51dda53007f6b0db7384f7755fcc3d86068d1
+Public local copy: https://127.0.0.1:29443/responses/published/c48e12d0a4d24c9e0297b0ed816901f18542ac3336c3af4229065e331358ab95/e98997d67a0169d7/consultation-2-previous-0-8754ac8042c12ee3.json
+keccak256: 0x8754ac8042c12ee32303daab774f4e79b4feb92014bfa0e258ac08323c4e4fa2
+Public local copy: https://127.0.0.1:29443/responses/published/c48e12d0a4d24c9e0297b0ed816901f18542ac3336c3af4229065e331358ab95/e98997d67a0169d7/consultation-3-previous-0-db199d937c91e46b.json
+keccak256: 0xdb199d937c91e46b30c8c134734efc5df2d5ac87f1ac3a91bfd38e0d52fe09b8
+Public local copy: https://127.0.0.1:29443/responses/published/e55c819f9bf5fde5a3f300fe2d295d55d0d989ddcde55ddd30fb877c70e2f314/26053a61b4a71630/consultation-1-previous-0-de9aaa797918a62e.json
+keccak256: 0xde9aaa797918a62e7510f4826e7120b0e14ecec7a62095d3029b1aa30a1e9de0
+Public local copy: https://127.0.0.1:29443/responses/published/e55c819f9bf5fde5a3f300fe2d295d55d0d989ddcde55ddd30fb877c70e2f314/26053a61b4a71630/consultation-1-previous-1-bdabd6153cb1cfb3.json
+keccak256: 0xbdabd6153cb1cfb39bb2ef23925f4bf23ae211d6c2dc1abc093cac8474d2174d
+Public local copy: https://127.0.0.1:29443/responses/published/e55c819f9bf5fde5a3f300fe2d295d55d0d989ddcde55ddd30fb877c70e2f314/26053a61b4a71630/consultation-2-previous-0-92d4ab242e3b3b92.json
+keccak256: 0x92d4ab242e3b3b92ceafc1fa77dc45860fbcb021a2b4b207f21e48bf350413ae
+Public local copy: https://127.0.0.1:29443/responses/published/e55c819f9bf5fde5a3f300fe2d295d55d0d989ddcde55ddd30fb877c70e2f314/26053a61b4a71630/consultation-3-previous-0-d31b3abf75d76918.json
+keccak256: 0xd31b3abf75d769180137175333d8ecf76d814b32a8dcbe93ace32ccbb992c347
+Public local copy: https://127.0.0.1:29443/responses/published/ed7a536a034e19d2499621310054b9a8c03b22d8eaec94d336ea29967500a49f/baf69633da6d6715/consultation-1-previous-0-52bdacd1de00677e.json
+keccak256: 0x52bdacd1de00677e15d94f55ad97687659de747fe32eb867903e4a9cd94d9cfe
+Public local copy: https://127.0.0.1:29443/responses/published/ed7a536a034e19d2499621310054b9a8c03b22d8eaec94d336ea29967500a49f/baf69633da6d6715/consultation-1-previous-1-e15058bf512ac9a4.json
+keccak256: 0xe15058bf512ac9a44c752e5092d7ef4e4891101402f6c085679c966baea51a2f
+Public local copy: https://127.0.0.1:29443/responses/published/ed7a536a034e19d2499621310054b9a8c03b22d8eaec94d336ea29967500a49f/baf69633da6d6715/consultation-2-previous-0-0c3d8236470c2e9f.json
+keccak256: 0x0c3d8236470c2e9fd37a0b75a6a38125aefb1bd9d930a289d18eca53b24dd585
+Public local copy: https://127.0.0.1:29443/responses/published/ed7a536a034e19d2499621310054b9a8c03b22d8eaec94d336ea29967500a49f/baf69633da6d6715/consultation-3-previous-0-be72e88554aaa2ab.json
+keccak256: 0xbe72e88554aaa2abc6c2ec91f7837bf2d4083e22e2f86197e2d2b7737a3fd000
+Self-signed development TLS certificate, temporary and never exported. Stop with Ctrl+C.
+
+Running 1 test using 1 worker
+
+(node:12593) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12593) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/reads.spec.ts:11:1 › Medición reproducible: carga inicial y dos refrescos al mismo bloque (6.5s)
+
+  1 passed (10.0s)
+Original deployment artifacts restored byte-for-byte.

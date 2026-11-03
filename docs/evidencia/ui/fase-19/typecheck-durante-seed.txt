@@ -1,0 +1,20 @@
+
+> dafc@0.0.0 typecheck
+> npm run typecheck --workspace apps/web
+
+
+> @dafc/web@0.0.0 typecheck
+> tsc --noEmit
+
+tests/home.spec.ts(37,65): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/home.spec.ts(117,62): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/home.spec.ts(126,83): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/responses.spec.ts(86,65): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/voting.spec.ts(40,273): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path /Users/bramirez/Develop/dafc-starter/apps/web
+npm error workspace @dafc/web@0.0.0
+npm error location /Users/bramirez/Develop/dafc-starter/apps/web
+npm error command failed
+npm error command sh -c tsc --noEmit

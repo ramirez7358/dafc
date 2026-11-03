@@ -1,0 +1,18 @@
+{
+  "apps/web/src/lib/snapshotStore.ts": "4210c2eb448130b9250837cff76a24c56c4ede189a0e63eea61b162da41bd546",
+  "apps/web/src/lib/chain.ts": "90ed25f55b8426d3bf9ce2d021fde7f8a0622f6a4c9ce06da61be89b2776a07b",
+  "apps/web/src/lib/responseBuild.ts": "bbc2f213fedbd3e5bd9acec1f8846ac47a46a8899116ed4ff1271ba35c077b49",
+  "apps/web/src/app/AppProvider.tsx": "2e8bf0ed92a28c157649e13c65019bb6ca5c5ae06efc558de0347e5de6ed781b",
+  "apps/web/src/components/wallet/ConnectionStatus.tsx": "74e5ecda858c12638c84ef3c94bc10425f8e3938f38eb54d4870b1e6ae343767",
+  "apps/web/tests/reads.spec.ts": "39a135f6408c4a6a0281fa83a5fc050cdcecbe449c13a5c9d208e6876be398e8",
+  "apps/web/tests/home.spec.ts": "113447bef0161fdee4e9eb545085be4f0973703fc45e5512c9a861f955b0130e",
+  "scripts/local/test-dashboard.mjs": "878e871851000b34938abde007e701cf6301242b6f569a44784b83221fbdc73c",
+  "README.md": "7c2bf19a62d61f7a850e089fed593958877df996ddbc22ade67e4aac6ab91415",
+  "prompts/README.md": "8d04edf65e144c2a746510a17f27e5026cd140549bb24a84a10c2b085a80270f",
+  "docs/02-arquitectura.md": "1de1eac5be0b9f9a0529ffa9b0b391f6811a107e08c0fba6bd5f1b08a78fd056",
+  "docs/04-roadmap.md": "0322fd3e36842af4e8145ad1e4a23edab96eed6a35a4275c5cbfb6b528d096df",
+  "docs/05-criterios-aceptacion.md": "b28c7be783d3d637311fdbcdc760059d0118b8655de93acf63fe2e381db6e38c",
+  "docs/06-decisiones.md": "7fa0b7b53042dcc09b66394695fc006b50c3df2b6cb93f58a727a157163d0b71",
+  "docs/09-evaluacion.md": "0f2bd42609e6014c13dbaf9cc392800b0a0aa3ef5c8962eedb852bef911b0a46",
+  "docs/10-desarrollo-local.md": "7add79a606a2b1cb8ceac4d7e4edc94e45fd21295d363608d83893fa567cb63e"
+}

@@ -1,0 +1,18 @@
+
+> dafc@0.0.0 typecheck
+> npm run typecheck --workspace apps/web
+
+
+> @dafc/web@0.0.0 typecheck
+> tsc --noEmit
+
+tests/reads.spec.ts(13,11): error TS7034: Variable 'results' implicitly has type 'any[]' in some locations where its type cannot be determined.
+tests/reads.spec.ts(25,352): error TS7005: Variable 'results' implicitly has an 'any[]' type.
+tests/reads.spec.ts(26,12): error TS7005: Variable 'results' implicitly has an 'any[]' type.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path /Users/bramirez/Develop/dafc-starter/apps/web
+npm error workspace @dafc/web@0.0.0
+npm error location /Users/bramirez/Develop/dafc-starter/apps/web
+npm error command failed
+npm error command sh -c tsc --noEmit

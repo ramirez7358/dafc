@@ -1,0 +1,121 @@
+{
+  "chainId": "31337",
+  "deploymentBlock": "1",
+  "deploymentBlockHash": "0xb64c36f662bdf6db722cbde1ec75907b460aa37a8baaab572cddd041a46c8ed6",
+  "contracts": {
+    "ClubGovernance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "ClubRegistry": "0xA44B9f3F5Bb8C278c1ee85D8F32517c6EFa64B0D",
+    "MockToken": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+    "ClubTreasury": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+    "CommunityProjects": "0x8ce361602b935680e8dec218b820ff5056beb7af",
+    "ClubVoting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629"
+  },
+  "blockHash": "0xceeb0c15cd3478fb9ba6d44d75f222f99616244d5ecd581d70d585901a7af4d5",
+  "block": "132",
+  "timestamp": "1793641402",
+  "treasury": {
+    "balance": "800000000",
+    "accounted": "800000000",
+    "reserved": "300000000",
+    "free": "500000000",
+    "surplus": "0",
+    "paused": false,
+    "budgets": [
+      {
+        "id": "0xb857c23e48b590c6679c7cb3ed122943933302f67ac31ad3f252068373fbd85e",
+        "name": "Cancha",
+        "remaining": "100000000"
+      },
+      {
+        "id": "0x2416185b58948b820ed9f9fce8bd0cad53862b463a16f21808185a14588bf176",
+        "name": "Equipamiento",
+        "remaining": "200000000"
+      }
+    ]
+  },
+  "campaigns": {
+    "balance": "3000000",
+    "obligations": "3000000",
+    "surplus": "0",
+    "paused": true
+  },
+  "operations": [
+    {
+      "action": 6,
+      "account": "0x0000000000000000000000000000000000000000",
+      "replacement": "0x0000000000000000000000000000000000000000",
+      "newThreshold": 0,
+      "generation": "0",
+      "nonce": "21",
+      "version": "1",
+      "chainId": "31337",
+      "expiresAt": "1794246190",
+      "approvals": 2,
+      "executed": false,
+      "id": "0xa1138f793ce024ac58c1c230e4fab908a461b9a5b5e36f0cf09772f0732a2ad0",
+      "parameters": {
+        "module": "0xb19b36b1456E65E3A6D514D3F715f204BD59f431",
+        "token": "0x0000000000000000000000000000000000000000",
+        "category": "0xb857c23e48b590c6679c7cb3ed122943933302f67ac31ad3f252068373fbd85e",
+        "destination": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "amount": "1000000"
+      },
+      "approved": false
+    }
+  ],
+  "consultations": [
+    {
+      "title": "Consulta pública de prueba",
+      "uri": "https://example.org/consulta.json",
+      "contentHash": "0xe23f394d4cd418bc26835efb87af8eb4a415817cb972e25ea43827f36a21877e",
+      "revision": "6",
+      "electorate": "6",
+      "openedAt": "1793638268",
+      "closesAt": "1793897468",
+      "yes": "0",
+      "no": "0",
+      "abstain": "0",
+      "id": "1",
+      "state": 0,
+      "result": 0,
+      "eligible": false,
+      "vote": 0
+    }
+  ],
+  "projects": [
+    {
+      "beneficiary": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
+      "goal": "100000000",
+      "deadline": "1793637789",
+      "raised": "100000000",
+      "remaining": "0",
+      "disbursed": true,
+      "id": "1",
+      "state": 3,
+      "contribution": "40000000"
+    },
+    {
+      "beneficiary": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
+      "goal": "100000000",
+      "deadline": "1793637789",
+      "raised": "50000000",
+      "remaining": "0",
+      "disbursed": false,
+      "id": "2",
+      "state": 2,
+      "contribution": "0"
+    },
+    {
+      "beneficiary": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
+      "goal": "10000000",
+      "deadline": "1793641390",
+      "raised": "3000000",
+      "remaining": "3000000",
+      "disbursed": false,
+      "id": "3",
+      "state": 2,
+      "contribution": "3000000"
+    }
+  ],
+  "account": "0x976EA74026E726554dB657fA54763abd0C3a0aa9"
+}

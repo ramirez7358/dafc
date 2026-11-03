@@ -1,0 +1,17 @@
+{
+  "engine": "Chromium headless",
+  "touch": {
+    "width": 390,
+    "height": 844,
+    "evidenceOpens": true,
+    "navigation": true,
+    "widthOK": true
+  },
+  "keyboard": {
+    "enterOpensMenu": true,
+    "tabFirstHref": "/",
+    "escapeReturnsToTrigger": true,
+    "skipLinkFocusesMain": true
+  },
+  "limitation": "Scripted key/tap input; no physical device or human assistive-technology session."
+}

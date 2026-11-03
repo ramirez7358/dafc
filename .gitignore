@@ -1,0 +1,14 @@
+node_modules/
+apps/web/dist/
+*.tsbuildinfo
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+apps/web/test-results/
+apps/web/playwright-report/

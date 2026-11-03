@@ -1,0 +1,35 @@
+{
+  "name": "dafc",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/web"
+  ],
+  "packageManager": "npm@11.17.0",
+  "engines": {
+    "node": "24.19.0",
+    "npm": "11.17.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace apps/web",
+    "typecheck": "npm run typecheck --workspace apps/web",
+    "build": "npm run build --workspace apps/web",
+    "contracts:fmt": "forge fmt --root contracts --check",
+    "contracts:build": "forge build --root contracts && node scripts/local/export-response-build.mjs",
+    "contracts:test": "forge test --root contracts",
+    "check": "npm run contracts:fmt && npm run contracts:build && npm run contracts:test && npm run typecheck && npm run build",
+    "anvil": "anvil --host 127.0.0.1 --port 8545 --chain-id 31337",
+    "demo:deploy": "npm run contracts:build && node scripts/local/deploy.mjs",
+    "demo:seed": "node scripts/local/seed.mjs",
+    "demo:export": "node scripts/local/export.mjs",
+    "demo:local": "npm run demo:deploy && npm run demo:seed && npm run demo:export",
+    "demo:test-guards": "node scripts/local/verify-guards.mjs",
+    "web:test": "node scripts/local/test-dashboard.mjs",
+    "demo:voting": "npm run voting:test",
+    "voting:test": "npm run contracts:build && node scripts/local/test-voting.mjs",
+    "demo:content": "node scripts/local/serve-content.mjs",
+    "demo:proposals": "node scripts/local/prepare-proposals.mjs",
+    "responses:test": "npm run contracts:build && node scripts/local/test-responses.mjs",
+    "demo:responses": "npm run responses:test"
+  }
+}

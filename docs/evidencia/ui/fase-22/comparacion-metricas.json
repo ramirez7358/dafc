@@ -1,0 +1,35 @@
+{
+  "scenario": "responses demo + 4096 empty blocks, public account, same target, initial + 2 manual refreshes; Chromium loopback; wall time includes UI for initial",
+  "targetHeightBefore": "4252",
+  "targetHeightAfter": "4252",
+  "samples": [
+    {
+      "sample": "initial",
+      "rpcBefore": 256,
+      "rpcAfter": 247,
+      "logCallsBefore": 36,
+      "logCallsAfter": 18,
+      "durationMsBefore": 3725,
+      "durationMsAfter": 3222
+    },
+    {
+      "sample": "refresh-1",
+      "rpcBefore": 129,
+      "rpcAfter": 115,
+      "logCallsBefore": 18,
+      "logCallsAfter": 0,
+      "durationMsBefore": 1269,
+      "durationMsAfter": 929
+    },
+    {
+      "sample": "refresh-2",
+      "rpcBefore": 129,
+      "rpcAfter": 115,
+      "logCallsBefore": 18,
+      "logCallsAfter": 0,
+      "durationMsBefore": 523,
+      "durationMsAfter": 869
+    }
+  ],
+  "limits": "Separate ephemeral chains; identical scenario/method, different hashes/timestamps. One sample per case; host load uncontrolled. No sustained latency improvement established. All contract state still re-read."
+}

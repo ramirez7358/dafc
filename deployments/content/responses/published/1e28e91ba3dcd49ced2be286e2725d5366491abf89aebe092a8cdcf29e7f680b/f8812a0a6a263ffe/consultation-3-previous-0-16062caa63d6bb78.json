@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "consultation": {
+    "context": {
+      "chainId": "31337",
+      "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+      "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "deploymentBlock": "1",
+      "deploymentBlockHash": "0x1e28e91ba3dcd49ced2be286e2725d5366491abf89aebe092a8cdcf29e7f680b"
+    },
+    "id": "3",
+    "contentHash": "0x8a6802998aaca5ae940a951aa726c58a35e3ad22561830aed929e9413d84766f"
+  },
+  "proposal": {
+    "proposalId": "0x9bf897f0e794e16ec23deec887f519011c4b972ca34714b9ed95d8f3ce6d032f",
+    "version": 2
+  },
+  "decision": "defer",
+  "rationale": "No hubo orientación concluyente por falta de quórum; se revisará la participación.",
+  "orientation": "no-quorum",
+  "position": "no-conclusion",
+  "departureReason": null,
+  "conflicts": "Sin conflictos declarados; declaración organizativa sin certificación.",
+  "reviewAt": "1794689610",
+  "previousResponseId": "0",
+  "operations": []
+}

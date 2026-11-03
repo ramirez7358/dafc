@@ -1,0 +1,2 @@
+65 archivos protegidos cotejados por SHA-256; 0 diferencias.
+Incluye contratos/src, contratos/test, evidencia histórica previa, índice Git y los dos JSON originales de deployments.

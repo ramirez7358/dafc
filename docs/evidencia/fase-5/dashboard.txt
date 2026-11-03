@@ -1,0 +1,458 @@
+
+> dafc@0.0.0 web:test
+> node scripts/local/test-dashboard.mjs
+
+
+> dafc@0.0.0 demo:local
+> npm run demo:deploy && npm run demo:seed && npm run demo:export
+
+
+> dafc@0.0.0 demo:deploy
+> npm run contracts:build && node scripts/local/deploy.mjs
+
+
+> dafc@0.0.0 contracts:build
+> forge build --root contracts
+
+No files changed, compilation skipped
+Warning: AST source not found for /Users/bramirez/Develop/dafc-starter/contracts/src/Dependencies.sol
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/CommunityProjects.sol:60:17
+   │
+60 │     constructor(address governance_, IERC20 token_) {
+   │                 ━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[missing-events-access-control]: `delegations` is changed without an event but is used for access control
+    ╭▸ contracts/src/ClubTreasury.sol:115:9
+    │
+115 │         delegations[spender][category] =
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/missing-events-access-control
+
+warning[missing-events-access-control]: `delegations` is changed without an event but is used for access control
+    ╭▸ contracts/src/ClubTreasury.sol:130:16
+    │
+130 │         delete delegations[spender][category];
+    │                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/missing-events-access-control
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/ClubTreasury.sol:77:17
+   │
+77 │     constructor(address governance_, IERC20 token_) {
+   │                 ━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+   ╭▸ contracts/src/ClubRegistry.sol:43:36
+   │
+43 │         if (account == address(0)) revert ZeroAddress();
+   │                                    ━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+   ╭▸ contracts/src/CommunityProjects.sol:79:9
+   │
+79 │         nonReentrant
+   │         ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+   ╭▸ contracts/src/ClubRegistry.sol:44:32
+   │
+44 │         if (isMember[account]) revert AlreadyMember(account);
+   │                                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+   ╭▸ contracts/src/ClubTreasury.sol:95:60
+   │
+95 │     function setPaused(bool value) external onlyGovernance nonReentrant {
+   │                                                            ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:104:9
+    │
+104 │         nonReentrant
+    │         ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubTreasury.sol:113:13
+    │
+113 │         if (expiresAt <= block.timestamp) revert InvalidExpiry();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:126:9
+    │
+126 │         nonReentrant
+    │         ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:136:77
+    │
+136 │     function invalidateDelegations(address spender) external onlyGovernance nonReentrant {
+    │                                                                             ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubTreasury.sol:144:32
+    │
+144 │         return d.limit != 0 && block.timestamp < d.expiresAt && registry.isMember(spender)
+    │                                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/ClubTreasury.sol:169:13
+    │
+169 │             token.balanceOf(address(this)) != beforeBalance - amount
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/ClubTreasury.sol:170:20
+    │
+170 │                 || token.balanceOf(recipient) != recipientBalance + amount
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/ClubTreasury.sol:187:13
+    │
+187 │         if (token.balanceOf(address(this)) != beforeBalance + amount) {
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:194:71
+    │
+194 │     function createCategory(bytes32 category) external onlyGovernance nonReentrant {
+    │                                                                       ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+   ╭▸ contracts/src/CommunityProjects.sol:87:13
+   │
+87 │         if (deadline <= block.timestamp) revert InvalidDeadline();
+   │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+   ╭▸ contracts/src/CommunityProjects.sol:93:60
+   │
+93 │     function setPaused(bool value) external onlyGovernance nonReentrant {
+   │                                                            ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/CommunityProjects.sol:109:13
+    │
+109 │         if (block.timestamp >= p.deadline) return State.Failed;
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/CommunityProjects.sol:128:13
+    │
+128 │         if (token.balanceOf(address(this)) != beforeBalance + amount) {
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/CommunityProjects.sol:162:13
+    │
+162 │             token.balanceOf(address(this)) != beforeBalance - amount
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/CommunityProjects.sol:163:20
+    │
+163 │                 || token.balanceOf(recipient) != beforeRecipient + amount
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:204:9
+    │
+204 │         nonReentrant
+    │         ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubGovernance.sol:110:13
+    │
+110 │         if (deadline <= block.timestamp) revert CommunityProjects.InvalidDeadline();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:215:86
+    │
+215 │     function releaseBudget(bytes32 category, uint256 amount) external onlyGovernance nonReentrant {
+    │                                                                                      ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[unused-return]: return value of an external call is not used
+    ╭▸ contracts/src/ClubGovernance.sol:175:17
+    │
+175 │                 projects.createProject(p.beneficiary, p.goal, p.deadline);
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/unused-return
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+    ╭▸ contracts/src/ClubGovernance.sol:224:62
+    │
+224 │             if (founder == address(0) || isCouncil[founder]) revert InvalidCouncil();
+    │                                                              ━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubGovernance.sol:323:13
+    │
+323 │         if (expiresAt <= block.timestamp) revert ClubTreasury.InvalidExpiry();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[reentrancy-no-eth]: external call can be reentered before `isCouncil` is updated
+    ╭▸ contracts/src/ClubGovernance.sol:536:50
+    │
+536 │             if (address(treasury) != address(0)) treasury.invalidateDelegations(op.replacement);
+    │                                                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-no-eth
+
+warning[reentrancy-no-eth]: external call can be reentered before `_status` is updated
+    ╭▸ contracts/src/ClubGovernance.sol:532:13
+    │
+532 │             registry.addMember(op.account);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-no-eth
+
+warning[reentrancy-no-eth]: external call can be reentered before `_status` is updated
+    ╭▸ contracts/src/ClubGovernance.sol:534:13
+    │
+534 │             registry.removeMember(op.account);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-no-eth
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:512:13
+    │
+512 │             emit OperationExecuted(id, msg.sender);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:518:13
+    │
+518 │             emit OperationExecuted(id, msg.sender);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:524:13
+    │
+524 │             emit OperationExecuted(id, msg.sender);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:545:13
+    │
+545 │             emit CouncilReplaced(op.account, op.replacement, ++councilVersion);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ contracts/src/ClubGovernance.sol:550:9
+    │
+550 │         emit OperationExecuted(id, msg.sender);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ contracts/src/ClubGovernance.sol:631:13
+    │
+631 │         if (block.timestamp >= op.expiresAt) revert OperationExpired();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:227:9
+    │
+227 │         nonReentrant
+    │         ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[non-reentrant-not-first]: `nonReentrant` is not the first modifier
+    ╭▸ contracts/src/ClubTreasury.sol:240:71
+    │
+240 │     function recognizeSurplus(uint256 amount) external onlyGovernance nonReentrant {
+    │                                                                       ━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/non-reentrant-not-first
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/ClubPayments.t.sol:156:26
+    │
+156 │         uint256 expiry = block.timestamp + 100;
+    │                          ━━━━━━━━━━━━━━━
+    ‡
+164 │         vm.warp(expiry - 1);
+    │         ─────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/ClubPayments.t.sol:272:26
+    │
+272 │         uint256 expiry = block.timestamp + 100;
+    │                          ━━━━━━━━━━━━━━━
+    ‡
+297 │         vm.warp(expiry);
+    │         ─────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/CommunityProjects.t.sol:145:28
+    │
+145 │         uint256 deadline = block.timestamp + 100;
+    │                            ━━━━━━━━━━━━━━━
+    ‡
+157 │         vm.warp(deadline - 1);
+    │         ───────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/CommunityProjects.t.sol:183:28
+    │
+183 │         uint256 deadline = block.timestamp + 100;
+    │                            ━━━━━━━━━━━━━━━
+184 │         uint256 id = _project(1, deadline);
+185 │         vm.warp(deadline - 1);
+    │         ───────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ contracts/test/CommunityProjects.t.sol:235:28
+    │
+235 │         uint256 deadline = block.timestamp + 100;
+    │                            ━━━━━━━━━━━━━━━
+    ‡
+252 │         vm.warp(deadline);
+    │         ───────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+Deployment exported: /Users/bramirez/Develop/dafc-starter/deployments/localhost.json (initial block 1)
+
+> dafc@0.0.0 demo:seed
+> node scripts/local/seed.mjs
+
+Acceptance step 1 OK
+Acceptance step 3 OK
+Acceptance step 4 OK
+Acceptance step 2 OK
+Acceptance step 5 OK
+Acceptance step 6 OK
+Acceptance step 7 OK
+Acceptance step 8 OK
+Acceptance step 9 OK
+Seed complete. Run npm run demo:export to verify/export acceptance step 10.
+
+> dafc@0.0.0 demo:export
+> node scripts/local/export.mjs
+
+Acceptance step 10 OK: 119 events, 99 transactions; public artifacts in deployments/
+
+Running 4 tests using 1 worker
+
+(node:49326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/dashboard.spec.ts:177:1 › Importes exactos: rechaza redondeos, exponentes y cero (30ms)
+  ✓  2 tests/dashboard.spec.ts:182:1 › Lectura pública sin proveedor; capturas desktop y móvil (7.6s)
+Seleccionar cuenta 4
+Seleccionar cuenta 0
+Proponer proposeGrantDelegate
+Seleccionar cuenta 1
+Seleccionar cuenta 9
+Seleccionar cuenta 3
+Seleccionar cuenta 0
+Proponer proposeRevokeDelegate
+Seleccionar cuenta 1
+Seleccionar cuenta 9
+Seleccionar cuenta 3
+Seleccionar cuenta 0
+Proponer proposeCreateProject
+Seleccionar cuenta 1
+Seleccionar cuenta 9
+Seleccionar cuenta 6
+Seleccionar cuenta 9
+Seleccionar cuenta 0
+Proponer proposeCreateProject
+Seleccionar cuenta 1
+Seleccionar cuenta 9
+Seleccionar cuenta 7
+Seleccionar cuenta 0
+Proponer proposeSetProjectsPaused
+Seleccionar cuenta 1
+Seleccionar cuenta 9
+Seleccionar cuenta 7
+  ✓  3 tests/dashboard.spec.ts:213:1 › Recorrido multicuenta: depósito, umbral, pago, revocación y campañas (1.8m)
+  ✓  4 tests/dashboard.spec.ts:390:1 › Despliegue obsoleto tras reiniciar Anvil: no muestra saldos antiguos (2.4s)
+
+  4 passed (2.2m)

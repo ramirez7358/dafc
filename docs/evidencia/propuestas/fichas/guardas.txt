@@ -1,0 +1,5 @@
+
+> dafc@0.0.0 demo:test-guards
+> node scripts/local/verify-guards.mjs
+
+Guards OK: external/path/HTTPS RPC, wrong chain and artifacts from reset chain rejected.

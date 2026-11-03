@@ -1,0 +1,75 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/ClubTreasury.invariant.t.sol:ClubTreasuryInvariantTest
+[PASS] invariantConservationAndNoDoubleReservation() (runs: 256, calls: 32768, reverts: 0)
+
+╭-----------------+------------------------+-------+---------+----------╮
+| Contract        | Selector               | Calls | Reverts | Discards |
++=======================================================================+
+| TreasuryHandler | budgetAction           | 4599  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | delegation             | 4607  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | deposit                | 4791  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | directTransfer         | 4676  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | failedDeposit          | 4702  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | pay                    | 4737  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | unauthorizedAllocation | 4656  | 0       | 0        |
+╰-----------------+------------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 153.33s (153.33s CPU time)
+
+Ran 2 tests for test/CommunityProjects.invariant.t.sol:CommunityProjectsInvariantTest
+[PASS] invariant_ObligationsConservationIsolationAndNoDoubleCollection() (runs: 256, calls: 32768, reverts: 0)
+
+╭-----------------+-----------------+-------+---------+----------╮
+| Contract        | Selector        | Calls | Reverts | Discards |
++================================================================+
+| ProjectsHandler | advance         | 4043  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | complete        | 4059  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | contribute      | 4230  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | depositTreasury | 4102  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | directTransfer  | 4055  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | disburse        | 4199  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | refund          | 4090  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | togglePause     | 3990  | 0       | 0        |
+╰-----------------+-----------------+-------+---------+----------╯
+
+[PASS] testHandlerExercisesSuccessAndFailure() (gas: 1712945)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 166.97s (166.97s CPU time)
+
+Ran 1 test for test/ClubGovernance.invariant.t.sol:ClubGovernanceInvariantTest
+[PASS]
+ClubGovernanceInvariantTest invariants:
+[PASS] invariantApprovalsAreDistinctAndExecutionAuthorizedAndUnique
+[PASS] invariantCouncilAlwaysThreeDistinctActiveMembersAndValidThreshold
+ ClubGovernanceInvariantTest invariants (runs: 256, calls: 32768, reverts: 0)
+
+╭-------------------+----------------+-------+---------+----------╮
+| Contract          | Selector       | Calls | Reverts | Discards |
++=================================================================+
+| GovernanceHandler | advanceTime    | 6657  | 0       | 0        |
+|-------------------+----------------+-------+---------+----------|
+| GovernanceHandler | approve        | 6664  | 0       | 0        |
+|-------------------+----------------+-------+---------+----------|
+| GovernanceHandler | approvedAction | 6545  | 0       | 0        |
+|-------------------+----------------+-------+---------+----------|
+| GovernanceHandler | execute        | 6485  | 0       | 0        |
+|-------------------+----------------+-------+---------+----------|
+| GovernanceHandler | propose        | 6417  | 0       | 0        |
+╰-------------------+----------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 348.73s (348.73s CPU time)
+
+Ran 3 test suites in 348.74s (669.04s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)

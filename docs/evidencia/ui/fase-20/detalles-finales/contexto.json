@@ -1,0 +1,12 @@
+{
+  "origen": "Contexto de la copia pública generada para la repetición aislada; no es un manifiesto completo ni una cadena viva.",
+  "copy": "deployments/content/proposals/published/8774f59eb367eb03b98b5dec29906f1f68d8dc084375450543bea04da4f3a99c/014849ee69bdb8f7/equipment-v1.json",
+  "contentHash": "0xdfa6075f6e4bb509c7c68c68afb97afac3b90ebccf573c1998c96b297a227c18",
+  "context": {
+    "chainId": "31337",
+    "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+    "deploymentBlock": "1",
+    "deploymentBlockHash": "0x8774f59eb367eb03b98b5dec29906f1f68d8dc084375450543bea04da4f3a99c"
+  }
+}

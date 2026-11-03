@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-02",
+  "platform": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+  "node": "v24.19.0",
+  "npm": "11.17.0",
+  "anvil": "anvil Version: 1.8.5\nCommit SHA: 51a52c59cffd940f76eddd0b4bb1791aa4b5ac7f\nBuild Timestamp: 2026-10-05T17:06:46.131829000Z (1791220006)\nBuild Profile: dist",
+  "checkSeed": "0xdafc22",
+  "ports": {
+    "anvil": 18545,
+    "vite": 15173,
+    "content": 29443
+  },
+  "cache": "in-memory events only",
+  "logRangeMax": 2000,
+  "refreshIntervalMs": 10000
+}

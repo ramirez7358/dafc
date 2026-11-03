@@ -1,0 +1,13 @@
+Compiling 2 files with Solc 0.8.24
+Solc 0.8.24 finished in 13.86s
+Compiler run successful!
+
+Ran 1 test for test/ClubGovernance.t.sol:ClubGovernanceTest
+[PASS] testLostKeyCanBeReplacedAtTwoButBlocksRecoveryAtThree() (gas: 1753278)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 5.37ms (2.09ms CPU time)
+
+Ran 1 test for test/ClubPayments.t.sol:ClubPaymentsTest
+[PASS] testColludingMajorityAndDelegateCanPayCouncilBeneficiary() (gas: 890374)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 8.73ms (1.17ms CPU time)
+
+Ran 2 test suites in 14.35ms (14.09ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)

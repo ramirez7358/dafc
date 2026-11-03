@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 2,
+  "chainId": 31337,
+  "votingAddress": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+  "deploymentBlockHash": "0x45dad3e329b9e639ccf52f2dbc96261866d33af8caa4cf945bb2d1e517e6c9f4",
+  "contentFile": "deployments/content/consultation.json",
+  "uri": "https://example.org/dafc/consultation.json",
+  "contentHash": "0xbf030ce5584deb8b737e6b434d4168bfa0216fd4fcc53b08f9d1eb73453f4ed3",
+  "consultation": {
+    "title": "Priorizar equipamiento comunitario",
+    "uri": "https://example.org/dafc/consultation.json",
+    "contentHash": "0xbf030ce5584deb8b737e6b434d4168bfa0216fd4fcc53b08f9d1eb73453f4ed3",
+    "revision": "6",
+    "electorate": "6",
+    "openedAt": "1793509331",
+    "closesAt": "1793768531",
+    "yes": "2",
+    "no": "1",
+    "abstain": "1"
+  },
+  "completedBlock": "133",
+  "completedBlockHash": "0x69d8849e52c4a72333ec213c69c923a27a77c825548ae1957b9d0076576e2f2c",
+  "events": [
+    {
+      "eventName": "ConsultationOpened",
+      "args": {
+        "id": "1",
+        "title": "Priorizar equipamiento comunitario",
+        "uri": "https://example.org/dafc/consultation.json",
+        "contentHash": "0xbf030ce5584deb8b737e6b434d4168bfa0216fd4fcc53b08f9d1eb73453f4ed3",
+        "revision": "6",
+        "electorate": "6",
+        "openedAt": "1793509331",
+        "closesAt": "1793768531"
+      },
+      "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "topics": [
+        "0xc262b6384191ce8dc43fb2bf2692bca4b55cbcda50f31806f9868817dadd3792",
+        "0x0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "data": "0x00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000140bf030ce5584deb8b737e6b434d4168bfa0216fd4fcc53b08f9d1eb73453f4ed300000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000006ae6c7d3000000000000000000000000000000000000000000000000000000006aeabc5300000000000000000000000000000000000000000000000000000000000000225072696f72697a6172206571756970616d69656e746f20636f6d756e69746172696f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002a68747470733a2f2f6578616d706c652e6f72672f646166632f636f6e73756c746174696f6e2e6a736f6e00000000000000000000000000000000000000000000",
+      "blockHash": "0xe8259516b083831c870e4535604dff3c2a08aff0967928c158ad672eebf7095d",
+      "blockNumber": "112",
+      "blockTimestamp": "1793509331",
+      "transactionHash": "0x6bf912144bc140524298835a2daa07c383464d0c0d7d612b15c4f80ec72faf2e",
+      "transactionIndex": 0,
+      "logIndex": 0,
+      "removed": false
+    },
+    {
+      "eventName": "VoteCast",
+      "args": {
+        "id": "1",
+        "account": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+        "choice": 1
+      },
+      "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "topics": [
+        "0xeba4866100b822f0f391e610e7edfab790b9e8766c0012733c26b2f1858e8dd7",
+        "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+      ],
+      "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "blockHash": "0x3f2518fb2d660f99e913610e1014ecf3ac5eb0b90118fc5e470434d16ab599d7",
+      "blockNumber": "119",
+      "blockTimestamp": "1793509331",
+      "transactionHash": "0xbcfe2f54f157bbd408af4d09f246ac2fc04db15595397f703c18c2b84d009e72",
+      "transactionIndex": 0,
+      "logIndex": 0,
+      "removed": false
+    },
+    {
+      "eventName": "VoteCast",
+      "args": {
+        "id": "1",
+        "account": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "choice": 2
+      },
+      "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "topics": [
+        "0xeba4866100b822f0f391e610e7edfab790b9e8766c0012733c26b2f1858e8dd7",
+        "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "0x00000000000000000000000090f79bf6eb2c4f870365e785982e1f101e93b906"
+      ],
+      "data": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "blockHash": "0xd953b7f5ec74fbd7a67974bf6e7e969f1c44fb31223a3fb0a4cacde26f626e32",
+      "blockNumber": "120",
+      "blockTimestamp": "1793509331",
+      "transactionHash": "0x60ad7a0e86a0f716219c87f2561b6acd49d03e098609251bd81b630523fc9b2e",
+      "transactionIndex": 0,
+      "logIndex": 0,
+      "removed": false
+    },
+    {
+      "eventName": "VoteCast",
+      "args": {
+        "id": "1",
+        "account": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+        "choice": 3
+      },
+      "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "topics": [
+        "0xeba4866100b822f0f391e610e7edfab790b9e8766c0012733c26b2f1858e8dd7",
+        "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "0x00000000000000000000000015d34aaf54267db7d7c367839aaf71a00a2c6a65"
+      ],
+      "data": "0x0000000000000000000000000000000000000000000000000000000000000003",
+      "blockHash": "0x2aca76db93a46d5eb99fb33fe38885c6cfa1a9ae5bee532670d72aaf22f8c6b4",
+      "blockNumber": "125",
+      "blockTimestamp": "1793509332",
+      "transactionHash": "0xd3dcd532f58928936ca59943113ac98719e1061f723ed336e85bb57a329299ab",
+      "transactionIndex": 0,
+      "logIndex": 0,
+      "removed": false
+    },
+    {
+      "eventName": "VoteCast",
+      "args": {
+        "id": "1",
+        "account": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+        "choice": 1
+      },
+      "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "topics": [
+        "0xeba4866100b822f0f391e610e7edfab790b9e8766c0012733c26b2f1858e8dd7",
+        "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "0x0000000000000000000000009965507d1a55bcc2695c58ba16fb37d819b0a4dc"
+      ],
+      "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "blockHash": "0x5149f0701c52fdb476430b8261c728bd0d4d692756f15a10758e5affbfac30f0",
+      "blockNumber": "131",
+      "blockTimestamp": "1793509332",
+      "transactionHash": "0x68217cc571c74a304aabcd3b69246b7fb01ad2de3b27428f9316a29ca925d972",
+      "transactionIndex": 0,
+      "logIndex": 0,
+      "removed": false
+    }
+  ],
+  "result": "Favorable",
+  "before": {
+    "treasuryBalance": "800000000",
+    "accounted": "800000000",
+    "reserved": "300000000",
+    "obligations": "0",
+    "projectsBalance": "0",
+    "delegate": false,
+    "threshold": 2,
+    "councilVersion": "1"
+  },
+  "after": {
+    "treasuryBalance": "800000000",
+    "accounted": "800000000",
+    "reserved": "300000000",
+    "obligations": "0",
+    "projectsBalance": "0",
+    "delegate": false,
+    "threshold": 2,
+    "councilVersion": "1"
+  },
+  "transactions": [
+    {
+      "label": "openConsultation: OnlyLinkedGovernance",
+      "hash": "0x4a9a2403e1575cde8d38704fe6d0abc6f125e4e5a99e72a64d8a40609a64c190",
+      "blockNumber": "106",
+      "status": "reverted",
+      "expectedError": "OnlyLinkedGovernance",
+      "gasUsed": "27750"
+    },
+    {
+      "label": "ClubGovernance.proposeOpenConsultation",
+      "hash": "0xa6d031568ae1a96cc5cae726726611c89c284c8f14b8509bd63d9125d5c0fae2",
+      "blockNumber": "107",
+      "status": "success",
+      "gasUsed": "366180"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xe1aca075abe167c92eebbb2ee0b65f9a321caf7db0b14ec6a2e53857b426df4f",
+      "blockNumber": "108",
+      "status": "success",
+      "gasUsed": "79511"
+    },
+    {
+      "label": "execute: InsufficientApprovals",
+      "hash": "0xcf667b8081ff1e044e6e5f244de3df7b8d209e9d6d6e582f0c8c2019f072a9ed",
+      "blockNumber": "109",
+      "status": "reverted",
+      "expectedError": "InsufficientApprovals",
+      "gasUsed": "40152"
+    },
+    {
+      "label": "approve: AlreadyApproved",
+      "hash": "0x07d8bfeaf2ddab41667c6264eab0102b50c63d83ac1e7b543e78f1b6a2b33d9d",
+      "blockNumber": "110",
+      "status": "reverted",
+      "expectedError": "AlreadyApproved",
+      "gasUsed": "37370"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xee29a328641fd39bd2ec1c12816c05a9bdad95fcc18a4d283a0a456838b7b1ce",
+      "blockNumber": "111",
+      "status": "success",
+      "gasUsed": "62411"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x6bf912144bc140524298835a2daa07c383464d0c0d7d612b15c4f80ec72faf2e",
+      "blockNumber": "112",
+      "status": "success",
+      "gasUsed": "373053"
+    },
+    {
+      "label": "vote: Ineligible",
+      "hash": "0x6dffa77a58a12749083d82336a499d08183d295bde274b61101714ea88c6da58",
+      "blockNumber": "113",
+      "status": "reverted",
+      "expectedError": "Ineligible",
+      "gasUsed": "36123"
+    },
+    {
+      "label": "ClubGovernance.proposeAddMember",
+      "hash": "0x29ddf4d77d225566909d1a8d0e608f1960a24eed69e79e0652ce64d479856b3e",
+      "blockNumber": "114",
+      "status": "success",
+      "gasUsed": "163096"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xe6da048a069d19344089de8338807da7e66183eac437bd209ce16732a1fd2a2d",
+      "blockNumber": "115",
+      "status": "success",
+      "gasUsed": "79523"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x877fabf80dd91de03abd757f4607b4c716cfb592e5480637b8388f0d7acf7d58",
+      "blockNumber": "116",
+      "status": "success",
+      "gasUsed": "62423"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x6803d4dda8fe46403faaf78d1e3b1c464b1e02287ac434b8d16c033e03b7b0cc",
+      "blockNumber": "117",
+      "status": "success",
+      "gasUsed": "227543"
+    },
+    {
+      "label": "vote: Ineligible",
+      "hash": "0xdd910fa81f245d9c5117c5385400d6a6b8e82f18b5e733864114d82497498b4f",
+      "blockNumber": "118",
+      "status": "reverted",
+      "expectedError": "Ineligible",
+      "gasUsed": "38720"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0xbcfe2f54f157bbd408af4d09f246ac2fc04db15595397f703c18c2b84d009e72",
+      "blockNumber": "119",
+      "status": "success",
+      "gasUsed": "87816"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0x60ad7a0e86a0f716219c87f2561b6acd49d03e098609251bd81b630523fc9b2e",
+      "blockNumber": "120",
+      "status": "success",
+      "gasUsed": "87848"
+    },
+    {
+      "label": "ClubGovernance.proposeRemoveMember",
+      "hash": "0xb8e7fd1e4f16f8088e1c34f3cb18560c574240bff0795e125b2f4fd789df5d87",
+      "blockNumber": "121",
+      "status": "success",
+      "gasUsed": "185218"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x6bf0913ce72e5faf79fc87978f17d4ed6671c64e5b55a3dbe3e62bf80aa650a1",
+      "blockNumber": "122",
+      "status": "success",
+      "gasUsed": "79523"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x6e1481bab6ba2fecc69b96fd7213bfe3c90bddccc4558e1310f4eb98d14dec93",
+      "blockNumber": "123",
+      "status": "success",
+      "gasUsed": "62423"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x437815d0da65f33e25b3bf7aeaedcd2059f5a517474db20e35b5777edbee6482",
+      "blockNumber": "124",
+      "status": "success",
+      "gasUsed": "153857"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0xd3dcd532f58928936ca59943113ac98719e1061f723ed336e85bb57a329299ab",
+      "blockNumber": "125",
+      "status": "success",
+      "gasUsed": "90435"
+    },
+    {
+      "label": "ClubGovernance.proposeAddMember",
+      "hash": "0x772d8ead394b2fa4275f4f52cb7ca1252c79a9dd392d26d768967f92e6587a40",
+      "blockNumber": "126",
+      "status": "success",
+      "gasUsed": "182996"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x072e1aadca33902752eeace6bff68c3920c57a7e5b6f8cc504d6735b533281e0",
+      "blockNumber": "127",
+      "status": "success",
+      "gasUsed": "79511"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xa09fe20a0079c9605568c3ce26867caf23f6ee3c02e8aa18499b7b68a1183c20",
+      "blockNumber": "128",
+      "status": "success",
+      "gasUsed": "62411"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x4803cf9c7c3be1c6a339e0b46c57b93e108af9e1ddc208a83b75a82ffd739f7f",
+      "blockNumber": "129",
+      "status": "success",
+      "gasUsed": "193331"
+    },
+    {
+      "label": "vote: AlreadyVoted",
+      "hash": "0xca54357a1be9ed8b7493a0ff0933751d6dddfd129a2b362f2d6698402dedad2f",
+      "blockNumber": "130",
+      "status": "reverted",
+      "expectedError": "AlreadyVoted",
+      "gasUsed": "46045"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0x68217cc571c74a304aabcd3b69246b7fb01ad2de3b27428f9316a29ca925d972",
+      "blockNumber": "131",
+      "status": "success",
+      "gasUsed": "70716"
+    },
+    {
+      "label": "vote: Closed",
+      "hash": "0xc4efd2a38e6bd22bc0451e998885073c279111145d4f28846d5d1f1e47c38eb6",
+      "blockNumber": "133",
+      "status": "reverted",
+      "expectedError": "Closed",
+      "gasUsed": "26177"
+    }
+  ]
+}

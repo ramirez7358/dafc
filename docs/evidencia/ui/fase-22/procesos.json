@@ -1,0 +1,20 @@
+{
+  "ownPortsAfterCleanup": [
+    {
+      "port": 18545,
+      "listening": false
+    },
+    {
+      "port": 15173,
+      "listening": false
+    },
+    {
+      "port": 29443,
+      "listening": false
+    },
+    {
+      "port": 15174,
+      "listening": false
+    }
+  ]
+}

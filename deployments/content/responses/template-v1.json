@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "consultation": {
+    "context": {
+      "chainId": "31337",
+      "governance": "0x1111111111111111111111111111111111111111",
+      "voting": "0x2222222222222222222222222222222222222222",
+      "deploymentBlock": "1",
+      "deploymentBlockHash": "0x3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "id": "1",
+    "contentHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "proposal": {
+    "proposalId": "0x1111111111111111111111111111111111111111111111111111111111111111",
+    "version": 1
+  },
+  "decision": "accept",
+  "rationale": "BORRADOR: sustituir con un motivo público genérico y verificar consulta/ficha reales.",
+  "orientation": "favorable",
+  "position": "accompanies",
+  "departureReason": null,
+  "conflicts": "Sin conflictos declarados; declaración organizativa, no certificación.",
+  "reviewAt": "0",
+  "previousResponseId": "0",
+  "operations": []
+}

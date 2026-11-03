@@ -1,0 +1,3 @@
+fase-17: 27 checksums históricos correctos
+fase-18: 32 checksums históricos correctos
+fase-19: 38 checksums históricos correctos

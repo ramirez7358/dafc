@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "proposalId": "0x1111111111111111111111111111111111111111111111111111111111111111",
+  "version": 1,
+  "previous": null,
+  "context": {
+    "chainId": "31337",
+    "governance": "0x1111111111111111111111111111111111111111",
+    "voting": "0x2222222222222222222222222222222222222222",
+    "deploymentBlock": "1",
+    "deploymentBlockHash": "0x3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "title": "Equipamiento comunitario",
+  "motivation": "Falta una referencia pública genérica de horarios.",
+  "objective": "Facilitar la coordinación de uso de cancha.",
+  "alternatives": [
+    {
+      "id": "status-quo",
+      "description": "Conservar la coordinación actual."
+    },
+    {
+      "id": "calendario",
+      "description": "Publicar horarios genéricos sin datos personales."
+    }
+  ],
+  "risks": [
+    "Los horarios pueden quedar desactualizados."
+  ],
+  "expectedResult": "Una referencia pública de horarios genéricos.",
+  "successCriteria": [
+    "La comunidad puede consultar el calendario publicado."
+  ],
+  "authorship": "Sugerencia de socio",
+  "spending": {
+    "amount": "120000000",
+    "token": "0x4444444444444444444444444444444444444444",
+    "decimals": 6,
+    "category": "0x5555555555555555555555555555555555555555555555555555555555555555",
+    "budgetReference": {
+      "treasury": "0x6666666666666666666666666666666666666666",
+      "blockNumber": "1",
+      "blockHash": "0x3333333333333333333333333333333333333333333333333333333333333333",
+      "remainingBudget": "200000000"
+    }
+  }
+}

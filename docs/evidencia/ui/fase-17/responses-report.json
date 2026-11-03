@@ -1,0 +1,850 @@
+{
+  "completedBlock": "156",
+  "completedBlockHash": "0x4e0db7600924400e887b8b74afc8c281d773048c8a184f7426f09db43e25321e",
+  "timestamp": "1794065985",
+  "schemaVersion": 3,
+  "context": {
+    "chainId": "31337",
+    "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+    "deploymentBlock": "1",
+    "deploymentBlockHash": "0x95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e"
+  },
+  "consultations": [
+    {
+      "id": "1",
+      "copy": {
+        "path": "proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/equipment-v1.json",
+        "uri": "https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/equipment-v1.json",
+        "hash": "0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a",
+        "title": "Equipamiento comunitario"
+      },
+      "sheet": {
+        "schemaVersion": 1,
+        "proposalId": "0x9bf897f0e794e16ec23deec887f519011c4b972ca34714b9ed95d8f3ce6d032f",
+        "version": 1,
+        "previous": null,
+        "context": {
+          "chainId": "31337",
+          "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+          "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+          "deploymentBlock": "1",
+          "deploymentBlockHash": "0x95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e"
+        },
+        "title": "Equipamiento comunitario",
+        "motivation": "Se necesita equipamiento genérico para entrenamientos.",
+        "objective": "Ampliar el material disponible.",
+        "alternatives": [
+          {
+            "id": "status-quo",
+            "description": "Mantener el equipamiento actual."
+          },
+          {
+            "id": "equipamiento",
+            "description": "Solicitar equipamiento por el cauce presupuestario habitual."
+          }
+        ],
+        "risks": [
+          "El costo solicitado puede cambiar."
+        ],
+        "expectedResult": "Disponibilidad de material comunitario.",
+        "successCriteria": [
+          "La comunidad puede revisar el material disponible; sin oráculo contractual."
+        ],
+        "authorship": "Sugerencia de socio",
+        "spending": {
+          "amount": "120000000",
+          "token": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+          "decimals": 6,
+          "category": "0x2416185b58948b820ed9f9fce8bd0cad53862b463a16f21808185a14588bf176",
+          "budgetReference": {
+            "treasury": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+            "blockNumber": "105",
+            "blockHash": "0x6db98a6f03a2d66350e8d744c2e72719f423e1781f8403aab5ad3fbba3ecf238",
+            "remainingBudget": "200000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "2",
+      "copy": {
+        "path": "proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/calendar-v1.json",
+        "uri": "https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/calendar-v1.json",
+        "hash": "0xdf96b1db820dba5bbe0c3462c6e0d979e266da4cf8b01578f996e0d45ef7ddbf",
+        "title": "Calendario comunitario"
+      },
+      "sheet": {
+        "schemaVersion": 1,
+        "proposalId": "0xf3e2961df7542bc67ec5e9aba3f75d4f9e1468450c398891c85b72c5a8f32554",
+        "version": 1,
+        "previous": null,
+        "context": {
+          "chainId": "31337",
+          "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+          "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+          "deploymentBlock": "1",
+          "deploymentBlockHash": "0x95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e"
+        },
+        "title": "Calendario comunitario",
+        "motivation": "Falta una referencia pública genérica de horarios.",
+        "objective": "Facilitar la coordinación de uso de cancha.",
+        "alternatives": [
+          {
+            "id": "status-quo",
+            "description": "Conservar la coordinación actual."
+          },
+          {
+            "id": "calendario",
+            "description": "Publicar horarios genéricos sin datos personales."
+          }
+        ],
+        "risks": [
+          "Los horarios pueden quedar desactualizados."
+        ],
+        "expectedResult": "Una referencia pública de horarios genéricos.",
+        "successCriteria": [
+          "La comunidad puede consultar el calendario publicado."
+        ],
+        "authorship": "Sugerencia de socio",
+        "spending": null
+      }
+    },
+    {
+      "id": "3",
+      "copy": {
+        "path": "proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/equipment-v2.json",
+        "uri": "https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/equipment-v2.json",
+        "hash": "0x0084ca6260d5121f61233c3615df1c0062a950e5f4d7e74539d413b3d0d86fb0",
+        "title": "Equipamiento comunitario"
+      },
+      "sheet": {
+        "schemaVersion": 1,
+        "proposalId": "0x9bf897f0e794e16ec23deec887f519011c4b972ca34714b9ed95d8f3ce6d032f",
+        "version": 2,
+        "previous": {
+          "version": 1,
+          "contentHash": "0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a",
+          "uri": "https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/equipment-v1.json"
+        },
+        "context": {
+          "chainId": "31337",
+          "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+          "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+          "deploymentBlock": "1",
+          "deploymentBlockHash": "0x95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e"
+        },
+        "title": "Equipamiento comunitario",
+        "motivation": "Se necesita equipamiento genérico para entrenamientos.",
+        "objective": "Ampliar el material disponible.",
+        "alternatives": [
+          {
+            "id": "status-quo",
+            "description": "Mantener el equipamiento actual."
+          },
+          {
+            "id": "equipamiento",
+            "description": "Solicitar equipamiento por el cauce presupuestario habitual."
+          }
+        ],
+        "risks": [
+          "El costo solicitado puede cambiar."
+        ],
+        "expectedResult": "Disponibilidad ampliada de material comunitario.",
+        "successCriteria": [
+          "La comunidad puede revisar el material disponible; sin oráculo contractual."
+        ],
+        "authorship": "Sugerencia de socio",
+        "spending": {
+          "amount": "150000000",
+          "token": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+          "decimals": 6,
+          "category": "0x2416185b58948b820ed9f9fce8bd0cad53862b463a16f21808185a14588bf176",
+          "budgetReference": {
+            "treasury": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+            "blockNumber": "105",
+            "blockHash": "0x6db98a6f03a2d66350e8d744c2e72719f423e1781f8403aab5ad3fbba3ecf238",
+            "remainingBudget": "200000000"
+          }
+        }
+      }
+    }
+  ],
+  "copies": [
+    {
+      "path": "responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-0-ba159d258b66c3b5.json",
+      "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-0-ba159d258b66c3b5.json",
+      "hash": "0xba159d258b66c3b5882ec307cd093bc04ddae56b3d2c413a7cb8ef59a98c96af",
+      "content": {
+        "schemaVersion": 1,
+        "consultation": {
+          "context": {
+            "chainId": "31337",
+            "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+            "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+            "deploymentBlock": "1",
+            "deploymentBlockHash": "0x95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e"
+          },
+          "id": "1",
+          "contentHash": "0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a"
+        },
+        "proposal": {
+          "proposalId": "0x9bf897f0e794e16ec23deec887f519011c4b972ca34714b9ed95d8f3ce6d032f",
+          "version": 1
+        },
+        "decision": "accept",
+        "rationale": "Se acepta estudiar el equipamiento por el cauce presupuestario habitual.",
+        "orientation": "favorable",
+        "position": "accompanies",
+        "departureReason": null,
+        "conflicts": "Sin conflictos declarados; declaración organizativa sin certificación.",
+        "reviewAt": "0",
+        "previousResponseId": "0",
+        "operations": []
+      }
+    },
+    {
+      "path": "responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-1-1a2b968a0405d77b.json",
+      "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-1-1a2b968a0405d77b.json",
+      "hash": "0x1a2b968a0405d77bf75dcbce42ab8c1dcd2204b36c72c1d75f463f690ee9b84c",
+      "content": {
+        "schemaVersion": 1,
+        "consultation": {
+          "context": {
+            "chainId": "31337",
+            "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+            "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+            "deploymentBlock": "1",
+            "deploymentBlockHash": "0x95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e"
+          },
+          "id": "1",
+          "contentHash": "0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a"
+        },
+        "proposal": {
+          "proposalId": "0x9bf897f0e794e16ec23deec887f519011c4b972ca34714b9ed95d8f3ce6d032f",
+          "version": 1
+        },
+        "decision": "accept",
+        "rationale": "Se acepta estudiar el equipamiento por el cauce presupuestario habitual.",
+        "orientation": "favorable",
+        "position": "accompanies",
+        "departureReason": null,
+        "conflicts": "Sin conflictos declarados; declaración organizativa sin certificación.",
+        "reviewAt": "0",
+        "previousResponseId": "1",
+        "operations": [
+          {
+            "context": {
+              "chainId": "31337",
+              "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+              "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+              "deploymentBlock": "1",
+              "deploymentBlockHash": "0x95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e"
+            },
+            "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+            "operationId": "0xa3ae4a7e29ec37cd46dc6577a6b90b7d7e1cf0db6be14a96674f4c1dcd60e6f9",
+            "action": 6,
+            "parameters": {
+              "module": "0xb19b36b1456E65E3A6D514D3F715f204BD59f431",
+              "token": "0x0000000000000000000000000000000000000000",
+              "category": "0x2416185b58948b820ed9f9fce8bd0cad53862b463a16f21808185a14588bf176",
+              "destination": "0x0000000000000000000000000000000000000000000000000000000000000000",
+              "amount": "120000000"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-2-previous-0-8c6b5ee04d2a8e72.json",
+      "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-2-previous-0-8c6b5ee04d2a8e72.json",
+      "hash": "0x8c6b5ee04d2a8e7242fe411cc1f11452b0fbe411ce7b978e872201cf4b048e40",
+      "content": {
+        "schemaVersion": 1,
+        "consultation": {
+          "context": {
+            "chainId": "31337",
+            "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+            "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+            "deploymentBlock": "1",
+            "deploymentBlockHash": "0x95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e"
+          },
+          "id": "2",
+          "contentHash": "0xdf96b1db820dba5bbe0c3462c6e0d979e266da4cf8b01578f996e0d45ef7ddbf"
+        },
+        "proposal": {
+          "proposalId": "0xf3e2961df7542bc67ec5e9aba3f75d4f9e1468450c398891c85b72c5a8f32554",
+          "version": 1
+        },
+        "decision": "accept",
+        "rationale": "Se prioriza una referencia genérica de horarios pese a la orientación desfavorable.",
+        "orientation": "unfavorable",
+        "position": "departs",
+        "departureReason": "El calendario público facilitará la coordinación comunitaria; no requiere gasto.",
+        "conflicts": "Sin conflictos declarados; declaración organizativa sin certificación.",
+        "reviewAt": "0",
+        "previousResponseId": "0",
+        "operations": []
+      }
+    },
+    {
+      "path": "responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-3-previous-0-395debe0e15eab8e.json",
+      "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-3-previous-0-395debe0e15eab8e.json",
+      "hash": "0x395debe0e15eab8e38bb24e4666df627559bf30632a608227708399c475cff7f",
+      "content": {
+        "schemaVersion": 1,
+        "consultation": {
+          "context": {
+            "chainId": "31337",
+            "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+            "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+            "deploymentBlock": "1",
+            "deploymentBlockHash": "0x95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e"
+          },
+          "id": "3",
+          "contentHash": "0x0084ca6260d5121f61233c3615df1c0062a950e5f4d7e74539d413b3d0d86fb0"
+        },
+        "proposal": {
+          "proposalId": "0x9bf897f0e794e16ec23deec887f519011c4b972ca34714b9ed95d8f3ce6d032f",
+          "version": 2
+        },
+        "decision": "defer",
+        "rationale": "No hubo orientación concluyente por falta de quórum; se revisará la participación.",
+        "orientation": "no-quorum",
+        "position": "no-conclusion",
+        "departureReason": null,
+        "conflicts": "Sin conflictos declarados; declaración organizativa sin certificación.",
+        "reviewAt": "1794670781",
+        "previousResponseId": "0",
+        "operations": []
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "1",
+      "parameters": {
+        "voting": "0xe1Aa25618fA0c7A1CFDab5d6B456af611873b629",
+        "consultationId": "1",
+        "consultationContentHash": "0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a",
+        "decision": 1,
+        "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-0-ba159d258b66c3b5.json",
+        "contentHash": "0xba159d258b66c3b5882ec307cd093bc04ddae56b3d2c413a7cb8ef59a98c96af",
+        "reviewAt": "0",
+        "previousResponseId": "0"
+      },
+      "operationId": "0x29be455ba6485ff3d222c857ca6abcf25feadc8217c962b58633acc1982b36d0",
+      "recordedAt": "1794065977",
+      "councilVersion": "1"
+    },
+    {
+      "id": "2",
+      "parameters": {
+        "voting": "0xe1Aa25618fA0c7A1CFDab5d6B456af611873b629",
+        "consultationId": "1",
+        "consultationContentHash": "0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a",
+        "decision": 1,
+        "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-1-1a2b968a0405d77b.json",
+        "contentHash": "0x1a2b968a0405d77bf75dcbce42ab8c1dcd2204b36c72c1d75f463f690ee9b84c",
+        "reviewAt": "0",
+        "previousResponseId": "1"
+      },
+      "operationId": "0x2fc142b43bec10c68f382aab8828dc9d110bdb1b3f3e6f02a74e7c87aa17ed20",
+      "recordedAt": "1794065981",
+      "councilVersion": "1"
+    },
+    {
+      "id": "3",
+      "parameters": {
+        "voting": "0xe1Aa25618fA0c7A1CFDab5d6B456af611873b629",
+        "consultationId": "2",
+        "consultationContentHash": "0xdf96b1db820dba5bbe0c3462c6e0d979e266da4cf8b01578f996e0d45ef7ddbf",
+        "decision": 1,
+        "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-2-previous-0-8c6b5ee04d2a8e72.json",
+        "contentHash": "0x8c6b5ee04d2a8e7242fe411cc1f11452b0fbe411ce7b978e872201cf4b048e40",
+        "reviewAt": "0",
+        "previousResponseId": "0"
+      },
+      "operationId": "0x2286e5dcd3255610ce42db87ff2521db50067973d2d1af71d6db2079fe291efc",
+      "recordedAt": "1794065981",
+      "councilVersion": "1"
+    },
+    {
+      "id": "4",
+      "parameters": {
+        "voting": "0xe1Aa25618fA0c7A1CFDab5d6B456af611873b629",
+        "consultationId": "3",
+        "consultationContentHash": "0x0084ca6260d5121f61233c3615df1c0062a950e5f4d7e74539d413b3d0d86fb0",
+        "decision": 3,
+        "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-3-previous-0-395debe0e15eab8e.json",
+        "contentHash": "0x395debe0e15eab8e38bb24e4666df627559bf30632a608227708399c475cff7f",
+        "reviewAt": "1794670781",
+        "previousResponseId": "0"
+      },
+      "operationId": "0x87ecfc8ce4dbcd1b564ed5ef52f1837aa6bf19f70135773bc3d8def9067f2102",
+      "recordedAt": "1794065985",
+      "councilVersion": "1"
+    }
+  ],
+  "recordings": [
+    {
+      "responseId": "1",
+      "consultationId": "1",
+      "operationId": "0x29be455ba6485ff3d222c857ca6abcf25feadc8217c962b58633acc1982b36d0",
+      "previousResponseId": "0",
+      "decision": 1,
+      "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-0-ba159d258b66c3b5.json",
+      "contentHash": "0xba159d258b66c3b5882ec307cd093bc04ddae56b3d2c413a7cb8ef59a98c96af",
+      "reviewAt": "0",
+      "recordedAt": "1794065977",
+      "councilVersion": "1",
+      "consultationContentHash": "0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a",
+      "transactionHash": "0x9bed5c237c393db8a8925ab699ac0d0f6621ad70ef5586d3bcddf9bb1d0f5a29",
+      "blockNumber": "134",
+      "gasUsed": "491003"
+    },
+    {
+      "responseId": "2",
+      "consultationId": "1",
+      "operationId": "0x2fc142b43bec10c68f382aab8828dc9d110bdb1b3f3e6f02a74e7c87aa17ed20",
+      "previousResponseId": "1",
+      "decision": 1,
+      "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-1-previous-1-1a2b968a0405d77b.json",
+      "contentHash": "0x1a2b968a0405d77bf75dcbce42ab8c1dcd2204b36c72c1d75f463f690ee9b84c",
+      "reviewAt": "0",
+      "recordedAt": "1794065981",
+      "councilVersion": "1",
+      "consultationContentHash": "0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a",
+      "transactionHash": "0x7a19e77a89286cedd10bf9cee5112242089a2842efff14c966c4c673a854cea7",
+      "blockNumber": "144",
+      "gasUsed": "493803"
+    },
+    {
+      "responseId": "3",
+      "consultationId": "2",
+      "operationId": "0x2286e5dcd3255610ce42db87ff2521db50067973d2d1af71d6db2079fe291efc",
+      "previousResponseId": "0",
+      "decision": 1,
+      "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-2-previous-0-8c6b5ee04d2a8e72.json",
+      "contentHash": "0x8c6b5ee04d2a8e7242fe411cc1f11452b0fbe411ce7b978e872201cf4b048e40",
+      "reviewAt": "0",
+      "recordedAt": "1794065981",
+      "councilVersion": "1",
+      "consultationContentHash": "0xdf96b1db820dba5bbe0c3462c6e0d979e266da4cf8b01578f996e0d45ef7ddbf",
+      "transactionHash": "0x593f88ba64742d87d24085f1e1bfc4e3d4198037af8c37ecfa8a9cadce2689e6",
+      "blockNumber": "150",
+      "gasUsed": "491003"
+    },
+    {
+      "responseId": "4",
+      "consultationId": "3",
+      "operationId": "0x87ecfc8ce4dbcd1b564ed5ef52f1837aa6bf19f70135773bc3d8def9067f2102",
+      "previousResponseId": "0",
+      "decision": 3,
+      "uri": "https://127.0.0.1:29443/responses/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/consultation-3-previous-0-395debe0e15eab8e.json",
+      "contentHash": "0x395debe0e15eab8e38bb24e4666df627559bf30632a608227708399c475cff7f",
+      "reviewAt": "1794670781",
+      "recordedAt": "1794065985",
+      "councilVersion": "1",
+      "consultationContentHash": "0x0084ca6260d5121f61233c3615df1c0062a950e5f4d7e74539d413b3d0d86fb0",
+      "transactionHash": "0xaa29ac8a9f1de8fb7ef3c51c88a8ef40529437cdd8d690e67adfed332453abaa",
+      "blockNumber": "156",
+      "gasUsed": "511018"
+    }
+  ],
+  "operationId": "0xa3ae4a7e29ec37cd46dc6577a6b90b7d7e1cf0db6be14a96674f4c1dcd60e6f9",
+  "receipts": [
+    {
+      "label": "ClubGovernance.proposeOpenConsultation",
+      "hash": "0x12f71ca6a41b69921486bbbc1d4f3e4134b7ad3039744a09bb2ba282bfbce9e1",
+      "blockNumber": "106",
+      "status": "success",
+      "gasUsed": "390559"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xd0d5e0cc6504b4ecbf614c554c2a4b64a0edc5d132ab87a05e8679798cef8559",
+      "blockNumber": "107",
+      "status": "success",
+      "gasUsed": "79501"
+    },
+    {
+      "label": "execute: InsufficientApprovals",
+      "hash": "0x31d554575ff618011ced1d997d51a6af8090e846a3d533a0592e799cf948e2fa",
+      "blockNumber": "108",
+      "status": "reverted",
+      "expectedError": "InsufficientApprovals",
+      "gasUsed": "40164"
+    },
+    {
+      "label": "approve: AlreadyApproved",
+      "hash": "0xd3919a6f7a74f5aa75e9d9f63c9ed1942056b130543cbc2e270a2bb322729a34",
+      "blockNumber": "109",
+      "status": "reverted",
+      "expectedError": "AlreadyApproved",
+      "gasUsed": "37360"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x0c988466215fb25359df6cdb73559b0654c0c25985d49cb32ef5b900c7c5b8a0",
+      "blockNumber": "110",
+      "status": "success",
+      "gasUsed": "62401"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x6fc35ec5e01ae8cc72a687e592a849798dcbf5837aa82c4379b90cc29b06348a",
+      "blockNumber": "111",
+      "status": "success",
+      "gasUsed": "398353"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0xb7e9ac35dcfa56f7fd1db3fd894768c5f69afe3d6cce4332119c4320ec8eae9e",
+      "blockNumber": "112",
+      "status": "success",
+      "gasUsed": "87816"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0x37c6ea086bbf68bb81cddf76817255afdb7ce1caa294579de0c8d1664341b1e4",
+      "blockNumber": "113",
+      "status": "success",
+      "gasUsed": "70716"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0x93172896a1aac6fe79a728e6c997bcbf3a321e33cae6537674add9470eb859a1",
+      "blockNumber": "114",
+      "status": "success",
+      "gasUsed": "87838"
+    },
+    {
+      "label": "ClubGovernance.proposeOpenConsultation",
+      "hash": "0x79be8f77065d7cbcaeead65c50c0e4ef79aae6f6ebb1a5251c6b3f46964e932b",
+      "blockNumber": "116",
+      "status": "success",
+      "gasUsed": "390523"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xf66defd0fa19cde2947400143964c1bfaebb847400e8523186754e3dad4c9ac5",
+      "blockNumber": "117",
+      "status": "success",
+      "gasUsed": "79501"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x9555bba629d51c535188b56f7afa907f9a737161298f42e25e2f5e7106859c4f",
+      "blockNumber": "118",
+      "status": "success",
+      "gasUsed": "62401"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x8fb5898fdd01df6f9868e71e9b311bce68d0fff1fb78f8a9595b5420374323c9",
+      "blockNumber": "119",
+      "status": "success",
+      "gasUsed": "381341"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0xbc439577925607e72678c849c90d1cdfbb5b443fc9f0d9878cc440bd209ef082",
+      "blockNumber": "120",
+      "status": "success",
+      "gasUsed": "87848"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0x104be5a05f14fd2dc1d4f083f87113162b6967beaa7c69e5ba7c7308dc7cc083",
+      "blockNumber": "121",
+      "status": "success",
+      "gasUsed": "70748"
+    },
+    {
+      "label": "ClubVoting.vote",
+      "hash": "0xa02bd7c3837bbaf1c1345df34a8a762240c09a3c0028ac9a81b555b79cef3cf9",
+      "blockNumber": "122",
+      "status": "success",
+      "gasUsed": "87838"
+    },
+    {
+      "label": "ClubGovernance.proposeOpenConsultation",
+      "hash": "0x9f9c820fa119cbdbba58ad2e9438c308b737ce1976d1554a1e2ec404405e1381",
+      "blockNumber": "124",
+      "status": "success",
+      "gasUsed": "390535"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x70a0b8c142868c5d561b9ace14675b809db20dc667db2a63d34189c740c44644",
+      "blockNumber": "125",
+      "status": "success",
+      "gasUsed": "79501"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xec528dca762c6e3b8ca6ffa16b8ca4a28da911726bf868a598931716926d660a",
+      "blockNumber": "126",
+      "status": "success",
+      "gasUsed": "62401"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x5e2a9b2a0c1a7eca85e04b29041f323446ea4e0b62cf2c8491992ccb3ed1e491",
+      "blockNumber": "127",
+      "status": "success",
+      "gasUsed": "381341"
+    },
+    {
+      "label": "ClubGovernance.proposeCouncilResponse",
+      "hash": "0x640bbc8c7a761f252fe82ca56e9ca91130e06bcc8e9e0ffb7fadf9b4552de858",
+      "blockNumber": "129",
+      "status": "success",
+      "gasUsed": "484063"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xc8d6d86bc92d101fe08173db1358d92f56b1190cc6989d7107b635cdf3212f13",
+      "blockNumber": "130",
+      "status": "success",
+      "gasUsed": "79501"
+    },
+    {
+      "label": "execute: InsufficientApprovals",
+      "hash": "0x9de1e446cfd1dd941fda819b6d5f1a13f13ee23e1752b7f1af2fdf4aab0dceae",
+      "blockNumber": "131",
+      "status": "reverted",
+      "expectedError": "InsufficientApprovals",
+      "gasUsed": "40164"
+    },
+    {
+      "label": "approve: AlreadyApproved",
+      "hash": "0xd81543373a4aa6446f7c857219a3e78440b36979ea01ca4a0c67500c351583f9",
+      "blockNumber": "132",
+      "status": "reverted",
+      "expectedError": "AlreadyApproved",
+      "gasUsed": "37360"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x4b1b6c22b4b6d62ad7d3939cab3b1d6a894cca3a9aab3a9a392d821a4e5230be",
+      "blockNumber": "133",
+      "status": "success",
+      "gasUsed": "62401"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x9bed5c237c393db8a8925ab699ac0d0f6621ad70ef5586d3bcddf9bb1d0f5a29",
+      "blockNumber": "134",
+      "status": "success",
+      "gasUsed": "491003"
+    },
+    {
+      "label": "ClubGovernance.proposeAllocateBudget",
+      "hash": "0x5bb715a6316c0a9d95ae335205123dddffa66f12c72cedc96b63174abda84770",
+      "blockNumber": "135",
+      "status": "success",
+      "gasUsed": "230958"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x6576d9f3b10405e19f53338375ac7164befae5a13f40e39d384f3a5fabac6962",
+      "blockNumber": "136",
+      "status": "success",
+      "gasUsed": "79501"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xc9a79385bda2705fbd2b4116bc835109dc512256e906e0911f9b6e8cde5cd788",
+      "blockNumber": "137",
+      "status": "success",
+      "gasUsed": "62401"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0xafed32e51b1ca099619b6e12ea3b766526757e9800deac5307b25019f30e7a6a",
+      "blockNumber": "138",
+      "status": "success",
+      "gasUsed": "82327"
+    },
+    {
+      "label": "ClubGovernance.proposeCouncilResponse",
+      "hash": "0x67b43d32ea14b42db569e016bfea18d502bc4266ca1eb0bc0e9bce0b759ef4ea",
+      "blockNumber": "139",
+      "status": "success",
+      "gasUsed": "503975"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x8383e8581b104367d01e08a51fa74cdd87d012c4444bd40232308bb5ee0d3752",
+      "blockNumber": "140",
+      "status": "success",
+      "gasUsed": "79501"
+    },
+    {
+      "label": "execute: InsufficientApprovals",
+      "hash": "0x334ad6353d58d85a96a4c62a19a39f72203122657a38fe5d79b821b7c8795745",
+      "blockNumber": "141",
+      "status": "reverted",
+      "expectedError": "InsufficientApprovals",
+      "gasUsed": "40164"
+    },
+    {
+      "label": "approve: AlreadyApproved",
+      "hash": "0xea5a37b608c32fa91c4a2f7b4d9735f87b44a9fc337a44d4bcfb7be2fb0bc1ef",
+      "blockNumber": "142",
+      "status": "reverted",
+      "expectedError": "AlreadyApproved",
+      "gasUsed": "37360"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xa32506d090d1a3b71d0f3ab5a917b1d9c993835a028962293b7e4b12556cc790",
+      "blockNumber": "143",
+      "status": "success",
+      "gasUsed": "62401"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x7a19e77a89286cedd10bf9cee5112242089a2842efff14c966c4c673a854cea7",
+      "blockNumber": "144",
+      "status": "success",
+      "gasUsed": "493803"
+    },
+    {
+      "label": "ClubGovernance.proposeCouncilResponse",
+      "hash": "0xec84ee8d4a1253b3ed85f5b9b64b8c9b0bd73b6c31e8f554a7e5bff3bceb9aef",
+      "blockNumber": "145",
+      "status": "success",
+      "gasUsed": "484063"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xcdf34c2fd94b3c59d7bda8170b06f2f15edff9cfe6979a529f762c8d34345e52",
+      "blockNumber": "146",
+      "status": "success",
+      "gasUsed": "79501"
+    },
+    {
+      "label": "execute: InsufficientApprovals",
+      "hash": "0x05d6fbc6d8a8119ca8af8e8854ef1fcd2c020654daa283add01aaf456d8e681e",
+      "blockNumber": "147",
+      "status": "reverted",
+      "expectedError": "InsufficientApprovals",
+      "gasUsed": "40164"
+    },
+    {
+      "label": "approve: AlreadyApproved",
+      "hash": "0x5b8e1168792c6d5bd79cdb2f00712ce606a59f03858682e63da846417c8b4e86",
+      "blockNumber": "148",
+      "status": "reverted",
+      "expectedError": "AlreadyApproved",
+      "gasUsed": "37360"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xb9276f29ed55cb54ad28fe2a8c15121273abfb9dce716d91c4a1e9c0e6ad2e06",
+      "blockNumber": "149",
+      "status": "success",
+      "gasUsed": "62401"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x593f88ba64742d87d24085f1e1bfc4e3d4198037af8c37ecfa8a9cadce2689e6",
+      "blockNumber": "150",
+      "status": "success",
+      "gasUsed": "491003"
+    },
+    {
+      "label": "ClubGovernance.proposeCouncilResponse",
+      "hash": "0x87ab38f1e21303129ebd89c4114396c94882156990f3f3178889321f932aab5e",
+      "blockNumber": "151",
+      "status": "success",
+      "gasUsed": "504102"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x632c6b1e9d6167c7a37cbea055cfa7731b6b99acfb9fea178104ee613832f332",
+      "blockNumber": "152",
+      "status": "success",
+      "gasUsed": "79501"
+    },
+    {
+      "label": "execute: InsufficientApprovals",
+      "hash": "0x50a4eb1d118443c2329cc9cc4027f65f305dd09abf33cca75ba31fd84a57ab52",
+      "blockNumber": "153",
+      "status": "reverted",
+      "expectedError": "InsufficientApprovals",
+      "gasUsed": "40164"
+    },
+    {
+      "label": "approve: AlreadyApproved",
+      "hash": "0x958ab4c80b6e4591fedc23145ba3aea49a87c63a47d741ea121b0852ee77b8f6",
+      "blockNumber": "154",
+      "status": "reverted",
+      "expectedError": "AlreadyApproved",
+      "gasUsed": "37360"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x89d4a097e47d18637cd60d465056fe6bc7907372b247ff158f41e6c03e54082e",
+      "blockNumber": "155",
+      "status": "success",
+      "gasUsed": "62401"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0xaa29ac8a9f1de8fb7ef3c51c88a8ef40529437cdd8d690e67adfed332453abaa",
+      "blockNumber": "156",
+      "status": "success",
+      "gasUsed": "511018"
+    }
+  ],
+  "finalCustody": [
+    "800000000",
+    "800000000",
+    "420000000",
+    "0",
+    "0",
+    "1",
+    2,
+    false,
+    {
+      "title": "Equipamiento comunitario",
+      "uri": "https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/equipment-v1.json",
+      "contentHash": "0x9df91c058434339fc186a3035a04a7d34a4ef938bfa546f1b4a0d8a070766d7a",
+      "revision": "6",
+      "electorate": "6",
+      "openedAt": "1793633976",
+      "closesAt": "1793893176",
+      "yes": "2",
+      "no": "0",
+      "abstain": "1"
+    },
+    {
+      "title": "Calendario comunitario",
+      "uri": "https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/calendar-v1.json",
+      "contentHash": "0xdf96b1db820dba5bbe0c3462c6e0d979e266da4cf8b01578f996e0d45ef7ddbf",
+      "revision": "6",
+      "electorate": "6",
+      "openedAt": "1793720376",
+      "closesAt": "1793979576",
+      "yes": "0",
+      "no": "2",
+      "abstain": "1"
+    },
+    {
+      "title": "Equipamiento comunitario",
+      "uri": "https://127.0.0.1:29443/proposals/published/95d43bf471fd0fb1015ff815f14ea3b88187d55a301ec85a71a9a95a31ac492e/6db98a6f03a2d663/equipment-v2.json",
+      "contentHash": "0x0084ca6260d5121f61233c3615df1c0062a950e5f4d7e74539d413b3d0d86fb0",
+      "revision": "6",
+      "electorate": "6",
+      "openedAt": "1793806776",
+      "closesAt": "1794065976",
+      "yes": "0",
+      "no": "0",
+      "abstain": "0"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "proposalId": "0xf3e2961df7542bc67ec5e9aba3f75d4f9e1468450c398891c85b72c5a8f32554",
+  "version": 1,
+  "previous": null,
+  "context": {
+    "chainId": "31337",
+    "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+    "deploymentBlock": "1",
+    "deploymentBlockHash": "0x3a8684fbb787994ecfd2330676fbf64d3910d762f09d6a625e1ea92436860a7a"
+  },
+  "title": "Calendario comunitario",
+  "motivation": "Falta una referencia pública genérica de horarios.",
+  "objective": "Facilitar la coordinación de uso de cancha.",
+  "alternatives": [
+    {
+      "id": "status-quo",
+      "description": "Conservar la coordinación actual."
+    },
+    {
+      "id": "calendario",
+      "description": "Publicar horarios genéricos sin datos personales."
+    }
+  ],
+  "risks": [
+    "Los horarios pueden quedar desactualizados."
+  ],
+  "expectedResult": "Una referencia pública de horarios genéricos.",
+  "successCriteria": [
+    "La comunidad puede consultar el calendario publicado."
+  ],
+  "authorship": "Sugerencia de socio",
+  "spending": null
+}

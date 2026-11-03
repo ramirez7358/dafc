@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-02",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "check": {
+    "exitCode": 0,
+    "foundryTests": 88,
+    "typecheck": true,
+    "build": true
+  },
+  "web": {
+    "exitCode": 0,
+    "tests": 48,
+    "suiteCounts": [
+      10,
+      4,
+      3,
+      5,
+      5,
+      6,
+      1,
+      1,
+      3,
+      2,
+      4,
+      4
+    ],
+    "failures": 0,
+    "skipped": 0
+  },
+  "protectedFiles": 477,
+  "changedProtectedFiles": [],
+  "bundle": {
+    "originalRPC8545": true,
+    "testRPC18545": false,
+    "mainChunkKB": 696.03
+  },
+  "guards": "passed; see guardas.txt",
+  "fallbackURLs": 9,
+  "visualReview": "desktop and 320px mobile screenshots; no human assistive-technology certification",
+  "runnerWrapper": "caffeinate -i npm run web:test (temporary macOS idle-sleep inhibition); tests/assertions unchanged",
+  "scope": "No Solidity, ABI, manifest schema, authority, custody or voting-rule changes; no commit/PR/publication."
+}

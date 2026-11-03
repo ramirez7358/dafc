@@ -1,0 +1,11 @@
+Verificación final C/13
+146 enlaces locales/anclas correctos.
+node --check scripts/local/serve-content.mjs: salida 0.
+node --check scripts/local/test-dashboard.mjs: salida 0.
+47 archivos históricos/contratos conservados (conservacion.txt).
+Informe UI: 5 logs/5 recibos, N=6, Sí=2/No=1/Abstención=1, resultado=2; custodias/permisos iguales.
+check: 76 tests Foundry correctos, typecheck/build.
+web:test: 6 + 1 + 4 = 11 tests correctos; restauración exacta por runner.
+build después de restaurar esquema 1: salida 0, typecheck/build correctos.
+git diff --check: salida 0 (árbol mayormente sin seguimiento; espacios finales comprobados también directamente).
+Sin modificaciones de contratos, índice Git, commits ni PRs.

@@ -1,0 +1,8 @@
+Verificaciones E/15 ejecutadas con salida 0:
+- node --check: prepare-proposals.mjs, serve-content.mjs, test-dashboard.mjs.
+- Python: 15 documentos y 184 enlaces locales/anclas, cero errores; Markdown sin espacios finales ni fences abiertos.
+- Tres copias reales: rutas, tamaños, títulos, contexto de despliegue y keccak256 exactos coinciden con catálogo/manifiesto.
+- ui-report: hashes de tres consultas coinciden con equipamiento v1/v2/calendario; 17 recibos success; cuatro operaciones Governance propuestas.
+- Saldos/councilVersion/obligaciones idénticos; reserva disminuye 100000000 unidades exclusivamente por liberación presupuestaria explícita; después no cambia.
+- Diez fuentes/scripts modificados sin espacios finales; inspección visual desktop/móvil sin scroll horizontal a 390 px.
+- Contratos, tests Solidity, evidencia histórica, índice y artefactos originales conservados (conservacion.txt).

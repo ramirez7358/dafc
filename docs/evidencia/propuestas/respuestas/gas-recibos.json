@@ -1,0 +1,34 @@
+[
+  {
+    "responseId": "1",
+    "consultationId": "1",
+    "decision": 1,
+    "operationId": "0xdedf987f706b963db9bd11cf00f13b2da53eb47092bea824025b7f8349226e35",
+    "transactionHash": "0xe8cfd97caf003b889ebc2ebec2398edc2592b1ade6388d72daedae7faf8fccc6",
+    "gasUsed": "490991"
+  },
+  {
+    "responseId": "2",
+    "consultationId": "1",
+    "decision": 1,
+    "operationId": "0x97d6a297afec420f5b256afc1e1f17fb3169aa4dc29e55da593ca96c2c64b9f6",
+    "transactionHash": "0xf779a4685422956f12c610e26cd8bf4b478cae4b118567ae049b6ace046a37dc",
+    "gasUsed": "493803"
+  },
+  {
+    "responseId": "3",
+    "consultationId": "2",
+    "decision": 1,
+    "operationId": "0x51e9473d168fd52fc65fe4395b2e90fedf7ea154361480b8e562bb052c11c602",
+    "transactionHash": "0x6f033beab54f48c60f827ec735becac11d8e8a1eab74cc67c456c7ab5c19aa7f",
+    "gasUsed": "491003"
+  },
+  {
+    "responseId": "4",
+    "consultationId": "3",
+    "decision": 3,
+    "operationId": "0xb240e9f3b1e10cf31b2d202566007dfee393439c7a77b18fc797573b0c5c5ea7",
+    "transactionHash": "0xd1f0690217998446beb591f0e9bbd46b49765ce9e7be3a0dada33b04acc229fc",
+    "gasUsed": "511006"
+  }
+]

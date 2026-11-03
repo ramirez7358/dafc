@@ -1,0 +1,35 @@
+{
+  "method": "Assistant inspection of actual Chromium screenshot files; automated viewport overflow checks in reads.spec.ts and activity.spec.ts.",
+  "files": [
+    {
+      "file": "stale-desktop.png",
+      "pngWidth": 1280,
+      "pngHeight": 2266
+    },
+    {
+      "file": "stale-mobile.png",
+      "pngWidth": 320,
+      "pngHeight": 3097
+    },
+    {
+      "file": "recovered-mobile.png",
+      "pngWidth": 320,
+      "pngHeight": 5413
+    },
+    {
+      "file": "reset-invalid.png",
+      "pngWidth": 1280,
+      "pngHeight": 720
+    }
+  ],
+  "observed": [
+    "Stale status, last successful time and block are visible.",
+    "Deposit/review controls disabled while stale.",
+    "Desktop and 320px mobile content remains readable, with no horizontal page overflow in tests.",
+    "Recovery restores verified status; invalid restart header removes prior data."
+  ],
+  "limits": [
+    "Static screenshots plus automated keyboard/touch checks; no human screen-reader session.",
+    "Not WCAG certification or physical-device/commercial-wallet validation."
+  ]
+}

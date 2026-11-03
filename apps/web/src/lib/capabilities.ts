@@ -1,0 +1,84 @@
+import type { Address } from 'viem';
+import { same, type Consultation, type Delegation, type Operation, type Project, type Snapshot } from './chain';
+
+export interface Capability { allowed: boolean; reason: string }
+export interface CapabilityContext { data?: Snapshot; account?: Address; network?: number; busy?: boolean; error?: string }
+const allow = (reason: string): Capability => ({ allowed: true, reason });
+const deny = (reason: string): Capability => ({ allowed: false, reason });
+export function writing(c: CapabilityContext): Capability {
+  if (!c.account) return deny('Conectá una wallet para operar; la lectura es pública.');
+  if (c.network !== 31337) return deny('Red incorrecta: seleccioná Anvil 31337 en la wallet.');
+  if (!c.data || c.error) return deny('Despliegue sin lectura validada. Actualizá el estado.');
+  if (c.busy) return deny('Esperá a que termine la transacción en curso.');
+  return allow('Cuenta y despliegue validados; cada escritura se simula antes de firmar.');
+}
+export function propose(c: CapabilityContext): Capability {
+  const base = writing(c); if (!base.allowed) return base;
+  return c.data!.council ? allow('Podés proponer y aprobar; proponer no suma aprobación.') : deny('Cuenta fuera del consejo vigente. Puede ejecutar operaciones ya autorizadas.');
+}
+export function operationStatus(data: Snapshot, op: Operation): string {
+  if (op.executed) return 'Ejecutada';
+  if (op.version !== data.version || op.chainId !== 31337n) return 'Invalidada';
+  if (data.timestamp >= op.expiresAt) return 'Vencida';
+  if (op.action <= 2) {
+    const member = data.members.find(m => same(m.address, op.action === 2 ? op.replacement : op.account));
+    if ((member?.generation ?? 0n) !== op.generation) return 'Invalidada';
+  }
+  return op.approvals >= data.threshold ? 'Umbral alcanzado' : 'Pendiente';
+}
+export function operationCauses(data: Snapshot, op: Operation): string {
+  if (op.executed) return 'Ejecutada · no admite nuevas acciones';
+  const reasons: string[] = [];
+  if (op.version !== data.version) reasons.push('Invalidada por versión del consejo');
+  if (op.chainId !== 31337n) reasons.push('Invalidada por cadena');
+  if (data.timestamp >= op.expiresAt) reasons.push('Vencida');
+  if (op.action <= 2) {
+    const member = data.members.find(m => same(m.address, op.action === 2 ? op.replacement : op.account));
+    if ((member?.generation ?? 0n) !== op.generation) reasons.push('Invalidada por generación de membresía');
+  }
+  return reasons.length ? reasons.join(' · ') : operationStatus(data, op);
+}
+export function approve(c: CapabilityContext, op: Operation): Capability {
+  const base = propose(c); if (!base.allowed) return base;
+  const status = operationStatus(c.data!, op);
+  if (['Ejecutada', 'Invalidada', 'Vencida'].includes(status)) return deny(`Operación ${status.toLowerCase()}.`);
+  return op.approved ? deny('Esta cuenta ya aprobó; no puede sumar otra aprobación.') : allow('Aprobación disponible para esta cuenta.');
+}
+export function execute(c: CapabilityContext, op: Operation): Capability {
+  const base = writing(c); if (!base.allowed) return base;
+  const status = operationStatus(c.data!, op);
+  return status === 'Umbral alcanzado' ? allow('Ejecución pública autorizada por umbral; la simulación revalida el efecto y puede fallar.') : deny(status === 'Pendiente' ? 'Todavía no reúne el umbral de aprobaciones.' : `Operación ${status.toLowerCase()}.`);
+}
+export function deposit(c: CapabilityContext): Capability {
+  const base = writing(c); if (!base.allowed) return base;
+  return c.data!.treasury.paused ? deny('Tesorería en pausa: depósitos y pagos bloqueados.') : allow('Podés depositar tokens mock sin membresía. Requiere autorización ERC-20.');
+}
+export function pay(c: CapabilityContext, delegation?: Delegation): Capability {
+  const base = deposit(c); if (!base.allowed) return base;
+  const d = c.data!;
+  if (d.council) return deny('Consejo y delegación operativa son incompatibles.');
+  const own = delegation ? [delegation].filter(d => same(d.address, c.account)) : d.delegations.filter(d => same(d.address, c.account));
+  if (!own.some(p => p.active && p.expiresAt > d.timestamp)) return deny(own.some(p => p.limit > 0n && p.expiresAt <= d.timestamp) ? 'Delegación vencida según el reloj del bloque.' : 'Cuenta sin permiso de gasto vigente; el cargo local no concede autoridad.');
+  return allow('Permiso vigente: pago limitado por categoría, restante e importe por operación.');
+}
+export function vote(c: CapabilityContext, consultation: Consultation): Capability {
+  const base = writing(c); if (!base.allowed) return base;
+  if (consultation.state !== 0 || c.data!.timestamp >= consultation.closesAt) return deny('Consulta cerrada.');
+  if (!consultation.eligible) return deny('Esta cuenta no integra el padrón histórico de la consulta.');
+  return consultation.vote !== 0 ? deny('Esta cuenta ya emitió su voto inmutable.') : allow('Voto pendiente: elegibilidad histórica, aunque la membresía actual esté inactiva.');
+}
+export function refund(c: CapabilityContext, project: Project): Capability {
+  const base = writing(c); if (!base.allowed) return base;
+  return project.state === 2 && project.contribution > 0n ? allow('Reembolso reclamable, sin membresía y también durante pausa.') : deny('Sin reembolso reclamable para esta cuenta en esta campaña.');
+}
+export function contribute(c: CapabilityContext, project?: Project): Capability {
+  const base = writing(c); if (!base.allowed) return base;
+  if (c.data!.campaigns.paused) return deny('Campañas en pausa: aportes y desembolsos bloqueados; los reembolsos siguen disponibles.');
+  if (project && (project.state !== 0 || c.data!.timestamp >= project.deadline)) return deny('Esta campaña ya no admite aportes.');
+  return allow('Podés aportar sin membresía; requiere autorización ERC-20 y no concede derechos de gobierno.');
+}
+export function disburse(c: CapabilityContext, project: Project): Capability {
+  const base = writing(c); if (!base.allowed) return base;
+  if (c.data!.campaigns.paused) return deny('Campañas en pausa: desembolso bloqueado.');
+  return project.state === 1 ? allow('Cualquier cuenta puede desembolsar al beneficiario fijo; no puede cambiarlo.') : deny('La campaña no tiene un desembolso disponible.');
+}

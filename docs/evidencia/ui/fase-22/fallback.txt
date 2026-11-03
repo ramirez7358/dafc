@@ -1,0 +1,10 @@
+200 HTML SPA /
+200 HTML SPA /tesoreria
+200 HTML SPA /consejo?estado=ejecutadas
+200 HTML SPA /socios
+200 HTML SPA /campanas/1
+200 HTML SPA /consultas/1
+200 HTML SPA /actividad?pagina=2
+200 HTML SPA /consejo/operaciones/0xabababababababababababababababababababababababababababababababab
+200 HTML SPA /ruta-inexistente
+Final build; static preview only. No RPC calls or writes. Other hosting requires equivalent index.html fallback.

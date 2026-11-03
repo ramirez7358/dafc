@@ -1,0 +1,9 @@
+200 index.html: /
+200 index.html: /tesoreria?origen=directo
+200 index.html: /consejo
+200 index.html: /socios
+200 index.html: /campanas/1
+200 index.html: /consultas/2
+200 index.html: /actividad
+200 index.html: /consejo/operaciones/invalid
+200 index.html: /no-existe

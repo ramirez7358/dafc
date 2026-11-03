@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "proposalId": "0x9bf897f0e794e16ec23deec887f519011c4b972ca34714b9ed95d8f3ce6d032f",
+  "version": 2,
+  "previous": {
+    "version": 1,
+    "contentHash": "0xe78b45f09a7a6d7c423106f9218b6c2e87cb5fe4998c2559a37f097ed0461f46",
+    "uri": "https://127.0.0.1:29443/proposals/published/c48e12d0a4d24c9e0297b0ed816901f18542ac3336c3af4229065e331358ab95/e98997d67a0169d7/equipment-v1.json"
+  },
+  "context": {
+    "chainId": "31337",
+    "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+    "deploymentBlock": "1",
+    "deploymentBlockHash": "0xc48e12d0a4d24c9e0297b0ed816901f18542ac3336c3af4229065e331358ab95"
+  },
+  "title": "Equipamiento comunitario",
+  "motivation": "Se necesita equipamiento genérico para entrenamientos.",
+  "objective": "Ampliar el material disponible.",
+  "alternatives": [
+    {
+      "id": "status-quo",
+      "description": "Mantener el equipamiento actual."
+    },
+    {
+      "id": "equipamiento",
+      "description": "Solicitar equipamiento por el cauce presupuestario habitual."
+    }
+  ],
+  "risks": [
+    "El costo solicitado puede cambiar."
+  ],
+  "expectedResult": "Disponibilidad ampliada de material comunitario.",
+  "successCriteria": [
+    "La comunidad puede revisar el material disponible; sin oráculo contractual."
+  ],
+  "authorship": "Sugerencia de socio",
+  "spending": {
+    "amount": "150000000",
+    "token": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+    "decimals": 6,
+    "category": "0x2416185b58948b820ed9f9fce8bd0cad53862b463a16f21808185a14588bf176",
+    "budgetReference": {
+      "treasury": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+      "blockNumber": "105",
+      "blockHash": "0xe98997d67a0169d7893e7cbac73c795e5070e36a80261d8f1afe9968183b5543",
+      "remainingBudget": "200000000"
+    }
+  }
+}
