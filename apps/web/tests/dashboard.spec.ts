@@ -21,7 +21,7 @@ test('Importes exactos: rechaza redondeos, exponentes y cero', () => {
 });
 test('Lectura pública sin proveedor; capturas desktop y móvil', async ({ page }) => {
   await page.goto('/tesoreria');
-  await expect(page.getByTestId('free')).toHaveText('500');
+  await expect(page.getByTestId('free')).toHaveText('530');
   await expect(page.getByTestId('reserved')).toHaveText('300');
   await go(page, '/campanas');
   await expect(page.getByTestId('obligations')).toHaveText('0');
@@ -38,7 +38,7 @@ test('Lectura pública sin proveedor; capturas desktop y móvil', async ({ page 
 });
 test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', async ({ page }) => {
   await wallet(page); await page.goto('/tesoreria');
-  await expect(page.getByTestId('free')).toHaveText('500');
+  await expect(page.getByTestId('free')).toHaveText('530');
   await choose(page, 4);
   await revealForm(page, 'Depositar tokens mock');
   const depositForm = page.getByRole('form', { name: 'Depositar tokens mock', exact: true });
@@ -65,7 +65,7 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
     await client.request({ method: 'evm_mine' as never });
     await confirmed(page);
   } finally { await client.request({ method: 'anvil_setAutomine' as never, params: [true] as never }); }
-  await expect(page.getByTestId('free')).toHaveText('512.345678');
+  await expect(page.getByTestId('free')).toHaveText('542.345678');
   // Deliberately insufficient execution gas: a mined revert, accounting unchanged.
   await revealForm(page, 'Depositar tokens mock');
   await depositForm.getByLabel('Importe del depósito', { exact: true }).fill('1');
@@ -76,7 +76,7 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
   await page.getByRole('button', { name: 'Depositar', exact: true }).click();
   await expect(page.getByTestId('transaction')).toContainText('revertida');
   await expect(page.getByTestId('transaction').locator(':scope > code')).toHaveText(/^0x[0-9a-fA-F]{64}$/);
-  await expect(page.getByTestId('free')).toHaveText('512.345678');
+  await expect(page.getByTestId('free')).toHaveText('542.345678');
   await page.evaluate(() => (window as unknown as { walletTest: { chain(s: string): void } }).walletTest.chain('0x1'));
   await expect(page.getByRole('alert')).toContainText('Red incorrecta');
   await expect(page.getByRole('button', { name: 'Depositar', exact: true, includeHidden: true })).toBeDisabled();
@@ -140,7 +140,7 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
   await expect(page.getByTestId('obligations')).toHaveText('0');
   await expect(page.getByTestId('project-4').getByRole('button', { name: 'Reclamar mi reembolso' })).toBeDisabled();
   await go(page, '/tesoreria');
-  await expect(page.getByTestId('free')).toHaveText('512.345678');
+  await expect(page.getByTestId('free')).toHaveText('542.345678');
   await expect(page.getByTestId('reserved')).toHaveText('290');
   await go(page, '/actividad');
   await page.getByLabel('Filtrar historial').selectOption('ClubTreasury');

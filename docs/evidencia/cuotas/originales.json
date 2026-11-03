@@ -1,0 +1,12 @@
+[
+  {
+    "path": "deployments/localhost.json",
+    "sha256": "508c2ea621c76a48144d0e11bb280037b2976019006f44d5cccc72cd746ce77a",
+    "restoredByteForByte": true
+  },
+  {
+    "path": "deployments/demo-report.json",
+    "sha256": "9b79ed4fb82c4bcd5d5744bee9f68427bf3e1e84b33fca2365836bbcf2d0e932",
+    "restoredByteForByte": true
+  }
+]

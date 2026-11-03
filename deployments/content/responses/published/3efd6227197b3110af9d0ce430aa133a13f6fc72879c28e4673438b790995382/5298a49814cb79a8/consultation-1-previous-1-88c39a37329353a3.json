@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "consultation": {
+    "context": {
+      "chainId": "31337",
+      "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+      "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "deploymentBlock": "1",
+      "deploymentBlockHash": "0x3efd6227197b3110af9d0ce430aa133a13f6fc72879c28e4673438b790995382"
+    },
+    "id": "1",
+    "contentHash": "0xcc23e205e8a77e7563ca247574a6a5beeaa32ac75aedcc7ee90a479dc3f765a8"
+  },
+  "proposal": {
+    "proposalId": "0x9bf897f0e794e16ec23deec887f519011c4b972ca34714b9ed95d8f3ce6d032f",
+    "version": 1
+  },
+  "decision": "accept",
+  "rationale": "Se acepta estudiar el equipamiento por el cauce presupuestario habitual.",
+  "orientation": "favorable",
+  "position": "accompanies",
+  "departureReason": null,
+  "conflicts": "Sin conflictos declarados; declaración organizativa sin certificación.",
+  "reviewAt": "0",
+  "previousResponseId": "1",
+  "operations": [
+    {
+      "context": {
+        "chainId": "31337",
+        "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+        "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+        "deploymentBlock": "1",
+        "deploymentBlockHash": "0x3efd6227197b3110af9d0ce430aa133a13f6fc72879c28e4673438b790995382"
+      },
+      "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+      "operationId": "0x7aabee9fde27747fb915d2708106f5dc423b22b9b4d627ef67fbb29e38ec328c",
+      "action": 6,
+      "parameters": {
+        "module": "0xb19b36b1456E65E3A6D514D3F715f204BD59f431",
+        "token": "0x0000000000000000000000000000000000000000",
+        "category": "0x2416185b58948b820ed9f9fce8bd0cad53862b463a16f21808185a14588bf176",
+        "destination": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "amount": "120000000"
+      }
+    }
+  ]
+}

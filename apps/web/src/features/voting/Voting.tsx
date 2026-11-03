@@ -10,6 +10,7 @@ import { inspectProposal, proposalContext, contracts, type Snapshot } from '../.
 import { date } from '../../lib/amounts';
 import { ActionForm, Field, value, type Actions } from '../../lib/ui';
 import { downloadMetadata, openingParameters, validateMetadata, MAX_CONTENT_BYTES } from './metadata';
+import { MarkdownOpening } from './MarkdownOpening';
 import { Responses } from './Responses';
 import { Content } from './ProposalSheet';
 import { assertContext } from './proposal';
@@ -39,7 +40,8 @@ export function Voting({ data, send, enabled, busy, detailId }: Actions & { data
     <p>Votos y wallets públicos, sin voto secreto ni prueba de persona única. Aportes, tokens, cargos y delegaciones no agregan peso. El consejo debe justificar apartamientos: obligación organizativa sin sanción automática. El registro institucional, cuando está disponible, requiere umbral.</p>
     {!data.votingAvailable ? <p data-testid="voting-unavailable">Módulo de consultas no disponible en este despliegue. El MVP continúa disponible.</p> : <>
       {!data.responsesAvailable && <p>Registro institucional de respuestas no disponible en este despliegue.</p>}
-      {!detailId && <><button className="secondary" onClick={() => {
+      {!detailId && <><MarkdownOpening send={send} enabled={enabled} busy={busy} />      <p className="note">Apertura por umbral del consejo. Duración de 3–14 días; separación global mínima de 24 horas. {data.consultations.length > 0 && `Próxima apertura desde ${date(nextOpening)} (revalidada al ejecutar).`}</p>
+      <TaskPanel title="Proponer apertura al consejo"><p>Flujo avanzado para fichas JSON.</p><button className="secondary" onClick={() => {
         const proposalId = `0x${Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('')}`;
         const draft = { ...template, proposalId, context: proposalContext() };
         const url = URL.createObjectURL(new Blob([`${JSON.stringify(draft, null, 2)}\n`], { type: 'application/json' }));
@@ -47,8 +49,7 @@ export function Voting({ data, send, enabled, busy, detailId }: Actions & { data
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }}>Descargar plantilla de ficha (borrador)</button>
       <p className="note">Borrador editable fuera de cadena. Descargar no publica ni abre una consulta; conservar cada versión publicada. La autoría del JSON es declarada.</p>
-      <p className="note">Apertura por umbral del consejo. Duración de 3–14 días; separación global mínima de 24 horas. {data.consultations.length > 0 && `Próxima apertura desde ${date(nextOpening)} (revalidada al ejecutar).`}</p>
-      <TaskPanel title="Proponer apertura al consejo"><p>{propose(context).reason}</p><ActionForm title="Abrir consulta no vinculante" submit="Proponer apertura" disabled={disabled || verifying || !propose(context).allowed} onSubmit={async f => {
+<p>{propose(context).reason}</p><ActionForm title="Abrir consulta no vinculante" submit="Proponer apertura" disabled={disabled || verifying || !propose(context).allowed} onSubmit={async f => {
         setVerifying(true);
         try {
           const args = openingParameters(value(f, 'title'), value(f, 'uri'), value(f, 'hash'), value(f, 'days'));

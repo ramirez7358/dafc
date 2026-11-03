@@ -12,7 +12,7 @@ const root = new URL('../../', import.meta.url);
 const outputDir = await mkdtemp(join(tmpdir(), 'dafc-responses-'));
 const indexes = ['proposals', 'responses'].map(n => new URL(`deployments/content/${n}/demo-index.json`, root));
 const backups = await Promise.all(indexes.map(p => readFile(p).catch(e => { if (e.code !== 'ENOENT') throw e; return null; })));
-const evidence = new URL('docs/evidencia/propuestas/respuestas/contrato/', root);
+const evidence = new URL('docs/evidencia/cuotas/respuestas/', root);
 await mkdir(evidence, { recursive: true });
 const children = [];
 async function run(script, rpc) {

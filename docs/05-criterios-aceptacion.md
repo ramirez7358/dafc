@@ -2,7 +2,7 @@
 
 ## Escenario principal
 1. Desplegar contratos y token mock en Anvil con tres socios fundadores distintos: presidente, secretario y vocal; umbral de dos de tres aprobaciones.
-2. Consejo incorpora tres socios adicionales y delega tesorería a uno de ellos, distinto de los consejeros.
+2. Tres wallets pagan su cuota e ingresan automáticamente; el consejo delega tesorería a una, distinta de los consejeros.
 3. Dos socios depositan tokens; dashboard muestra saldo y eventos.
 4. Consejo asigna presupuesto a `Cancha` y `Equipamiento`.
 5. Tesorero paga alquiler dentro del límite: operación exitosa.
@@ -292,3 +292,17 @@ La regresión fuerza además un refresco durante la comprobación de allowance:
 la autorización explícita espera estado vigente, produce approve exacto y no
 transfiere fondos. El cambio de cuenta/red o una falla mantienen el bloqueo;
 no se convierte la espera en una firma automática de una segunda acción.
+
+## Cuotas mensuales — aceptación 2026-11-03
+
+- Alta propia sin consejo, rechazo de doble cuota del mes, falta de allowance,
+  saldo insuficiente, rollback de transferencia y alta, sin dinero en Registry.
+- Meses de 28/29/30/31 días, año nuevo, vencimiento y fin de gracia exactos.
+- Renovación tras mora sin duplicar identidad; baja/reingreso invalida permisos.
+- Cuota aumenta saldo/contabilizado/libre exactamente una vez; no toca reservas
+  ni campañas; transferencias directas y donaciones no renuevan.
+- Mora impide voto en nuevas consultas y gasto delegado; conserva padrón abierto,
+  voto único, quórum histórico y reembolsos. Consejo en mora debe regularizar.
+- Interfaz muestra importe, mes UTC, estado y fechas; approve exacto y pago
+  separados; consulta on-chain al bloque común, sin reloj local como autoridad.
+- Demo nueva en instancia propia, esquema 4 explícito; no alterar evidencia vieja.

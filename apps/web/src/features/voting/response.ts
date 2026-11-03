@@ -43,7 +43,7 @@ export function validateResponse(bytes: Uint8Array, hash: Hex): ResponseContent 
   }
   return p as unknown as ResponseContent;
 }
-export function associateResponse(p: ResponseContent, anchor: ResponseParameters, c: Consultation, sheet: Proposal | undefined, context: Proposal['context']) {
+export function associateResponse(p: ResponseContent, anchor: ResponseParameters, c: Consultation, sheet: Pick<Proposal, 'proposalId' | 'version' | 'context'> | undefined, context: Proposal['context']) {
   if (!sameContext(p.consultation.context, context) || anchor.voting.toLowerCase() !== context.voting.toLowerCase()
     || p.consultation.id !== String(c.id) || anchor.consultationId !== c.id
     || p.consultation.contentHash.toLowerCase() !== c.contentHash.toLowerCase() || anchor.consultationContentHash.toLowerCase() !== c.contentHash.toLowerCase()

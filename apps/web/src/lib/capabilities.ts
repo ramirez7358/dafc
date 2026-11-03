@@ -14,7 +14,9 @@ export function writing(c: CapabilityContext): Capability {
 }
 export function propose(c: CapabilityContext): Capability {
   const base = writing(c); if (!base.allowed) return base;
-  return c.data!.council ? allow('Podés proponer y aprobar; proponer no suma aprobación.') : deny('Cuenta fuera del consejo vigente. Puede ejecutar operaciones ya autorizadas.');
+  if (!c.data!.council) return deny('Cuenta fuera del consejo vigente. Puede ejecutar operaciones ya autorizadas.');
+  if (c.data!.monthly && c.data!.members.some(m => same(m.address, c.account) && m.status === 3)) return deny('Cuota en mora: pagá el mes actual para proponer y aprobar.');
+  return allow('Podés proponer y aprobar; proponer no suma aprobación.');
 }
 export function operationStatus(data: Snapshot, op: Operation): string {
   if (op.executed) return 'Ejecutada';
@@ -24,6 +26,7 @@ export function operationStatus(data: Snapshot, op: Operation): string {
     const member = data.members.find(m => same(m.address, op.action === 2 ? op.replacement : op.account));
     if ((member?.generation ?? 0n) !== op.generation) return 'Invalidada';
   }
+  if (op.approvals >= data.threshold && op.effectiveApprovals !== undefined && op.effectiveApprovals < data.threshold) return 'Cuotas pendientes';
   return op.approvals >= data.threshold ? 'Umbral alcanzado' : 'Pendiente';
 }
 export function operationCauses(data: Snapshot, op: Operation): string {
@@ -56,6 +59,7 @@ export function deposit(c: CapabilityContext): Capability {
 export function pay(c: CapabilityContext, delegation?: Delegation): Capability {
   const base = deposit(c); if (!base.allowed) return base;
   const d = c.data!;
+  if (d.monthly && d.members.some(m => same(m.address, c.account) && m.status === 3)) return deny('Cuota en mora: regularizá para ejercer permisos de gasto.');
   if (d.council) return deny('Consejo y delegación operativa son incompatibles.');
   const own = delegation ? [delegation].filter(d => same(d.address, c.account)) : d.delegations.filter(d => same(d.address, c.account));
   if (!own.some(p => p.active && p.expiresAt > d.timestamp)) return deny(own.some(p => p.limit > 0n && p.expiresAt <= d.timestamp) ? 'Delegación vencida según el reloj del bloque.' : 'Cuenta sin permiso de gasto vigente; el cargo local no concede autoridad.');
@@ -81,4 +85,12 @@ export function disburse(c: CapabilityContext, project: Project): Capability {
   const base = writing(c); if (!base.allowed) return base;
   if (c.data!.campaigns.paused) return deny('Campañas en pausa: desembolso bloqueado.');
   return project.state === 1 ? allow('Cualquier cuenta puede desembolsar al beneficiario fijo; no puede cambiarlo.') : deny('La campaña no tiene un desembolso disponible.');
+}
+
+export function membershipFee(c: CapabilityContext): Capability {
+  const base = writing(c); if (!base.allowed) return base;
+  if (!c.data!.monthly) return deny('Cuotas mensuales no disponibles en esta instancia; requiere redespliegue local.');
+  const member = c.data!.members.find(m => same(m.address, c.account));
+  if (member?.active && member.paidUntil === c.data!.monthly.end) return deny('La cuota de este mes ya está cubierta.');
+  return allow('Pagá la cuota del mes calendario UTC para ingresar o regularizarte, sin aprobación del consejo.');
 }

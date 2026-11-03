@@ -459,3 +459,20 @@ entrega física, pagos bancarios ni cumplimiento legal.
 
 [Comandos, métricas y resultados UI-F](10-desarrollo-local.md#cierre-ui-f22--lecturas-y-verificación),
 [evidencia separada](evidencia/ui/fase-22/README.md).
+
+## Evaluación de cuotas mensuales — 2026-11-03
+
+Alta automática por pago, mes calendario UTC y gracia de diez días implementados.
+`npm run check` correcto: 102 tests Foundry, cero fallos; typecheck/build correctos.
+Nueva invariante: 8.192 llamadas sin revert inesperado. Runtime Governance 23.325
+bytes, bajo EIP-170 sin cambiar configuración de compilador ni elevar límites.
+
+50 casos distintos de navegador correctos en ejecuciones por grupos: cuotas,
+lecturas, actividad, detalles, respuestas, fichas, votación, compatibilidad,
+inicio, navegación, flujos y dashboard. Una expectativa antigua de alta manual
+se adaptó al nuevo escenario y se volvió a verificar el grupo afectado y todos
+los restantes. La demo adicional de voto y las guardas de exportación pasaron.
+
+[Comandos, matriz, capturas y límites](evidencia/cuotas/README.md). Evidencia nueva
+separada; artefactos de raíz restaurados byte por byte. No se migra ni reinicia
+la demo abierta. Para usar cuotas se necesita nueva demo con manifiesto 4.

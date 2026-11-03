@@ -1,0 +1,125 @@
+{
+  "realResponses": [
+    {
+      "parameters": {
+        "voting": "0xe1Aa25618fA0c7A1CFDab5d6B456af611873b629",
+        "consultationId": "1",
+        "consultationContentHash": "0xcc23e205e8a77e7563ca247574a6a5beeaa32ac75aedcc7ee90a479dc3f765a8",
+        "decision": 1,
+        "uri": "https://127.0.0.1:29443/responses/published/3efd6227197b3110af9d0ce430aa133a13f6fc72879c28e4673438b790995382/5298a49814cb79a8/consultation-1-previous-0-c461b14c290f01aa.json",
+        "contentHash": "0xc461b14c290f01aa068cf8989b524cbcb1ba61e483c8c0503e5a2c2221c2a4fe",
+        "reviewAt": "0",
+        "previousResponseId": "0"
+      },
+      "operationId": "0x90e2748d8bd6185480bf7d6eda6412359d2f55ebdf89f298616fcdb2cfbcd6b6",
+      "recordedAt": "1793926847",
+      "councilVersion": "1",
+      "id": "1"
+    },
+    {
+      "parameters": {
+        "voting": "0xe1Aa25618fA0c7A1CFDab5d6B456af611873b629",
+        "consultationId": "1",
+        "consultationContentHash": "0xcc23e205e8a77e7563ca247574a6a5beeaa32ac75aedcc7ee90a479dc3f765a8",
+        "decision": 1,
+        "uri": "https://127.0.0.1:29443/responses/published/3efd6227197b3110af9d0ce430aa133a13f6fc72879c28e4673438b790995382/5298a49814cb79a8/consultation-1-previous-1-88c39a37329353a3.json",
+        "contentHash": "0x88c39a37329353a3291bcb1cdea11287a9351a22cfaafe5c91878d93f07c7caf",
+        "reviewAt": "0",
+        "previousResponseId": "1"
+      },
+      "operationId": "0xd9f8f17abd4939a3790134691c6705ef1ca767d045e32d90670a790dab5bc93e",
+      "recordedAt": "1793926847",
+      "councilVersion": "1",
+      "id": "2"
+    },
+    {
+      "parameters": {
+        "voting": "0xe1Aa25618fA0c7A1CFDab5d6B456af611873b629",
+        "consultationId": "2",
+        "consultationContentHash": "0xa7ac26c0311d6006617cdeb7a543c120e35ddefac3acfae205cf7f0221963d3a",
+        "decision": 1,
+        "uri": "https://127.0.0.1:29443/responses/published/3efd6227197b3110af9d0ce430aa133a13f6fc72879c28e4673438b790995382/5298a49814cb79a8/consultation-2-previous-0-a48ce48d6df51b08.json",
+        "contentHash": "0xa48ce48d6df51b088cd0bfd5e9e5d80faea469db4857293aab6dccc2274a2e19",
+        "reviewAt": "0",
+        "previousResponseId": "0"
+      },
+      "operationId": "0x858572426b15afb605306bca4cd8b95784b1345619485238f52823e34abf0ecb",
+      "recordedAt": "1793926847",
+      "councilVersion": "1",
+      "id": "3"
+    },
+    {
+      "parameters": {
+        "voting": "0xe1Aa25618fA0c7A1CFDab5d6B456af611873b629",
+        "consultationId": "3",
+        "consultationContentHash": "0xd3790ea045f82925c685ede2799e60c1b4c928d37147eea63f8b12806844550b",
+        "decision": 3,
+        "uri": "https://127.0.0.1:29443/responses/published/3efd6227197b3110af9d0ce430aa133a13f6fc72879c28e4673438b790995382/5298a49814cb79a8/consultation-3-previous-0-75ad3dd0cd371522.json",
+        "contentHash": "0x75ad3dd0cd371522751fb3f749363a0d12086fff387ac8def0312e5f13551308",
+        "reviewAt": "1794531647",
+        "previousResponseId": "0"
+      },
+      "operationId": "0x037295498547206b4b51ef71e0bbb785a5f1633e90a22753df6f7718f4cef11b",
+      "recordedAt": "1793926848",
+      "councilVersion": "1",
+      "id": "4"
+    },
+    {
+      "parameters": {
+        "voting": "0xe1Aa25618fA0c7A1CFDab5d6B456af611873b629",
+        "consultationId": "1",
+        "consultationContentHash": "0xcc23e205e8a77e7563ca247574a6a5beeaa32ac75aedcc7ee90a479dc3f765a8",
+        "decision": 2,
+        "uri": "https://127.0.0.1:29443/responses/test-correction.json",
+        "contentHash": "0xf2b0759de0348ece842d02c440e25be2d9fbeedc3e184a7cac88393eaef2ec86",
+        "reviewAt": "0",
+        "previousResponseId": "2"
+      },
+      "operationId": "0x625d265ed03abc59980e77971aa0b8d662b159f231d2d9e47f81d63d4452ad76",
+      "recordedAt": "1793927295",
+      "councilVersion": "1",
+      "id": "5"
+    }
+  ],
+  "before": {
+    "balance": "830000000",
+    "accounted": "830000000",
+    "reserved": "420000000",
+    "free": "410000000",
+    "surplus": "0",
+    "paused": false,
+    "budgets": [
+      {
+        "id": "0xb857c23e48b590c6679c7cb3ed122943933302f67ac31ad3f252068373fbd85e",
+        "name": "Cancha",
+        "remaining": "100000000"
+      },
+      {
+        "id": "0x2416185b58948b820ed9f9fce8bd0cad53862b463a16f21808185a14588bf176",
+        "name": "Equipamiento",
+        "remaining": "320000000"
+      }
+    ]
+  },
+  "after": {
+    "balance": "830000000",
+    "accounted": "830000000",
+    "reserved": "420000000",
+    "free": "410000000",
+    "surplus": "0",
+    "paused": false,
+    "budgets": [
+      {
+        "id": "0xb857c23e48b590c6679c7cb3ed122943933302f67ac31ad3f252068373fbd85e",
+        "name": "Cancha",
+        "remaining": "100000000"
+      },
+      {
+        "id": "0x2416185b58948b820ed9f9fce8bd0cad53862b463a16f21808185a14588bf176",
+        "name": "Equipamiento",
+        "remaining": "320000000"
+      }
+    ]
+  },
+  "custodiasConservadas": true
+}

@@ -32,7 +32,7 @@ Las funciones de representación y organización se realizan fuera de cadena. No
 - Ningún consejero, incluido el presidente, puede modificar reglas o disponer de fondos por su cuenta.
 - No existe un superadministrador ni un privilegio permanente del desplegador que permita eludir al consejo.
 
-El consejo autoriza altas y bajas de socios, asignación de presupuestos, otorgamiento y revocación de delegaciones y cambios en su composición. Los cambios del consejo deben respetar el umbral vigente y las restricciones que impidan dejarlo inoperable.
+Desde la actualización mensual, el alta se obtiene por pago propio sin aprobación individual. El consejo autoriza bajas, asignación de presupuestos, otorgamiento y revocación de delegaciones y cambios en su composición. Los cambios del consejo deben respetar el umbral vigente y las restricciones que impidan dejarlo inoperable.
 
 La membresía no confiere una votación general de todos los socios en el MVP. Los procesos electorales, mandatos y representación formal quedan fuera de la implementación inicial.
 
@@ -166,3 +166,13 @@ wallet ejecuta sin cambiar payload. Socio, tesorero y desplegador no publican
 unilateralmente. Reemplazos de consejo/umbral invalidan respuestas pendientes,
 conservando respuestas ejecutadas y fechas heredadas. El registro no añade
 recusaciones, permisos operativos, sanciones por silencio o autoridad económica.
+
+## Actualización: cuotas mensuales — 2026-11-03
+
+La membresía nueva se obtiene pagando la cuota del mes calendario UTC desde
+la propia wallet, sin admisión por consejo. Gracia de 10 días; mora restringe
+participación nueva y permisos operativos, conservando historia y voto ya
+incluido en un padrón. La wallet es la única identificación del prototipo.
+Las reglas vigentes y excepciones de bootstrap están en
+[decisiones](06-decisiones.md#membresía-mensual-por-wallet--2026-11-03);
+las secciones anteriores conservan el comportamiento histórico.

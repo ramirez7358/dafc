@@ -1,7 +1,7 @@
 // Own ephemeral Anvil and private output directory; never alter existing exports.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtemp, copyFile, rm, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, copyFile, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
@@ -66,7 +66,8 @@ try {
   await writeFile(manifestPath, original);
   console.log('Voting export guards OK: obsolete schema, code, build and ABI rejected.');
   // Evidence records a finished ephemeral chain; never overwrite phase-5 artifacts.
+  await mkdir(new URL('docs/evidencia/cuotas/votacion/', root), { recursive: true });
   for (const name of ['localhost.json', 'demo-report.json', 'voting-report.json']) {
-    await copyFile(join(outputDir, name), new URL(`docs/evidencia/votacion/contrato/${name}`, root));
+    await copyFile(join(outputDir, name), new URL(`docs/evidencia/cuotas/votacion/${name}`, root));
   }
 } finally { await cleanup(); }

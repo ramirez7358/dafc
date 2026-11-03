@@ -13,7 +13,7 @@ const responseReportBackup = await readFile(responseReport).catch(e => { if (e.c
 const backups = await Promise.all(paths.map(p => readFile(new URL(p, root))));
 const indexPath = new URL('deployments/content/proposals/demo-index.json', root);
 const indexBackup = await readFile(indexPath).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
-const evidencePath = `docs/evidencia/ui/fase-22/${process.argv.includes('--activity-only') ? 'revision-final/' : process.argv.includes('--details-only') ? 'detalles-finales/' : ''}`;
+const evidencePath = `docs/evidencia/cuotas/dashboard/${process.argv.includes('--remaining') ? 'restantes/' : process.argv.includes('--activity-only') ? 'revision-final/' : process.argv.includes('--details-only') ? 'detalles-finales/' : ''}`;
 const evidence = new URL(evidencePath, root);
 const responseIndex = new URL('deployments/content/responses/demo-index.json', root);
 const responseBackup = await readFile(responseIndex).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
@@ -39,7 +39,7 @@ try {
   catch (e) { if (!e.cause) throw e; }
   try { await fetch(`https://127.0.0.1:${process.env.DAFC_CONTENT_PORT}`); throw Error(`Content port ${process.env.DAFC_CONTENT_PORT} occupied`); }
   catch (e) { if (e.cause?.code !== 'ECONNREFUSED') throw e; }
-  const anvil = start('anvil', ['--host', '127.0.0.1', '--port', '18545', '--chain-id', '31337', '--silent'], {}, true);
+  const anvil = start('anvil', ['--host', '127.0.0.1', '--port', '18545', '--chain-id', '31337', '--timestamp', '1793491200', '--silent'], {}, true);
   const client = createPublicClient({ transport: http(rpc, { retryCount: 0 }) });
   let ready = false;
   for (let i = 0; i < 100 && anvil.exitCode === null; i++) {
@@ -61,16 +61,19 @@ try {
     await delay(100);
   }
   if (!ready) throw Error('Isolated Vite failed to start');
+  await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts']);
+  for (const name of ['membership-desktop.png', 'membership-mobile.png']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
+  if (process.argv.includes('--membership-only')) { console.log('Monthly membership browser tests complete.'); } else {
   if (process.argv.includes('--reads-only') || process.argv.length === 2) {
     await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'reads.spec.ts'], { DAFC_READS_EVIDENCE: evidencePath, DAFC_READS_BASELINE: process.env.DAFC_READS_BASELINE ?? '' });
     for (const name of ['localhost.json', 'demo-report.json', 'responses-report.json']) await copyFile(new URL(`deployments/${name}`, root), new URL(name, evidence));
   }
   if (!process.argv.includes('--reads-only')) {
-  if (!process.argv.some(flag => ['--details-only', '--flows-only', '--home-only', '--navigation-only', '--responses-only', '--proposals-only'].includes(flag))) {
+  if (!process.argv.some(flag => ['--details-only', '--flows-only', '--home-only', '--navigation-only', '--responses-only', '--proposals-only', '--remaining'].includes(flag))) {
     await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'activity.spec.ts']);
     for (const name of ['activity-desktop.png', 'activity-mobile.png', 'activity-empty.png', 'activity-error.png', 'council-keyboard.png', 'operator-320.png', 'zoom-200.png', 'touch-390.png', 'interaction-inspection.json', 'accessibility-report.json']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
   }
-  if (!process.argv.some(flag => ['--activity-only', '--flows-only', '--home-only', '--navigation-only', '--responses-only', '--proposals-only'].includes(flag))) {
+  if (!process.argv.some(flag => ['--activity-only', '--flows-only', '--home-only', '--navigation-only', '--responses-only', '--proposals-only', '--remaining'].includes(flag))) {
     await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'details.spec.ts']);
     for (const name of ['campaign-detail.png', 'consultation-list.png', 'consultation-detail-mobile.png', 'operation-invalid.png']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
   }
@@ -137,7 +140,7 @@ try {
   }
   }
   }
- } finally { await cleanup(); }
+ } } finally { await cleanup(); }
 async function stopAndRestore() {
   for (const child of children.reverse()) if (child.exitCode === null) {
     child.kill('SIGTERM');

@@ -1,0 +1,30 @@
+{
+  "runtimeLimit": 24576,
+  "initcodeLimit": 49152,
+  "contracts": {
+    "ClubGovernance": {
+      "runtimeBytes": 23325,
+      "initcodeBytes": 31273
+    },
+    "ClubRegistry": {
+      "runtimeBytes": 4941,
+      "initcodeBytes": 7207
+    },
+    "ClubTreasury": {
+      "runtimeBytes": 8481,
+      "initcodeBytes": 8910
+    },
+    "CommunityProjects": {
+      "runtimeBytes": 4971,
+      "initcodeBytes": 5302
+    },
+    "ClubVoting": {
+      "runtimeBytes": 4713,
+      "initcodeBytes": 5229
+    },
+    "MockToken": {
+      "runtimeBytes": 1883,
+      "initcodeBytes": 2354
+    }
+  }
+}

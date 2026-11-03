@@ -30,6 +30,16 @@ export function Proposal({ proposal: p, check, entry, entries }: { proposal: Pro
   </div>;
 }
 
+export function MarkdownSheet({ text }: { text: string }) {
+  const blocks = text.split(/\r?\n(?=#{1,2} )|(?:\r?\n){2,}/);
+  return <div data-testid="markdown-sheet">{blocks.map((block, i) => {
+    const [first, ...body] = block.split(/\r?\n/);
+    if (first.startsWith('# ')) return <div key={i}><h4>{first.slice(2)}</h4>{body.length > 0 && <p className="metadata-text">{body.join('\n')}</p>}</div>;
+    if (first.startsWith('## ')) return <div key={i}><h5>{first.slice(3)}</h5>{body.length > 0 && <p className="metadata-text">{body.join('\n')}</p>}</div>;
+    return <p key={i} className="metadata-text">{block}</p>;
+  })}</div>;
+}
+
 export function Content({ consultation: c, data, entries, remember }: { consultation: Consultation; data: Snapshot; entries: ProposalEntry[]; remember: (entry: ProposalEntry) => void }) {
   const [content, setContent] = useState<Metadata>();
   const [check, setCheck] = useState<BudgetCheck>();
@@ -59,9 +69,9 @@ export function Content({ consultation: c, data, entries, remember }: { consulta
     } catch (e) { if (id === request.current) setError(e instanceof Error ? e.message : 'Contenido no disponible.'); }
     finally { if (id === request.current) setLoading(false); }
   }
-  return <div className="consultation-content"><h4>Evidencia de contenido</h4><p>Elegí una copia JSON UTF-8 de hasta 16 KiB, sin claves duplicadas ni campos extra. Se comprueban los bytes originales, hash, título y contexto; no reserialices la copia publicada. La vista previa aparece solo tras validar. Un fallo no elimina el derecho contractual a votar.</p><p>Referencia pública (no confiable): <code>{c.uri}</code></p><p>keccak256: <code>{c.contentHash}</code></p>
+  return <div className="consultation-content"><h4>Evidencia de contenido</h4><p>Elegí una copia Markdown o JSON UTF-8 de hasta 16 KiB. Se comprueban el hash y el título, y el contexto cuando la ficha lo incluye; no reserialices la copia publicada. La vista previa aparece solo tras validar. Un fallo no elimina el derecho contractual a votar.</p><p>Referencia pública (no confiable): <code>{c.uri}</code></p><p>keccak256: <code>{c.contentHash}</code></p>
     <button className="secondary" disabled={loading} onClick={() => void load(() => downloadMetadata(c.uri, c.title, c.contentHash))}>{loading ? 'Verificando contenido…' : 'Descargar y verificar contenido'}</button>
-    <label>Verificar copia JSON local<input type="file" disabled={loading} accept="application/json,.json" onChange={e => {
+    <label>Verificar copia JSON local<input type="file" disabled={loading} accept="text/markdown,.md,application/json,.json" onChange={e => {
       const file = e.currentTarget.files?.[0]; if (!file) return;
       void load(async () => { if (file.size > MAX_CONTENT_BYTES) throw Error('Contenido excede 16 KiB.'); return validateMetadata(new Uint8Array(await file.arrayBuffer()), c.title, c.contentHash); });
     }} /></label>
@@ -81,7 +91,7 @@ export function Content({ consultation: c, data, entries, remember }: { consulta
             assertContext(value, proposalContext());
             if (id === request.current) remember({ proposal: value, hash });
           } catch (e) { if (id === request.current) setHistoryError(e instanceof Error ? e.message : 'Copia inválida.'); }
-        }} /></label>{historyError && <p role="alert">Historial no verificado: {historyError}</p>}</> : <><p>Metadatos históricos A–C; sin ficha versionada ni autoría certificada.</p><h4>Motivación</h4><p className="metadata-text">{content.motivation}</p><h4>Resultado esperado</h4><p className="metadata-text">{content.expectedResult}</p></>}
+        }} /></label>{historyError && <p role="alert">Historial no verificado: {historyError}</p>}</> : 'markdown' in content ? <MarkdownSheet text={content.markdown} /> : <><p>Metadatos históricos A–C; sin ficha versionada ni autoría certificada.</p><h4>Motivación</h4><p className="metadata-text">{content.motivation}</p><h4>Resultado esperado</h4><p className="metadata-text">{content.expectedResult}</p></>}
     </div> : <p className="note">Motivación y resultado esperado pendientes de verificación. No se descarga automáticamente contenido externo. Se puede votar directamente; el contrato no exige metadatos válidos.</p>}
   </div>;
 }

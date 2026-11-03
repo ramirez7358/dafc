@@ -1,0 +1,9 @@
+{
+  "account": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+  "amount": "3123456",
+  "allowanceAfter": "0",
+  "walletBefore": "500000000",
+  "walletAfter": "496876544",
+  "transferHash": "0xe0f4740b84ef5153b4c86e02b67cb758c407c77ab4cd3e49187b5e577f740427",
+  "providerFaults": "EIP-1193 code 4001 before eth_sendTransaction, twice; real Anvil for writes/reads"
+}

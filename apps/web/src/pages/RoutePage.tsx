@@ -6,6 +6,7 @@ import { Projects } from '../features/projects/Projects';
 import { Voting } from '../features/voting/Voting';
 import { Activity } from '../features/activity/Activity';
 import { HomePage } from './HomePage';
+import { HowItWorksPage } from './HowItWorksPage';
 
 export function RoutePage({ route }: { route: ReturnType<typeof resolveRoute> }) {
   const { data, account, send, enabled, busy, error } = useApp();
@@ -13,6 +14,7 @@ export function RoutePage({ route }: { route: ReturnType<typeof resolveRoute> })
     <p>{route.kind === 'invalid' ? 'El identificador de esta dirección no es válido.' : 'La dirección solicitada no corresponde a una pantalla de DAFC.'}</p>
     <Link href={route.parent}>{route.parent === '/' ? 'Volver al inicio' : 'Volver a la lista'}</Link>
   </div>;
+  if (route.path === '/como-funciona') return <HowItWorksPage />;
   if (!data) return <p role="status">{error ? 'Estado no disponible. Revisá el error de lectura y actualizá el estado.' : 'Cargando estado público verificado…'}</p>;
   const actions = { data, send, enabled, busy };
   if (route.kind === 'detail') return <><Link href={route.parent + new URL(window.location.href).search}>Volver a la lista</Link>

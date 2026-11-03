@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "consultation": {
+    "context": {
+      "chainId": "31337",
+      "governance": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+      "voting": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "deploymentBlock": "1",
+      "deploymentBlockHash": "0x7ea505c8c39aae0ba48377937510226a81d876ae7c0c422bf8092eef1e6a0889"
+    },
+    "id": "2",
+    "contentHash": "0xb7066821495fb03552426f8556beec045ea44e4e581daa91cc262ea9dbfee1ba"
+  },
+  "proposal": {
+    "proposalId": "0xf3e2961df7542bc67ec5e9aba3f75d4f9e1468450c398891c85b72c5a8f32554",
+    "version": 1
+  },
+  "decision": "accept",
+  "rationale": "Se prioriza una referencia genérica de horarios pese a la orientación desfavorable.",
+  "orientation": "unfavorable",
+  "position": "departs",
+  "departureReason": "El calendario público facilitará la coordinación comunitaria; no requiere gasto.",
+  "conflicts": "Sin conflictos declarados; declaración organizativa sin certificación.",
+  "reviewAt": "0",
+  "previousResponseId": "0",
+  "operations": []
+}

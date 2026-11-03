@@ -16,7 +16,7 @@ test('Rutas públicas directas, recarga, historial, anclas y destinos explícito
   await go(page, '/tesoreria'); await go(page, '/socios');
   await expect(page.getByText('Acciones concretas del club', { exact: true })).toHaveCount(0);
   await expect(page.locator('.people')).toBeVisible();
-  await page.goBack(); await expect(page.getByTestId('free')).toHaveText('500');
+  await page.goBack(); await expect(page.getByTestId('free')).toHaveText('530');
   await page.goForward(); await expect(page.getByRole('heading', { level: 1, name: 'Socios', exact: true })).toBeFocused();
   await page.goto('/?origen=antiguo#historial'); await expect(page).toHaveURL(/\/actividad\?origen=antiguo$/);
   for (const path of ['/campanas/999', '/consultas/999', `/consejo/operaciones/0x${'ab'.repeat(32)}`]) {

@@ -1,9 +1,118 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @notice Wallet membership only; admission and identity checks happen off-chain.
-contract ClubRegistry {
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {CalendarMonth} from "./libraries/CalendarMonth.sol";
+
+interface IDuesTreasury {
+    function collectMembershipFee(address payer, uint256 amount) external;
+}
+
+/// @notice Wallet-only identities, calendar-month fees and historical eligibility.
+contract ClubRegistry is ReentrancyGuard {
+    error MonthlyFeesRequired();
+    error FeesNotEnabled();
+    error InvalidFeeConfiguration();
+    error PeriodAlreadyPaid();
     error FutureRevision();
+    event MonthlyFeesEnabled(address indexed treasury, uint256 fee, uint256 graceDays);
+    event MembershipFeePaid(
+        address indexed account,
+        uint256 period,
+        uint256 amount,
+        uint256 paidUntil,
+        uint256 graceUntil
+    );
+    uint256 public constant GRACE_PERIOD = 10 days;
+    bool public monthlyFeesEnabled;
+    uint256 public feesActivationRevision;
+    address public duesTreasury;
+    uint256 public monthlyFee;
+    mapping(address => uint256) public paidPeriod;
+    mapping(address => uint256) public paidUntil;
+    mapping(address => Checkpoint[]) private _paidHistory;
+    mapping(uint256 => Checkpoint[]) private _periodCounts;
+    mapping(uint256 => uint256) private _currentPeriodCounts;
+
+    // The one-time activation is authorized by the council, never by an owner.
+    function enableMonthlyFees(address treasury, uint256 fee) external onlyGovernance {
+        if (monthlyFeesEnabled || treasury.code.length == 0 || fee == 0) {
+            revert InvalidFeeConfiguration();
+        }
+        monthlyFeesEnabled = true;
+        feesActivationRevision = ++membershipRevision;
+        duesTreasury = treasury;
+        monthlyFee = fee;
+        emit MonthlyFeesEnabled(treasury, fee, 10);
+    }
+
+    function currentPeriod() external view returns (uint256 period, uint256 start, uint256 end) {
+        return CalendarMonth.bounds(block.timestamp);
+    }
+
+    /// @return 0 non-member, 1 current, 2 grace, 3 overdue.
+    function membershipStatus(address account) public view returns (uint8) {
+        if (!isMember[account]) return 0;
+        if (!monthlyFeesEnabled || block.timestamp < paidUntil[account]) return 1;
+        return block.timestamp < paidUntil[account] + GRACE_PERIOD ? 2 : 3;
+    }
+
+    function isCurrent(address account) public view returns (bool) {
+        uint8 status = membershipStatus(account);
+        return status == 1 || status == 2;
+    }
+
+    function payMonthlyFee() external nonReentrant {
+        if (!monthlyFeesEnabled) revert FeesNotEnabled();
+        (uint256 period,, uint256 end) = CalendarMonth.bounds(block.timestamp);
+        if (isMember[msg.sender] && paidPeriod[msg.sender] == period) revert PeriodAlreadyPaid();
+        if (!isMember[msg.sender]) {
+            _addMember(msg.sender);
+        } else {
+            uint256 revision = ++membershipRevision;
+            _changePeriodCount(paidPeriod[msg.sender], false, revision);
+            paidPeriod[msg.sender] = period;
+            paidUntil[msg.sender] = end;
+            _paidHistory[msg.sender].push(Checkpoint(revision, period));
+            _changePeriodCount(period, true, revision);
+        }
+        IDuesTreasury(duesTreasury).collectMembershipFee(msg.sender, monthlyFee);
+        emit MembershipFeePaid(msg.sender, period, monthlyFee, end, end + GRACE_PERIOD);
+    }
+
+    function isEligibleAt(address account, uint256 revision, uint256 timestamp)
+        external
+        view
+        returns (bool)
+    {
+        if (_lookup(_members[account], revision) != 1) return false;
+        if (!monthlyFeesEnabled || revision < feesActivationRevision) return true;
+        uint256 paid = _lookup(_paidHistory[account], revision);
+        (uint256 period, uint256 start,) = CalendarMonth.bounds(timestamp);
+        return paid == period || (paid + 1 == period && timestamp < start + GRACE_PERIOD);
+    }
+
+    function eligibleCountAt(uint256 revision, uint256 timestamp)
+        external
+        view
+        returns (uint256 count)
+    {
+        if (!monthlyFeesEnabled || revision < feesActivationRevision) {
+            return _lookup(_counts, revision);
+        }
+        (uint256 period, uint256 start,) = CalendarMonth.bounds(timestamp);
+        count = _lookup(_periodCounts[period], revision);
+        if (timestamp < start + GRACE_PERIOD) {
+            count += _lookup(_periodCounts[period - 1], revision);
+        }
+    }
+
+    function _changePeriodCount(uint256 period, bool add, uint256 revision) private {
+        if (add) ++_currentPeriodCounts[period];
+        else --_currentPeriodCounts[period];
+        _periodCounts[period].push(Checkpoint(revision, _currentPeriodCounts[period]));
+    }
+
     error OnlyGovernance();
     error ZeroAddress();
     error AlreadyMember(address account);
@@ -56,6 +165,15 @@ contract ClubRegistry {
         else --_memberCount;
         _members[account].push(Checkpoint(revision, active ? 1 : 0));
         _counts.push(Checkpoint(revision, _memberCount));
+        if (active) {
+            (uint256 period,, uint256 end) = CalendarMonth.bounds(block.timestamp);
+            paidPeriod[account] = period;
+            paidUntil[account] = end;
+            _paidHistory[account].push(Checkpoint(revision, period));
+            _changePeriodCount(period, true, revision);
+        } else {
+            _changePeriodCount(paidPeriod[account], false, revision);
+        }
     }
 
     constructor(address[3] memory founders) {
@@ -71,6 +189,7 @@ contract ClubRegistry {
     }
 
     function addMember(address account) external onlyGovernance {
+        if (monthlyFeesEnabled) revert MonthlyFeesRequired();
         _addMember(account);
     }
 

@@ -61,8 +61,12 @@ test('Esquema de respuesta estricto y asociaciones independientes de ancla/ficha
 });
 
 test('Referencias completas 0–17 y estados efectivos con operaciones reales', async () => {
+  await operation('proposeRemoveMember', [manifest.accounts.socioB]);
   let data = await loadSnapshot();
-  for (const action of [0, 6, 10, 14, 17]) {
+  expect(data.operations.some(o => o.action === 0)).toBe(false);
+  // Bootstrap references remain parseable; the paid demo has no manual admissions.
+  expect(parseReference({ ...reference(data.operations.find(o => o.action === 1)!), action: 0 }).action).toBe(0);
+  for (const action of [1, 6, 10, 14, 17]) {
     const op = data.operations.find(o => o.action === action)!;
     const ref = reference(op); expect(parseReference(ref).action).toBe(action);
     expect(inspectReference(ref, proposalContext(), data).integrity).toBe('Referencia verificada');
@@ -88,6 +92,7 @@ test('Referencias completas 0–17 y estados efectivos con operaciones reales', 
   expect(operationState(op, data)).toContain('Pendiente');
   await write('approve', [id]); await write('approve', [id], manifest.accounts.secretario);
   data = await loadSnapshot(); expect(operationState(data.operations.find(o => o.id === id)!, data)).toContain('Lista');
+  expect(operationState({ ...data.operations.find(o => o.id === id)!, effectiveApprovals: 0 }, data)).toContain('cuotas');
   const threshold = await operation('proposeSetThreshold', [3]); await write('approve', [threshold]); await write('approve', [threshold], manifest.accounts.secretario); await write('execute', [threshold]);
   data = await loadSnapshot(); expect(operationState(data.operations.find(o => o.id === id)!, data)).toBe('Invalidada');
   expect(inspectReference(executed, proposalContext(), data).state).toBe('Ejecutada');

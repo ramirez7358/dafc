@@ -1,15 +1,16 @@
 # Especificación funcional de contratos
 
 ## ClubRegistry
-- `addMember(address)` / `removeMember(address)`: solo gobernanza.
-- `isMember(address)`: consulta.
+- `addMember(address)`: bootstrap por gobernanza, deshabilitado al activar cuotas.
+- `payMonthlyFee()`: alta/renovación propia; `removeMember(address)`: baja por gobernanza.
+- `isMember(address)`: registrado sin baja; `isCurrent(address)`: al día o en gracia.
 - Eventos `MemberAdded`, `MemberRemoved`.
 - Rechazar dirección cero, duplicados y altas/bajas inconsistentes.
 
 ## ClubGovernance
 - Consejo inicial definido en despliegue: tres socios distintos (presidente, secretario y vocal), con umbral de dos aprobaciones distintas. El presidente no tiene voto adicional, veto ni facultad unilateral.
 - Sin superadministrador ni privilegio residual del desplegador para eludir el umbral.
-- Operaciones estructurales: alta/baja de socios, asignar presupuestos, delegar/revocar roles, modificar consejo.
+- Operaciones estructurales: baja de socios, asignar presupuestos, delegar/revocar roles, modificar consejo y activar cuotas una vez. Altas manuales solo en bootstrap.
 - Aprobaciones on-chain por múltiples miembros del consejo; prevenir replay mediante identificador de operación, nonce, versión del consejo, chainId y dirección del contrato. Firmas off-chain fuera del MVP.
 - Umbral mínimo y restricciones para no dejar el consejo inoperable.
 - No implementar votación ERC-20.
@@ -760,3 +761,34 @@ JSON/URI no se interpretan en contrato. Un hash válido no prueba justificación
 correcta; el cliente verifica esquema, asociación y posición. Historial crece,
 sin recorrerlo al escribir ni producir sanción automática por demora.
 [Pruebas y evidencia](10-desarrollo-local.md#cierre-f16--respuesta-y-trazabilidad).
+
+## Actualización: cuotas mensuales — 2026-11-03
+
+La membresía nueva se obtiene pagando la cuota del mes calendario UTC desde
+la propia wallet, sin admisión por consejo. Gracia de 10 días; mora restringe
+participación nueva y permisos operativos, conservando historia y voto ya
+incluido en un padrón. La wallet es la única identificación del prototipo.
+Las reglas vigentes y excepciones de bootstrap están en
+[decisiones](06-decisiones.md#membresía-mensual-por-wallet--2026-11-03);
+las secciones anteriores conservan el comportamiento histórico.
+
+### API de cuotas mensuales
+
+Governance agrega `EnableMonthlyFees=19` y `proposeEnableMonthlyFees(fee)`;
+usa TreasuryParameters con módulo/token/importe y el dominio/umbral habitual.
+Solo una activación, sin cambio posterior de tarifa ni renumerar 0–18.
+Registry: `payMonthlyFee()`, `monthlyFee`, `paidPeriod(wallet)`,
+`paidUntil(wallet)`, `membershipStatus(wallet)` (0 sin membresía, 1 al día,
+2 gracia, 3 mora), `isCurrent(wallet)`, `currentPeriod()` (índice, inicio, fin),
+`GRACE_PERIOD=864000`, `feesActivationRevision` y `duesTreasury`.
+Treasury: `collectMembershipFee(payer, amount)` solo invocable por Registry;
+recibe transferencia exacta directamente desde payer, aumenta A/B/F y emite
+Deposited. Registry emite MembershipFeePaid con período, importe y fechas.
+No sumar ambos eventos como dos entradas de fondos.
+
+La renovación agrega revisión sin cambiar generación. Checkpoints por wallet
+conservan período pagado; contadores por período mantienen elegibles del mes
+y, durante gracia, del anterior. `eligibleCountAt(revision, timestamp)` e
+`isEligibleAt(wallet, revision, timestamp)` permiten a Voting fijar ambos
+valores al abrir. No se recorre el padrón en transacciones; búsquedas históricas
+binarias. Revisiones anteriores a activación conservan semántica antigua.

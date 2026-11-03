@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { keccak256, toHex, parseEventLogs } from 'viem';
-import { load, client, read, send, govern, addresses, root, save, outputDir, transactions } from './common.mjs';
+import { load, client, read, send, govern, addresses, root, save, outputDir, transactions, payMembership } from './common.mjs';
 
 assert.equal(process.env.DAFC_VOTING_ISOLATED, '1', 'Run npm run voting:test: time travel requires the runner-owned Anvil');
 const m = await load();
@@ -31,13 +31,13 @@ assert.equal(c.electorate, 6n);
 assert.equal(c.contentHash, contentHash);
 assert.equal(await read(m, 'ClubRegistry', 'memberCountAt', [c.revision]), 6n);
 await send(m, 'ClubVoting', 'vote', [1n, 1], 'aportanteA', 'Ineligible');
-await govern(m, 'proposeAddMember', [addresses.aportanteA]);
+await payMembership(m, 'aportanteA');
 await send(m, 'ClubVoting', 'vote', [1n, 1], 'aportanteA', 'Ineligible');
 await send(m, 'ClubVoting', 'vote', [1n, 1], 'presidente');
 await send(m, 'ClubVoting', 'vote', [1n, 2], 'tesorero');
 await govern(m, 'proposeRemoveMember', [addresses.socioA]);
 await send(m, 'ClubVoting', 'vote', [1n, 3], 'socioA');
-await govern(m, 'proposeAddMember', [addresses.socioA]);
+await payMembership(m, 'socioA');
 await send(m, 'ClubVoting', 'vote', [1n, 1], 'socioA', 'AlreadyVoted');
 await send(m, 'ClubVoting', 'vote', [1n, 1], 'socioB');
 assert.equal(await read(m, 'ClubVoting', 'result', [1n]), 0);
@@ -48,7 +48,10 @@ await send(m, 'ClubVoting', 'vote', [1n, 1], 'vocal', 'Closed');
 const final = await read(m, 'ClubVoting', 'getConsultation', [1n]);
 assert.equal(final.yes, 2n); assert.equal(final.no, 1n); assert.equal(final.abstain, 1n);
 assert.equal(final.electorate, 6n);
-assert.deepEqual(await capture(), before, 'Consultations cannot authorize funds or permissions');
+const after = await capture();
+assert.equal(after.treasuryBalance - before.treasuryBalance, 20_000_000n, 'Only two explicit membership payments change funds');
+assert.equal(after.accounted - before.accounted, 20_000_000n);
+assert.deepEqual({ ...after, treasuryBalance: before.treasuryBalance, accounted: before.accounted }, before, 'Consultations cannot authorize funds or permissions');
 const completed = await client.getBlock();
 const events = parseEventLogs({ abi: m.contracts.ClubVoting.abi, logs: await client.getLogs({
   address: m.contracts.ClubVoting.address, fromBlock: BigInt(m.deploymentBlock), toBlock: completed.number,
@@ -61,9 +64,9 @@ for (const tx of transactions) {
   tx.gasUsed = receipt.gasUsed;
 }
 // Separate evidence: do not change the base ten-step report or manifest completion block.
-await save(`${outputDir}/voting-report.json`, { schemaVersion: 2, chainId: 31337,
+await save(`${outputDir}/voting-report.json`, { schemaVersion: m.schemaVersion, chainId: 31337,
   votingAddress: m.contracts.ClubVoting.address, deploymentBlockHash: m.deploymentBlockHash,
   contentFile: 'deployments/content/consultation.json', uri, contentHash, consultation: final,
   completedBlock: completed.number, completedBlockHash: completed.hash, events,
   result: 'Favorable', before, after: await capture(), transactions });
-console.log(`Voting demo OK: N=6, yes=2/no=1/abstain=1; funds and permissions unchanged (${transactions.length} receipts).`);
+console.log(`Voting demo OK: N=6, yes=2/no=1/abstain=1; only 20 mock in explicit membership fees change funds; permissions unchanged (${transactions.length} receipts).`);

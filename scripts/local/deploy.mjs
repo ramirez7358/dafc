@@ -8,7 +8,7 @@ assert.equal(await client.getBlockNumber({ cacheTime: 0 }), 0n, 'Deploy requires
 // Invalidate old exports before the first mutation. A partial run must never look complete.
 await rm(output, { force: true });
 await rm(`${outputDir}/demo-report.json`, { force: true });
-const m = { schemaVersion: 3, chainId: 31337, rpcUrl: client.transport.url,
+const m = { schemaVersion: 4, chainId: 31337, rpcUrl: client.transport.url,
   accounts: addresses, contracts: {}, status: 'deployed' };
 async function deploy(name, args = []) {
   await guard();
@@ -29,6 +29,8 @@ await deploy('ClubVoting', [m.contracts.ClubGovernance.address]);
 await govern(m, 'proposeLinkVoting', [m.contracts.ClubVoting.address]);
 await govern(m, 'proposeLinkTreasury', [m.contracts.ClubTreasury.address, m.contracts.MockToken.address], true);
 await govern(m, 'proposeLinkProjects', [m.contracts.CommunityProjects.address, m.contracts.MockToken.address]);
+await govern(m, 'proposeEnableMonthlyFees', [10_000_000n]);
+assert.equal(await read(m, 'ClubRegistry', 'monthlyFeesEnabled'), true);
 assert.equal(await read(m, 'ClubGovernance', 'threshold'), 2);
 assert.equal(await read(m, 'ClubGovernance', 'isCouncil', [addresses.desplegador]), false);
 assert.equal(await read(m, 'ClubRegistry', 'isMember', [addresses.desplegador]), false);
@@ -37,6 +39,7 @@ for (const [name, contract] of Object.entries(m.contracts)) {
   contract.buildHash = keccak256(artifacts[name].bytecode.object);
 }
 m.capabilities = { councilResponses: { action: 18, abiHash: keccak256(new TextEncoder().encode(JSON.stringify(m.contracts.ClubGovernance.abi))), buildHash: m.contracts.ClubGovernance.buildHash } };
+m.capabilities.monthlyMembership = { fee: '10000000', graceDays: 10, registryBuildHash: m.contracts.ClubRegistry.buildHash };
 m.transactions = transactions;
 await save(output, m);
 console.log(`Deployment exported: ${output} (initial block ${m.deploymentBlock})`);

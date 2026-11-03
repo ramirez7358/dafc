@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type AnchorHTMLAttribut
 
 export const screens = [
   ['/', 'Inicio'], ['/tesoreria', 'Tesorería'], ['/consejo', 'Consejo'], ['/socios', 'Socios'],
-  ['/campanas', 'Campañas'], ['/consultas', 'Consultas'], ['/actividad', 'Actividad'],
+  ['/campanas', 'Campañas'], ['/consultas', 'Consultas'], ['/actividad', 'Actividad'], ['/como-funciona', 'Cómo funciona'],
 ] as const;
 const legacy: Record<string, string> = { '#tesoreria': '/tesoreria', '#consejo': '/consejo', '#socios': '/socios', '#campanas': '/campanas', '#consultas': '/consultas', '#historial': '/actividad' };
 function location() {

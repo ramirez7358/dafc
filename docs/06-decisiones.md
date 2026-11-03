@@ -1012,3 +1012,81 @@ de identidad y falta de captura siguen bloqueando acciones. Una prueba nueva
 pulsa Autorizar con el snapshot retenido: cero envíos hasta liberarlo y un solo
 approve exacto después. Esto no elimina simulación ni permite firmas sobre una
 lectura fallida.
+
+## Membresía mensual por wallet — 2026-11-03
+
+Esta decisión sustituye la admisión individual por consejo en las nuevas demos.
+El usuario autorizó identificar únicamente por wallet, alta por cuota mensual,
+gracia de **10 días** y restricciones por mora. Una wallet es una membresía;
+no se garantiza persona única y varias wallets pagadas pueden votar.
+
+Reglas concretas de implementación:
+
+- Mes calendario UTC: cada cuota cubre el mes en que se confirma, no 30 días.
+  Demo: 10 tokens mock de seis decimales, fijados por activación única del consejo.
+  No hay débito automático, prepago ni deuda acumulada: pagar el mes actual
+  regulariza; no se cobran meses sin servicio. Cambiar tarifa requiere nuevo
+  diseño autorizado, no facultad individual del tesorero.
+- Alta automática mediante pago propio, sin aprobación del consejo. El dinero
+  entra directamente a Treasury y se contabiliza una vez como fondo libre.
+  Donaciones y aportes a campañas no pagan la cuota ni dan membresía.
+- Al día hasta el inicio del mes siguiente; gracia hasta ese inicio +10 días
+  (exclusivo); desde ese instante, mora automática sin transacción de cron.
+  La mora conserva registro, historial y generación. Renovar restaura derechos;
+  no extiende delegaciones vencidas ni revocadas. Una baja administrativa sí
+  invalida la generación; reingresar pagando no revive permisos antiguos.
+- Mora bloquea nuevas propuestas/aprobaciones del consejero, candidatura al
+  consejo, otorgamiento/ejercicio de delegaciones y entrada a nuevos padrones.
+  Para ejecutar se revalida que las aprobaciones provengan del umbral de
+  consejeros al día o en gracia. Ejecución pública conserva ese requisito.
+- Consultas fijan en apertura la revisión y el timestamp: altas, renovaciones,
+  bajas o mora posteriores no alteran padrón, quórum ni voto histórico.
+- Siempre disponibles: lectura pública, pago de cuota, donaciones, aportes y
+  reembolsos según reglas del módulo. Las cuotas pueden pagarse con Treasury
+  pausada para evitar bloquear la regularización del consejo; depósitos
+  generales/pagos siguen sujetos a pausa.
+- Excepción de arranque: tres fundadores reciben el mes de despliegue; antes
+  de activar cuotas por operación tipada (acción 19) se conserva el bootstrap
+  de pruebas. Al activar se deshabilita permanentemente el alta manual, incluso por umbral.
+- Rediseño local completo: contratos no actualizables, manifiesto esquema 4;
+  no migrar fondos ni reiniciar una instancia ajena. Evidencia histórica intacta.
+
+Decisión técnica: conservar compilador y optimizador originales. La comprobación
+repetida de consejo/cuota se centraliza en helpers internos de Governance para
+evitar duplicación del modificador en cada acción. Se miden tamaños y se vuelve
+a ejecutar la suite completa. No se eleva el límite de Anvil ni se divide la
+autoridad. La activación crea su propia revisión; consultas anteriores conservan
+su semántica histórica de membresía.
+
+## Fichas de consulta en Markdown e IPFS — 2026-11-03
+
+**Decisión aprobada.** La preparación habitual de una consulta usa un campo
+Markdown precargado con una plantilla editable. El encabezado inicial aporta
+el título. Las secciones orientan al autor sobre propuesta, motivación, opciones
+y gasto. La duración conserva el valor inicial de siete días. La vista de ficha
+muestra encabezados y texto escapado. El formulario avanzado y la lectura de
+copias JSON históricas siguen disponibles.
+
+**Publicación local.** Vite añade un endpoint para enviar los bytes UTF-8 de un
+archivo `.md` de hasta 16 KiB a Pinata en IPFS público. El consejero firma un
+mensaje que vincula origen, instancia, hash, vencimiento y nonce. El servidor
+valida la firma y los permisos efectivos en Anvil, limita las solicitudes y
+rechaza reusos de firmas durante su vigencia en el proceso. La firma de
+publicación no equivale a un voto ni a una aprobación del consejo. IPFS público
+puede conservar copias aunque se retire un pin. Usar exclusivamente contenido
+apto para publicación, sin información personal o sensible.
+
+**Configuración.** Copiar `apps/web/.env.example` a `apps/web/.env.local` y asignar
+`PINATA_JWT` al JWT de Pinata con permiso de subida pública. El archivo local
+está ignorado por Git. Reiniciar `npm run dev` y abrir
+`http://127.0.0.1:5173/consultas`. La publicación está disponible con el servidor
+de desarrollo local. El build estático permite la lectura de fichas.
+
+**Compromiso y gobernanza.** Pinata devuelve el CID. La web forma la URI
+`ipfs://…`, calcula el keccak256 y comprueba los bytes descargados antes de
+proponer la apertura. Si el gateway todavía no sirve la copia, el consejero puede
+reintentar la propuesta con el mismo CID. La operación mantiene los parámetros
+y el umbral vigentes. Una edición exige otra publicación. Para el JSON de
+respuesta institucional v1, una ficha Markdown usa el hash de contenido de la
+consulta como `proposal.proposalId` y `1` como `proposal.version`. La consulta
+conserva su carácter consultivo y el gasto sigue su cauce independiente.

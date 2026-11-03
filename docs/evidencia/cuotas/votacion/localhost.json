@@ -1,0 +1,5260 @@
+{
+  "schemaVersion": 4,
+  "chainId": 31337,
+  "rpcUrl": "http://127.0.0.1:60281",
+  "accounts": {
+    "presidente": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "secretario": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "vocal": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "tesorero": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+    "socioA": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+    "socioB": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+    "aportanteA": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
+    "aportanteB": "0x14dC79964da2C08b23698B3D3cc7Ca32193d9955",
+    "beneficiario": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
+    "desplegador": "0xa0Ee7A142d267C1f36714E4a8F75612F20a79720"
+  },
+  "contracts": {
+    "ClubGovernance": {
+      "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+      "abi": [
+        {
+          "type": "constructor",
+          "inputs": [
+            {
+              "name": "founders",
+              "type": "address[3]",
+              "internalType": "address[3]"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "OPERATION_LIFETIME",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "approve",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "council",
+          "inputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "councilVersion",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "delegationParameters",
+          "inputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "limit",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "expiresAt",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "generation",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "epoch",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "revision",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "paused",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "execute",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "getCouncilResponse",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "tuple",
+              "internalType": "struct ClubGovernance.CouncilResponse",
+              "components": [
+                {
+                  "name": "parameters",
+                  "type": "tuple",
+                  "internalType": "struct ClubGovernance.ResponseParameters",
+                  "components": [
+                    {
+                      "name": "voting",
+                      "type": "address",
+                      "internalType": "address"
+                    },
+                    {
+                      "name": "consultationId",
+                      "type": "uint256",
+                      "internalType": "uint256"
+                    },
+                    {
+                      "name": "consultationContentHash",
+                      "type": "bytes32",
+                      "internalType": "bytes32"
+                    },
+                    {
+                      "name": "decision",
+                      "type": "uint8",
+                      "internalType": "uint8"
+                    },
+                    {
+                      "name": "uri",
+                      "type": "string",
+                      "internalType": "string"
+                    },
+                    {
+                      "name": "contentHash",
+                      "type": "bytes32",
+                      "internalType": "bytes32"
+                    },
+                    {
+                      "name": "reviewAt",
+                      "type": "uint256",
+                      "internalType": "uint256"
+                    },
+                    {
+                      "name": "previousResponseId",
+                      "type": "uint256",
+                      "internalType": "uint256"
+                    }
+                  ]
+                },
+                {
+                  "name": "operationId",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "recordedAt",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "councilVersion",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                }
+              ]
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "getOperation",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "tuple",
+              "internalType": "struct ClubGovernance.Operation",
+              "components": [
+                {
+                  "name": "action",
+                  "type": "uint8",
+                  "internalType": "enum ClubGovernance.Action"
+                },
+                {
+                  "name": "account",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "replacement",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "newThreshold",
+                  "type": "uint8",
+                  "internalType": "uint8"
+                },
+                {
+                  "name": "generation",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "nonce",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "version",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "chainId",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "expiresAt",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "approvals",
+                  "type": "uint8",
+                  "internalType": "uint8"
+                },
+                {
+                  "name": "executed",
+                  "type": "bool",
+                  "internalType": "bool"
+                }
+              ]
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "getResponseParameters",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "tuple",
+              "internalType": "struct ClubGovernance.ResponseParameters",
+              "components": [
+                {
+                  "name": "voting",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "consultationId",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "consultationContentHash",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "decision",
+                  "type": "uint8",
+                  "internalType": "uint8"
+                },
+                {
+                  "name": "uri",
+                  "type": "string",
+                  "internalType": "string"
+                },
+                {
+                  "name": "contentHash",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "reviewAt",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "previousResponseId",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                }
+              ]
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "getVotingParameters",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "tuple",
+              "internalType": "struct ClubGovernance.VotingParameters",
+              "components": [
+                {
+                  "name": "module",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "title",
+                  "type": "string",
+                  "internalType": "string"
+                },
+                {
+                  "name": "uri",
+                  "type": "string",
+                  "internalType": "string"
+                },
+                {
+                  "name": "contentHash",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "durationDays",
+                  "type": "uint8",
+                  "internalType": "uint8"
+                }
+              ]
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "hasApproved",
+          "inputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "isCouncil",
+          "inputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "latestResponseId",
+          "inputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "nextNonce",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "nextResponseId",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "projectParameters",
+          "inputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "module",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "token",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "beneficiary",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "goal",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "deadline",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "paused",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "projects",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "contract CommunityProjects"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "proposeAddMember",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeAllocateBudget",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeCouncilResponse",
+          "inputs": [
+            {
+              "name": "consultationId",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "consultationContentHash",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "decision",
+              "type": "uint8",
+              "internalType": "uint8"
+            },
+            {
+              "name": "uri",
+              "type": "string",
+              "internalType": "string"
+            },
+            {
+              "name": "contentHash",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "reviewAt",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "previousResponseId",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeCreateCategory",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeCreateProject",
+          "inputs": [
+            {
+              "name": "beneficiary",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "goal",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "deadline",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeEnableMonthlyFees",
+          "inputs": [
+            {
+              "name": "fee",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeGrantDelegate",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "limit",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "expiresAt",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeLinkProjects",
+          "inputs": [
+            {
+              "name": "module",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "expectedToken",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeLinkTreasury",
+          "inputs": [
+            {
+              "name": "module",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "expectedToken",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeLinkVoting",
+          "inputs": [
+            {
+              "name": "module",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeOpenConsultation",
+          "inputs": [
+            {
+              "name": "title",
+              "type": "string",
+              "internalType": "string"
+            },
+            {
+              "name": "uri",
+              "type": "string",
+              "internalType": "string"
+            },
+            {
+              "name": "contentHash",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "durationDays",
+              "type": "uint8",
+              "internalType": "uint8"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeReallocateBudget",
+          "inputs": [
+            {
+              "name": "source",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "destination",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeRecognizeSurplus",
+          "inputs": [
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeReleaseBudget",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeRemoveMember",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeReplaceCouncil",
+          "inputs": [
+            {
+              "name": "previous",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "replacement",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeRevokeDelegate",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeSetProjectsPaused",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeSetThreshold",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "uint8",
+              "internalType": "uint8"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "proposeSetTreasuryPaused",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "registry",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "contract ClubRegistry"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "threshold",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint8",
+              "internalType": "uint8"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "treasury",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "contract ClubTreasury"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "treasuryParameters",
+          "inputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "module",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "token",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "destination",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "voting",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "contract IClubVoting"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "event",
+          "name": "CouncilReplaced",
+          "inputs": [
+            {
+              "name": "previous",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "replacement",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "version",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "CouncilResponseOperationProposed",
+          "inputs": [
+            {
+              "name": "operationId",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "parameters",
+              "type": "tuple",
+              "indexed": false,
+              "internalType": "struct ClubGovernance.ResponseParameters",
+              "components": [
+                {
+                  "name": "voting",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "consultationId",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "consultationContentHash",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "decision",
+                  "type": "uint8",
+                  "internalType": "uint8"
+                },
+                {
+                  "name": "uri",
+                  "type": "string",
+                  "internalType": "string"
+                },
+                {
+                  "name": "contentHash",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "reviewAt",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "previousResponseId",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                }
+              ]
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "CouncilResponseRecorded",
+          "inputs": [
+            {
+              "name": "responseId",
+              "type": "uint256",
+              "indexed": true,
+              "internalType": "uint256"
+            },
+            {
+              "name": "consultationId",
+              "type": "uint256",
+              "indexed": true,
+              "internalType": "uint256"
+            },
+            {
+              "name": "operationId",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "previousResponseId",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "decision",
+              "type": "uint8",
+              "indexed": false,
+              "internalType": "uint8"
+            },
+            {
+              "name": "uri",
+              "type": "string",
+              "indexed": false,
+              "internalType": "string"
+            },
+            {
+              "name": "contentHash",
+              "type": "bytes32",
+              "indexed": false,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "reviewAt",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "recordedAt",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "councilVersion",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "consultationContentHash",
+              "type": "bytes32",
+              "indexed": false,
+              "internalType": "bytes32"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "DelegationOperationProposed",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "parameters",
+              "type": "tuple",
+              "indexed": false,
+              "internalType": "struct ClubGovernance.DelegationParameters",
+              "components": [
+                {
+                  "name": "spender",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "category",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "limit",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "expiresAt",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "generation",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "epoch",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "revision",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "paused",
+                  "type": "bool",
+                  "internalType": "bool"
+                }
+              ]
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "OperationApproved",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "approver",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "OperationExecuted",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "executor",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "OperationProposed",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "action",
+              "type": "uint8",
+              "indexed": true,
+              "internalType": "enum ClubGovernance.Action"
+            },
+            {
+              "name": "proposer",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "account",
+              "type": "address",
+              "indexed": false,
+              "internalType": "address"
+            },
+            {
+              "name": "replacement",
+              "type": "address",
+              "indexed": false,
+              "internalType": "address"
+            },
+            {
+              "name": "newThreshold",
+              "type": "uint8",
+              "indexed": false,
+              "internalType": "uint8"
+            },
+            {
+              "name": "generation",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "nonce",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "version",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "expiresAt",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "ProjectOperationProposed",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "parameters",
+              "type": "tuple",
+              "indexed": false,
+              "internalType": "struct ClubGovernance.ProjectParameters",
+              "components": [
+                {
+                  "name": "module",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "token",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "beneficiary",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "goal",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "deadline",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "paused",
+                  "type": "bool",
+                  "internalType": "bool"
+                }
+              ]
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "ProjectsLinked",
+          "inputs": [
+            {
+              "name": "projects",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "token",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "ThresholdChanged",
+          "inputs": [
+            {
+              "name": "threshold",
+              "type": "uint8",
+              "indexed": false,
+              "internalType": "uint8"
+            },
+            {
+              "name": "version",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "TreasuryLinked",
+          "inputs": [
+            {
+              "name": "treasury",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "token",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "TreasuryOperationProposed",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "parameters",
+              "type": "tuple",
+              "indexed": false,
+              "internalType": "struct ClubGovernance.TreasuryParameters",
+              "components": [
+                {
+                  "name": "module",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "token",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "category",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "destination",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "amount",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                }
+              ]
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "VotingLinked",
+          "inputs": [
+            {
+              "name": "voting",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "VotingOperationProposed",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "parameters",
+              "type": "tuple",
+              "indexed": false,
+              "internalType": "struct ClubGovernance.VotingParameters",
+              "components": [
+                {
+                  "name": "module",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "title",
+                  "type": "string",
+                  "internalType": "string"
+                },
+                {
+                  "name": "uri",
+                  "type": "string",
+                  "internalType": "string"
+                },
+                {
+                  "name": "contentHash",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "durationDays",
+                  "type": "uint8",
+                  "internalType": "uint8"
+                }
+              ]
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "error",
+          "name": "AlreadyApproved",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "AlreadyExecuted",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "CouncilMemberCannotLeave",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InsufficientApprovals",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidAmount",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidBeneficiary",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidCategory",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidContent",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidCouncil",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidDeadline",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidDelegate",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidDuration",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidExpiry",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidGoal",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidMember",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidProjects",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidResponse",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidReviewAt",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidThreshold",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidTreasury",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidVoting",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "MembershipOverdue",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "MonthlyFeesRequired",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "NotCouncil",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "OperationExpired",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "ProjectsAlreadyLinked",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "ProjectsNotLinked",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "ReentrancyGuardReentrantCall",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "ResponseBeforeClose",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "StaleOperation",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "StaleResponse",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "TreasuryAlreadyLinked",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "TreasuryNotLinked",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "UnknownOperation",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "UnknownResponse",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "VotingAlreadyLinked",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "VotingNotLinked",
+          "inputs": []
+        }
+      ],
+      "transactionHash": "0xd632ca58542268467e1ccb0a904232103b4edffd4a41c4e49f938eff3ea928d2",
+      "codeHash": "0xd420e9d647dc4111deebf54e381fc09045d4287d6cc80528274da5ea517a39c4",
+      "buildHash": "0xf646fdbe219f6ffd9503de44dfca0e5f876180c7b454700a54c3189fd4f1da09"
+    },
+    "ClubRegistry": {
+      "address": "0xA44B9f3F5Bb8C278c1ee85D8F32517c6EFa64B0D",
+      "abi": [
+        {
+          "type": "constructor",
+          "inputs": [
+            {
+              "name": "founders",
+              "type": "address[3]",
+              "internalType": "address[3]"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "GRACE_PERIOD",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "addMember",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "currentPeriod",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "period",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "start",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "end",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "duesTreasury",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "eligibleCountAt",
+          "inputs": [
+            {
+              "name": "revision",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "timestamp",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "count",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "enableMonthlyFees",
+          "inputs": [
+            {
+              "name": "treasury",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "fee",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "feesActivationRevision",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "governance",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "isCurrent",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "isEligibleAt",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "revision",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "timestamp",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "isMember",
+          "inputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "isMemberAt",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "revision",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "memberCountAt",
+          "inputs": [
+            {
+              "name": "revision",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "membershipGeneration",
+          "inputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "membershipRevision",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "membershipStatus",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint8",
+              "internalType": "uint8"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "monthlyFee",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "monthlyFeesEnabled",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "paidPeriod",
+          "inputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "paidUntil",
+          "inputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "payMonthlyFee",
+          "inputs": [],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "removeMember",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "event",
+          "name": "MemberAdded",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "generation",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "MemberRemoved",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "generation",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "MembershipFeePaid",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "period",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "paidUntil",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "graceUntil",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "MonthlyFeesEnabled",
+          "inputs": [
+            {
+              "name": "treasury",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "fee",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "graceDays",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "error",
+          "name": "AlreadyMember",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "FeesNotEnabled",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "FutureRevision",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidFeeConfiguration",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "MonthlyFeesRequired",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "NotMember",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "OnlyGovernance",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "PeriodAlreadyPaid",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "ReentrancyGuardReentrantCall",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "ZeroAddress",
+          "inputs": []
+        }
+      ],
+      "codeHash": "0x014d58cc70501c42bb8c68a6e3fe95437e31f21d2c55dd605914e6bf000fed7f",
+      "buildHash": "0x9017130987ce8e34bebc40320f83b1d6a5fc58d961fb96d4c47c8a2dc98239e9"
+    },
+    "MockToken": {
+      "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+      "abi": [
+        {
+          "type": "constructor",
+          "inputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "allowance",
+          "inputs": [
+            {
+              "name": "owner",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "approve",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "balanceOf",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "decimals",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint8",
+              "internalType": "uint8"
+            }
+          ],
+          "stateMutability": "pure"
+        },
+        {
+          "type": "function",
+          "name": "mint",
+          "inputs": [
+            {
+              "name": "recipient",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "name",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "string",
+              "internalType": "string"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "symbol",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "string",
+              "internalType": "string"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "totalSupply",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "transfer",
+          "inputs": [
+            {
+              "name": "to",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "transferFrom",
+          "inputs": [
+            {
+              "name": "from",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "to",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "event",
+          "name": "Approval",
+          "inputs": [
+            {
+              "name": "owner",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "spender",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "Transfer",
+          "inputs": [
+            {
+              "name": "from",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "to",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "error",
+          "name": "ERC20InsufficientAllowance",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "allowance",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "needed",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "ERC20InsufficientBalance",
+          "inputs": [
+            {
+              "name": "sender",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "balance",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "needed",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "ERC20InvalidApprover",
+          "inputs": [
+            {
+              "name": "approver",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "ERC20InvalidReceiver",
+          "inputs": [
+            {
+              "name": "receiver",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "ERC20InvalidSender",
+          "inputs": [
+            {
+              "name": "sender",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "ERC20InvalidSpender",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        }
+      ],
+      "transactionHash": "0xdb690f10afcce1e467b72cfdba4312b4e85208e33e07c192b9fdb3939e78b989",
+      "codeHash": "0x74f60001fcd03c977638e2407e88de64ef24c64d9221e6e175c0d45e40055320",
+      "buildHash": "0x9a0c192257e384bcd608eeabd38f084decb8a45a95d263f9b1d9403b03df4fa1"
+    },
+    "ClubTreasury": {
+      "address": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+      "abi": [
+        {
+          "type": "constructor",
+          "inputs": [
+            {
+              "name": "governance_",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "token_",
+              "type": "address",
+              "internalType": "contract IERC20"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "accountedFunds",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "allocateBudget",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "categoryExists",
+          "inputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "collectMembershipFee",
+          "inputs": [
+            {
+              "name": "payer",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "createCategory",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "delegationEpoch",
+          "inputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "delegationRevision",
+          "inputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "delegations",
+          "inputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "limit",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "expiresAt",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "generation",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "epoch",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "deposit",
+          "inputs": [
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "externalSurplus",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "freeFunds",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "governance",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "grantDelegate",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "limit",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "expiresAt",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "invalidateDelegations",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "isDelegate",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "paused",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "pay",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "recipient",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "reallocateBudget",
+          "inputs": [
+            {
+              "name": "source",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "destination",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "recognizeSurplus",
+          "inputs": [
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "releaseBudget",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "remainingBudget",
+          "inputs": [
+            {
+              "name": "",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "revokeDelegate",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "setPaused",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "token",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "contract IERC20"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "totalReserved",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "event",
+          "name": "BudgetAllocated",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "BudgetReallocated",
+          "inputs": [
+            {
+              "name": "source",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "destination",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "BudgetReleased",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "CategoryCreated",
+          "inputs": [
+            {
+              "name": "category",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "DelegateGranted",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "limit",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "expiresAt",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "generation",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "epoch",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "DelegateRevoked",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "DelegationsInvalidated",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "epoch",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "Deposited",
+          "inputs": [
+            {
+              "name": "contributor",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "PauseChanged",
+          "inputs": [
+            {
+              "name": "paused",
+              "type": "bool",
+              "indexed": false,
+              "internalType": "bool"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "PaymentExecuted",
+          "inputs": [
+            {
+              "name": "spender",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "category",
+              "type": "bytes32",
+              "indexed": true,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "recipient",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "SurplusRecognized",
+          "inputs": [
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "error",
+          "name": "AddressEmptyCode",
+          "inputs": [
+            {
+              "name": "target",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "AddressInsufficientBalance",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "CategoryAlreadyExists",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "FailedInnerCall",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InsufficientBudget",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InsufficientFreeFunds",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InsufficientSurplus",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidAmount",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidCategory",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidDelegate",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidExpiry",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidRecipient",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidReference",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "LimitExceeded",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "OnlyGovernance",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "ReentrancyGuardReentrantCall",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "SafeERC20FailedOperation",
+          "inputs": [
+            {
+              "name": "token",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "TreasuryPaused",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "UnauthorizedPayment",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "UnchangedPause",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "UnexpectedTokenBalance",
+          "inputs": []
+        }
+      ],
+      "transactionHash": "0x1d722266fca9e571de7d1c133816b95590ea1fd72a618925ccd4c65ce2b37e22",
+      "codeHash": "0xd8c309b257f56ec56df35e91db1962e67f337f5c024bff335147dc59bc033dd5",
+      "buildHash": "0xa733765e148d0b17ac98185e2ee9bc4c39965a76a76d087f9bb849ea32e7dafc"
+    },
+    "CommunityProjects": {
+      "address": "0x8ce361602b935680e8dec218b820ff5056beb7af",
+      "abi": [
+        {
+          "type": "constructor",
+          "inputs": [
+            {
+              "name": "governance_",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "token_",
+              "type": "address",
+              "internalType": "contract IERC20"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "claimRefund",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "contribute",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "contributions",
+          "inputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "createProject",
+          "inputs": [
+            {
+              "name": "beneficiary",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "goal",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "deadline",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "disburse",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "externalSurplus",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "getProject",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "tuple",
+              "internalType": "struct CommunityProjects.Project",
+              "components": [
+                {
+                  "name": "beneficiary",
+                  "type": "address",
+                  "internalType": "address"
+                },
+                {
+                  "name": "goal",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "deadline",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "raised",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "remaining",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "disbursed",
+                  "type": "bool",
+                  "internalType": "bool"
+                }
+              ]
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "governance",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "nextProjectId",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "paused",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "setPaused",
+          "inputs": [
+            {
+              "name": "value",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "state",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint8",
+              "internalType": "enum CommunityProjects.State"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "token",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "contract IERC20"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "totalObligations",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "event",
+          "name": "Contributed",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "indexed": true,
+              "internalType": "uint256"
+            },
+            {
+              "name": "contributor",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "PauseChanged",
+          "inputs": [
+            {
+              "name": "paused",
+              "type": "bool",
+              "indexed": false,
+              "internalType": "bool"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "ProjectCreated",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "indexed": true,
+              "internalType": "uint256"
+            },
+            {
+              "name": "beneficiary",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "goal",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "deadline",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "ProjectDisbursed",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "indexed": true,
+              "internalType": "uint256"
+            },
+            {
+              "name": "beneficiary",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "executor",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "ProjectFunded",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "indexed": true,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "RefundClaimed",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "indexed": true,
+              "internalType": "uint256"
+            },
+            {
+              "name": "contributor",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "error",
+          "name": "AddressEmptyCode",
+          "inputs": [
+            {
+              "name": "target",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "AddressInsufficientBalance",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "FailedInnerCall",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidAmount",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidBeneficiary",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidDeadline",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidGoal",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidProject",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidReference",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidState",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "NothingToRefund",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "OnlyGovernance",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "OverContribution",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "ProjectsPaused",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "ReentrancyGuardReentrantCall",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "SafeERC20FailedOperation",
+          "inputs": [
+            {
+              "name": "token",
+              "type": "address",
+              "internalType": "address"
+            }
+          ]
+        },
+        {
+          "type": "error",
+          "name": "UnchangedPause",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "UnexpectedTokenBalance",
+          "inputs": []
+        }
+      ],
+      "transactionHash": "0xa901701b1b1e69ccc454217efcc29c6a626c6e64d3b2991576f91bfa01681caa",
+      "codeHash": "0x535a495a4562d3748c17395fcd5d61f8d11f28767b0ea1a15c20bc66edafc2a0",
+      "buildHash": "0x2c0b3c1d156aa9bfda296823cbf1eb121df68c1481a0c4fb8a55363f454b1690"
+    },
+    "ClubVoting": {
+      "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "abi": [
+        {
+          "type": "constructor",
+          "inputs": [
+            {
+              "name": "governance_",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "OPENING_INTERVAL",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "getConsultation",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "tuple",
+              "internalType": "struct ClubVoting.Consultation",
+              "components": [
+                {
+                  "name": "title",
+                  "type": "string",
+                  "internalType": "string"
+                },
+                {
+                  "name": "uri",
+                  "type": "string",
+                  "internalType": "string"
+                },
+                {
+                  "name": "contentHash",
+                  "type": "bytes32",
+                  "internalType": "bytes32"
+                },
+                {
+                  "name": "revision",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "electorate",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "openedAt",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "closesAt",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "yes",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "no",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                },
+                {
+                  "name": "abstain",
+                  "type": "uint256",
+                  "internalType": "uint256"
+                }
+              ]
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "governance",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "isEligible",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "lastOpenedAt",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "nextConsultationId",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "openConsultation",
+          "inputs": [
+            {
+              "name": "title",
+              "type": "string",
+              "internalType": "string"
+            },
+            {
+              "name": "uri",
+              "type": "string",
+              "internalType": "string"
+            },
+            {
+              "name": "contentHash",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "durationDays",
+              "type": "uint8",
+              "internalType": "uint8"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "registry",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "result",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint8",
+              "internalType": "enum ClubVoting.Result"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "state",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint8",
+              "internalType": "enum ClubVoting.State"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "vote",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "choice",
+              "type": "uint8",
+              "internalType": "uint8"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "voteOf",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint8",
+              "internalType": "enum ClubVoting.Choice"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "event",
+          "name": "ConsultationOpened",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "indexed": true,
+              "internalType": "uint256"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "indexed": false,
+              "internalType": "string"
+            },
+            {
+              "name": "uri",
+              "type": "string",
+              "indexed": false,
+              "internalType": "string"
+            },
+            {
+              "name": "contentHash",
+              "type": "bytes32",
+              "indexed": false,
+              "internalType": "bytes32"
+            },
+            {
+              "name": "revision",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "electorate",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "openedAt",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            },
+            {
+              "name": "closesAt",
+              "type": "uint256",
+              "indexed": false,
+              "internalType": "uint256"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "event",
+          "name": "VoteCast",
+          "inputs": [
+            {
+              "name": "id",
+              "type": "uint256",
+              "indexed": true,
+              "internalType": "uint256"
+            },
+            {
+              "name": "account",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "choice",
+              "type": "uint8",
+              "indexed": false,
+              "internalType": "uint8"
+            }
+          ],
+          "anonymous": false
+        },
+        {
+          "type": "error",
+          "name": "AlreadyVoted",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "Closed",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "Cooldown",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "EmptyElectorate",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "Ineligible",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidChoice",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidContent",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidDuration",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "InvalidGovernance",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "OnlyLinkedGovernance",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "UnknownConsultation",
+          "inputs": []
+        }
+      ],
+      "transactionHash": "0xb34373fee61e16f875c9b44796758574b96e3cf410fd286c5e1d1b0e0074db3e",
+      "codeHash": "0x96f873064812ec9335a3091c3703c05c88050ca3f1b9d5621f943baccd51bbb5",
+      "buildHash": "0x6c828893b194dc1989c1f0817ecd40d3cc5322f4b0f949733141224d13627254"
+    }
+  },
+  "status": "ready",
+  "deploymentBlock": "1",
+  "deploymentBlockHash": "0x37d8e6936911dd79c850d56896ffc816a235da4ca0f85a84c0eb747412e3746b",
+  "capabilities": {
+    "councilResponses": {
+      "action": 18,
+      "abiHash": "0xf7c44c9b7d9f4bfdf1148c00893a79ff94c88e4d515eed729381f83f5b1f02fe",
+      "buildHash": "0xf646fdbe219f6ffd9503de44dfca0e5f876180c7b454700a54c3189fd4f1da09"
+    },
+    "monthlyMembership": {
+      "fee": "10000000",
+      "graceDays": 10,
+      "registryBuildHash": "0x9017130987ce8e34bebc40320f83b1d6a5fc58d961fb96d4c47c8a2dc98239e9"
+    }
+  },
+  "transactions": [
+    {
+      "label": "deploy ClubGovernance",
+      "hash": "0xd632ca58542268467e1ccb0a904232103b4edffd4a41c4e49f938eff3ea928d2",
+      "blockNumber": "1",
+      "status": "success"
+    },
+    {
+      "label": "deploy MockToken",
+      "hash": "0xdb690f10afcce1e467b72cfdba4312b4e85208e33e07c192b9fdb3939e78b989",
+      "blockNumber": "2",
+      "status": "success"
+    },
+    {
+      "label": "deploy ClubTreasury",
+      "hash": "0x1d722266fca9e571de7d1c133816b95590ea1fd72a618925ccd4c65ce2b37e22",
+      "blockNumber": "3",
+      "status": "success"
+    },
+    {
+      "label": "deploy CommunityProjects",
+      "hash": "0xa901701b1b1e69ccc454217efcc29c6a626c6e64d3b2991576f91bfa01681caa",
+      "blockNumber": "4",
+      "status": "success"
+    },
+    {
+      "label": "deploy ClubVoting",
+      "hash": "0xb34373fee61e16f875c9b44796758574b96e3cf410fd286c5e1d1b0e0074db3e",
+      "blockNumber": "5",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.proposeLinkVoting",
+      "hash": "0x35feb44617974e88223a71a4d0e8fc4684ebe0419f91ee76196f77a77a0daf89",
+      "blockNumber": "6",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x492eb176abe2b19946ddd0d22e9815554fc3b97a9652af06adb12102c066c21e",
+      "blockNumber": "7",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xe5b5820d0ba88d9caac36e2c67e8838028fdb9d53b16b787aaa8d1f828347ba9",
+      "blockNumber": "8",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x36fcc2f3d595ea10daef1901fb70c568fc76d1d9b4bdb3ef09292d2fff5a23ce",
+      "blockNumber": "9",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.proposeLinkTreasury",
+      "hash": "0x85e87597cbccfacc939b0aaf3a5f040e3c46b0eabdb93c0c4055b40ec5c0f556",
+      "blockNumber": "10",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xb8beedc669967799896d3a167a890137fc7ed365d6433a4c51e4609f244c54fe",
+      "blockNumber": "11",
+      "status": "success"
+    },
+    {
+      "label": "execute: InsufficientApprovals",
+      "hash": "0x797eea986fed72b332840614254179c58b6573a988cc15294dde17e7e4034d8e",
+      "blockNumber": "12",
+      "status": "reverted",
+      "expectedError": "InsufficientApprovals"
+    },
+    {
+      "label": "approve: AlreadyApproved",
+      "hash": "0x6221d17c4883673964cfc85f40cf14f27d4fedf0119ed87641ba5309a2831a7d",
+      "blockNumber": "13",
+      "status": "reverted",
+      "expectedError": "AlreadyApproved"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x72d091d2a92d998fc6593245b87feee40b7e29cc0ed886828b196501bfb5128a",
+      "blockNumber": "14",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x46f7098fbf956cc56941fcc4183e99ed0ab9fe3c0c018c0772f891d7a3b32678",
+      "blockNumber": "15",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.proposeLinkProjects",
+      "hash": "0x837d992788eb730c0c344f137c23e743bd5f25f8fa95ba9d45cc35b267a22d36",
+      "blockNumber": "16",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x7b3fab24dd3b9f7e7e8c81fc7917471a641b8437b0bc0d96492ec786383a0ca6",
+      "blockNumber": "17",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x4019076173c390833096caf215f568453359b705052210a57fa40a80e4bdc8f1",
+      "blockNumber": "18",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x750997b9300af9319d48a3dae27765042cef932a173ba7caad0f18867bad1a8c",
+      "blockNumber": "19",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.proposeEnableMonthlyFees",
+      "hash": "0xa67692319c6257793d571f1d898549527db4049b837338b9f734c7e5a53fb8d8",
+      "blockNumber": "20",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x38156a3e5097851aac4c3068ac4337160491ea5c6a5f08b37a1c26bc9268bdb0",
+      "blockNumber": "21",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x6ba2f7956dbf9caca5b80b0d80bf1a473799ea3e20f880625750249e1056a473",
+      "blockNumber": "22",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0xfeada2a3fa76e8ace38f82c635291047e846c92312f051fa7c8d5dca126a9988",
+      "blockNumber": "23",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0xbf1fc8766488e686688b48b88ec3695a9a19ca0e41d62bf0d0a6a145ffe3e8de",
+      "blockNumber": "24",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.approve",
+      "hash": "0xa343f13d52a4e421659195de3dfa411dd604f6d5ac181901bcc07f5e3a7459f0",
+      "blockNumber": "25",
+      "status": "success"
+    },
+    {
+      "label": "ClubRegistry.payMonthlyFee",
+      "hash": "0xfcc40f92583084e7f251f6e1d162d15f067dc3b99ca82f7b43d7ac5cfc880876",
+      "blockNumber": "26",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0xce4c01b4142155b5a015a927ce1cabdf77557b3d9b63cfc37d37c79879bc86bc",
+      "blockNumber": "27",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.approve",
+      "hash": "0x893d318600bf106440dcebd021355757394ee19875b0ab2736367696e0823595",
+      "blockNumber": "28",
+      "status": "success"
+    },
+    {
+      "label": "ClubRegistry.payMonthlyFee",
+      "hash": "0x94c551f8e09998acee3c1df8e79cac09eb3856c2c7032539628579b19758ff98",
+      "blockNumber": "29",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0xaa3c07acb4aa4e79fa0c0154ff1de8e32a93543105434824e7152e7178c28159",
+      "blockNumber": "30",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.approve",
+      "hash": "0x1528063d2f49cb6bf890f186d06307b8e3e23d96a5bc2a1ef4003d111071c554",
+      "blockNumber": "31",
+      "status": "success"
+    },
+    {
+      "label": "ClubRegistry.payMonthlyFee",
+      "hash": "0xff3a260052bc212d10f5cb93ee4b9abe59d87c53524f88ef1cd708bb0a698cbc",
+      "blockNumber": "32",
+      "status": "success"
+    },
+    {
+      "label": "proposeAddMember: NotCouncil",
+      "hash": "0x8f2acd65184b8f091e8e5dc3a3521fcab805f7e2a2b4bb4e0a9f2c16c3e42a69",
+      "blockNumber": "33",
+      "status": "reverted",
+      "expectedError": "NotCouncil"
+    },
+    {
+      "label": "addMember: OnlyGovernance",
+      "hash": "0x9435f0376589edd4e90eb4d77e0608f5d52c9fc903e6dff51e4c02594de5b189",
+      "blockNumber": "34",
+      "status": "reverted",
+      "expectedError": "OnlyGovernance"
+    },
+    {
+      "label": "createCategory: OnlyGovernance",
+      "hash": "0x2cbe5d649379361873f383491a5dbbed28fa0c29bbcfaac324eec56ed135f0cf",
+      "blockNumber": "35",
+      "status": "reverted",
+      "expectedError": "OnlyGovernance"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0x29fdf5ce3ad44ffd65dc47b91faf23ac680ec5537e545f3328abc578597053c9",
+      "blockNumber": "36",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0x861005e9e5a1db8813b8ee7ec2a344914206dba90ca28120faa64567cd167f08",
+      "blockNumber": "37",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0xd1eadc6f95548b7ddabb5bf353b9e13544885621e8e20bb4d8228c417b13fb95",
+      "blockNumber": "38",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0xaed7dd6f8c73148cfe0d014e65a29f921fcc3c1490ef1adc74c2d81558bf5767",
+      "blockNumber": "39",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0x93bba38398fb28d68733ff204acab58d7f9f26560bd633f942425892c7fd2153",
+      "blockNumber": "40",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0x3142908bd70c455bbd597c4fa1e78ed1c48ce361acd5ef224f5e72ebbb3a5538",
+      "blockNumber": "41",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0xd54e594c61c8398cdf721f04652c07a8cfa524092c8a31e60c932344266fdcdd",
+      "blockNumber": "42",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.mint",
+      "hash": "0x632c281b4ac9841fd6b5245e45f15f52c6033aeb3bbebb02c3874eff8f3d69e6",
+      "blockNumber": "43",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.approve",
+      "hash": "0xa788bdbea1abfef9c0653df4c9051bd49c7e944f2e3e2ec1dbc369d8be3b2217",
+      "blockNumber": "44",
+      "status": "success"
+    },
+    {
+      "label": "ClubTreasury.deposit",
+      "hash": "0xc787b1dc7ffe486be3bb9a3a461438fc87234a74f69fc4c76f5fe3ddf9b26011",
+      "blockNumber": "45",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.approve",
+      "hash": "0x7a2afe93669bd530a22ba1975d88408c791365054639b025529394f9c128a277",
+      "blockNumber": "46",
+      "status": "success"
+    },
+    {
+      "label": "ClubTreasury.deposit",
+      "hash": "0x3e95fb8733dc7b78f5266d2fa83e501bfbddf970c3e1ebeb289bc7eaf1d1fdb0",
+      "blockNumber": "47",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.proposeCreateCategory",
+      "hash": "0xdc7742e2dfa5d63708f5263d0fdf31b7f6399ad4b33282990430802f3dc74a55",
+      "blockNumber": "48",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x2988df9c0541b434309060d2f62fb8b25b8f2b5555a716c308524250425d86bf",
+      "blockNumber": "49",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x9c5412d8879dbe9e08a181baceb21d733085decec13fb7b42bfbfbc7a62c23c3",
+      "blockNumber": "50",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x9ec620d491bec819a8360ed2af0a9f003ccb97b6f72f15ec8a6234f0ce3b4f89",
+      "blockNumber": "51",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.proposeCreateCategory",
+      "hash": "0x6f1ad6625e947928fe2b663d4136ad743e1ab3080a8008beeb4032b542f6a678",
+      "blockNumber": "52",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x4a306da429dc3bd0b07fa661f06a9f99b32ec9f4735735cb59cb79bcef31b65f",
+      "blockNumber": "53",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x205b9d25144d60283cc9a9c4376f41092d6692ca865b35b9f671cc1726b6586c",
+      "blockNumber": "54",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x76bb7a0459419c0f8221f066e26620c2bab6e9472982f9336a22f8b084bca162",
+      "blockNumber": "55",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.proposeAllocateBudget",
+      "hash": "0xa4e6d9c9c963c408316e260a370cc13fab7d797d6caec12dbe3d6a763eeb6cef",
+      "blockNumber": "56",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x64f74f95ae5fca295d7c5d952f1b945fc1c4173b612ba4c59b6847bdd8ff1c08",
+      "blockNumber": "57",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x8a1854d79327577ab22f5a4421dd98c5928b34256ecc6c24ca3b3442869a0ed1",
+      "blockNumber": "58",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x410c98f56ee5ec7af96c2db29af1cdc34a19688dcaa48d7692d7fd40cad8d715",
+      "blockNumber": "59",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.proposeAllocateBudget",
+      "hash": "0x8c32ee44ce66956267ffa8e5ac526557dbe3611e2d94fec620d32af79eea28e0",
+      "blockNumber": "60",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x413a4c39f4b936edbffa107561a7b4c01514ce6dcb9d99b6ee2011b68edc9953",
+      "blockNumber": "61",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xe83775ea002203b43c47073ed147f11f2d9779735012d650da6593a58a4afc3e",
+      "blockNumber": "62",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x20ac3cb43e248a67c6e20d4ad757ff537b4f35332c32ba62e87d723f161d6dd6",
+      "blockNumber": "63",
+      "status": "success"
+    },
+    {
+      "label": "pay: UnauthorizedPayment",
+      "hash": "0x6f3fd0f36f2858a6a798ce7f659217d29f0c6295da083d01d8a85cefb03d4fe7",
+      "blockNumber": "64",
+      "status": "reverted",
+      "expectedError": "UnauthorizedPayment"
+    },
+    {
+      "label": "pay: UnauthorizedPayment",
+      "hash": "0x47bf6029c767175f8455e759976357784032f48eabafba37d36de23c1e75a2fd",
+      "blockNumber": "65",
+      "status": "reverted",
+      "expectedError": "UnauthorizedPayment"
+    },
+    {
+      "label": "ClubGovernance.proposeGrantDelegate",
+      "hash": "0x25e53765110869ddf3c5fdc7cc90e0f089f9d9d9d7dd2d070916024e44e126df",
+      "blockNumber": "66",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x3157d48e430e07bfd71a0394e631df3c4244edd20bddd73c093b1dd1ba64e392",
+      "blockNumber": "67",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x6fd7fb12e6cac206473ff3845f5d4ee6e84fd6ef464896d31f664635294980b0",
+      "blockNumber": "68",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0xc572016079e43d52ff0e3fd365f726c9e5fe8e9472669958084e2751cbf10d68",
+      "blockNumber": "69",
+      "status": "success"
+    },
+    {
+      "label": "ClubTreasury.pay",
+      "hash": "0x13e13dfb3feb35ba5712eadb92867470927a3e03503d95fd26481f93e7235a13",
+      "blockNumber": "70",
+      "status": "success"
+    },
+    {
+      "label": "pay: LimitExceeded",
+      "hash": "0x7d1239de5c79457a76ee81f6110b0722fe1d69de515c217b6c75789dfd39956c",
+      "blockNumber": "71",
+      "status": "reverted",
+      "expectedError": "LimitExceeded"
+    },
+    {
+      "label": "pay: InsufficientBudget",
+      "hash": "0x0cffa1e42cbd5ba37ad63197f870a87e8816153b741fe57baf48b67bdd7416e0",
+      "blockNumber": "72",
+      "status": "reverted",
+      "expectedError": "InsufficientBudget"
+    },
+    {
+      "label": "pay: UnauthorizedPayment",
+      "hash": "0xbb6225ebb63fcc14b350e2bdbf36accea340613c25825cc82658be382a07d905",
+      "blockNumber": "73",
+      "status": "reverted",
+      "expectedError": "UnauthorizedPayment"
+    },
+    {
+      "label": "proposeAllocateBudget: NotCouncil",
+      "hash": "0xed08052f72e068c669be41fc285dc3e2191b773e7687f1f9cd2d704659c1cc08",
+      "blockNumber": "74",
+      "status": "reverted",
+      "expectedError": "NotCouncil"
+    },
+    {
+      "label": "ClubGovernance.proposeRevokeDelegate",
+      "hash": "0x9d71c8153d43b7bd0680294e330e43aa4035e69b376f50560aa21453f76b6e52",
+      "blockNumber": "75",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x35da3148b052a3373774e3f020f12ff146331e914959f9d39e6c1290f8963e54",
+      "blockNumber": "76",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xe91f374fee663e050c07ccab7029f90d3a1c80f44a3f802be86cde5a0abf9b44",
+      "blockNumber": "77",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x1837292325973615b1827c82b7923d5440ae5c811afc599220731972b8c725e6",
+      "blockNumber": "78",
+      "status": "success"
+    },
+    {
+      "label": "pay: UnauthorizedPayment",
+      "hash": "0xe2941250f5a67249ab60d74cc91aa09da77fe761da64a0927384f13f3c62c4e6",
+      "blockNumber": "79",
+      "status": "reverted",
+      "expectedError": "UnauthorizedPayment"
+    },
+    {
+      "label": "ClubGovernance.proposeCreateProject",
+      "hash": "0xd32f1fc7325a14d79886ae44fb94382341db188ebdd74f1c093477934d6c9157",
+      "blockNumber": "80",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xbbea04c645866a1afbf4831eedbc58b364474916dd9fa49cb51e176f050e48d0",
+      "blockNumber": "81",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x3d3f820d82d2a87e5235bba0ce0e5f69199f0d6aea8893f9e53e4efc9a9bcf7c",
+      "blockNumber": "82",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x9375ff41f385a6101a75f89ffb927b6c18d25be5ee416b2e16a7330aa73c6ffa",
+      "blockNumber": "83",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.proposeCreateProject",
+      "hash": "0xfbd668d37a9f7b0b97942d4c2539a00f594f3bb451d07b4c72a730586f965125",
+      "blockNumber": "84",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xc69a5fc935d7fb3b458a082a6da85d797ad92ba0692645858cbcd5b5a649326f",
+      "blockNumber": "85",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xec94b8505d2b402c19846e425e2156cdbd47bd57643e3a50a0455bf5d03d4e28",
+      "blockNumber": "86",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0xa9119ce52ec257b90e322ab0a8f88b7a99712f20ca585b9c415101a518bb9b2f",
+      "blockNumber": "87",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.approve",
+      "hash": "0xeb637d2089ea1f62596a3639f20a90e57e4499ce5a17fe6e4c6a790b3bb8b666",
+      "blockNumber": "88",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.approve",
+      "hash": "0x2ac6f6a25f243519c1da3cbbcfc2a8129b12947a59c544342eab98e33b90e031",
+      "blockNumber": "89",
+      "status": "success"
+    },
+    {
+      "label": "CommunityProjects.contribute",
+      "hash": "0x3efe800125553b7c5f6d05a5f24f09d1523b7be2c016453feaa31be14c9a94eb",
+      "blockNumber": "90",
+      "status": "success"
+    },
+    {
+      "label": "CommunityProjects.contribute",
+      "hash": "0xa8930d46276bd4125281207b70b56a64a4f3f7430c9cfabee186e021a33752f4",
+      "blockNumber": "91",
+      "status": "success"
+    },
+    {
+      "label": "CommunityProjects.contribute",
+      "hash": "0xfea7b30886281353d93f062fcc3c82b063de02d084266606399b750f0721e444",
+      "blockNumber": "92",
+      "status": "success"
+    },
+    {
+      "label": "contribute: OverContribution",
+      "hash": "0x5cf9f9905d14022a41c8936c1e01dc191b1f04d417bca38e04d2be67f0c60299",
+      "blockNumber": "93",
+      "status": "reverted",
+      "expectedError": "OverContribution"
+    },
+    {
+      "label": "CommunityProjects.contribute",
+      "hash": "0xa44a7497e1b2242778c756db307a60efc836a27dc8e0f8045d43c147ae55efe1",
+      "blockNumber": "94",
+      "status": "success"
+    },
+    {
+      "label": "CommunityProjects.disburse",
+      "hash": "0x22f71f7ef6c98c9ec51e0d6a6dfdcf6ff20ca86fc69863ea08980cf259fc9dcb",
+      "blockNumber": "95",
+      "status": "success"
+    },
+    {
+      "label": "disburse: InvalidState",
+      "hash": "0x739a66bdf1a336dd2613f6662608b917fed46549ab7857c0ddcde06150882450",
+      "blockNumber": "96",
+      "status": "reverted",
+      "expectedError": "InvalidState"
+    },
+    {
+      "label": "contribute: InvalidState",
+      "hash": "0x8aefe21eba07c26b9427cc423cf355f59e17f4b7637e42153b740acd1988becf",
+      "blockNumber": "98",
+      "status": "reverted",
+      "expectedError": "InvalidState"
+    },
+    {
+      "label": "ClubGovernance.proposeSetProjectsPaused",
+      "hash": "0x7c731332a3fb53a28fe35e8796eae1b0429197fb74a8f454b1d8761e8b8977fe",
+      "blockNumber": "99",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x59e100c4e23c587f8684559fb132d51f4bf35a2396b4bff815244d768ee09cef",
+      "blockNumber": "100",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x5a130e6ebbdac13f0451cbd19a7467b95990aa5204f315a88b14b595a7502ebe",
+      "blockNumber": "101",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x2924c04984e66d35effdcb8ba97ee24ea672a2eff49718bb01ae4befa2c5b0d5",
+      "blockNumber": "102",
+      "status": "success"
+    },
+    {
+      "label": "CommunityProjects.claimRefund",
+      "hash": "0xd05f49224932c4127d514989d582226f3c35afe7ff728f135094e18e94fdc293",
+      "blockNumber": "103",
+      "status": "success"
+    },
+    {
+      "label": "claimRefund: NothingToRefund",
+      "hash": "0xbf30f53e2d2d8c4b5376a4ce48075c5e2521e6a56091a83a8b26768f5ef586f9",
+      "blockNumber": "104",
+      "status": "reverted",
+      "expectedError": "NothingToRefund"
+    },
+    {
+      "label": "CommunityProjects.claimRefund",
+      "hash": "0xa073a82891eaaa9053494c56fd22d9fd41d77066252510005e4960cc5db1135a",
+      "blockNumber": "105",
+      "status": "success"
+    },
+    {
+      "label": "claimRefund: NothingToRefund",
+      "hash": "0x7636af5c9ed069774c3fd906544731c5832617e0ded1c6b6cb3cef4bfa4c08d9",
+      "blockNumber": "106",
+      "status": "reverted",
+      "expectedError": "NothingToRefund"
+    },
+    {
+      "label": "ClubGovernance.proposeSetProjectsPaused",
+      "hash": "0xf928796fdb3106ebba2e85b70e7c1abe6e6305f2872b32debb65be254f567ba3",
+      "blockNumber": "107",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x924f5179a66051b03f3e9c3d79811242ffd7bff4090f21a0f73aa17762fd8198",
+      "blockNumber": "108",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0x5718f4982d361c72c076a5f9b8f139df992d03404e9b7ba270af38e23cd0d8eb",
+      "blockNumber": "109",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0xdd6e8bf7bd09a00cde7fa1d590f9006e8cd9e5c9b308c2b56da67aba61eb99db",
+      "blockNumber": "110",
+      "status": "success"
+    }
+  ],
+  "categories": {
+    "Cancha": "0xb857c23e48b590c6679c7cb3ed122943933302f67ac31ad3f252068373fbd85e",
+    "Equipamiento": "0x2416185b58948b820ed9f9fce8bd0cad53862b463a16f21808185a14588bf176"
+  },
+  "projects": {
+    "equipamiento": "1",
+    "fallida": "2"
+  },
+  "final": {
+    "treasuryBalance": "830000000",
+    "accounted": "830000000",
+    "reserved": "300000000",
+    "free": "530000000",
+    "surplus": "0",
+    "cancha": "100000000",
+    "equipamiento": "200000000"
+  },
+  "completedBlock": "110"
+}

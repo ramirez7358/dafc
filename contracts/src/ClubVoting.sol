@@ -100,7 +100,7 @@ contract ClubVoting is IClubVoting {
             revert Cooldown();
         }
         uint256 revision = ClubRegistry(registry).membershipRevision();
-        uint256 electorate = ClubRegistry(registry).memberCountAt(revision);
+        uint256 electorate = ClubRegistry(registry).eligibleCountAt(revision, block.timestamp);
         if (electorate == 0) revert EmptyElectorate();
         id = nextConsultationId++;
         uint256 closesAt = block.timestamp + uint256(durationDays) * 1 days;
@@ -117,7 +117,9 @@ contract ClubVoting is IClubVoting {
         Consultation storage c = _known(id);
         if (block.timestamp >= c.closesAt) revert Closed();
         if (choice < uint8(Choice.Yes) || choice > uint8(Choice.Abstain)) revert InvalidChoice();
-        if (!ClubRegistry(registry).isMemberAt(msg.sender, c.revision)) revert Ineligible();
+        if (!ClubRegistry(registry).isEligibleAt(msg.sender, c.revision, c.openedAt)) {
+            revert Ineligible();
+        }
         if (_votes[id][msg.sender] != Choice.None) revert AlreadyVoted();
         _votes[id][msg.sender] = Choice(choice);
         if (choice == uint8(Choice.Yes)) ++c.yes;
@@ -144,7 +146,8 @@ contract ClubVoting is IClubVoting {
     }
 
     function isEligible(uint256 id, address account) external view returns (bool) {
-        return ClubRegistry(registry).isMemberAt(account, _known(id).revision);
+        Consultation storage c = _known(id);
+        return ClubRegistry(registry).isEligibleAt(account, c.revision, c.openedAt);
     }
 
     function voteOf(uint256 id, address account) external view returns (Choice) {

@@ -117,3 +117,14 @@ export async function revealForm(page: Page, name: string) {
   const panels = form.locator('xpath=ancestor::details');
   for (const panel of await panels.all()) if (!await panel.getAttribute('open').then(v => v !== null)) await panel.locator(':scope > summary').click();
 }
+
+export async function payMembership(page: Page) {
+  await go(page, '/socios');
+  const form = page.getByRole('form', { name: 'Pagar cuota mensual', exact: true });
+  await form.getByRole('button', { name: 'Revisar cuota', exact: true }).click();
+  await expect(form.locator('.flow-review')).toBeVisible();
+  const authorize = form.getByRole('button', { name: 'Autorizar cuota', exact: true });
+  if (await authorize.count()) { await authorize.click(); await confirmed(page); }
+  await form.getByRole('button', { name: 'Pagar cuota mensual', exact: true }).click();
+  await confirmed(page);
+}

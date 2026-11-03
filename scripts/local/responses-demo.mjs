@@ -69,6 +69,6 @@ const records = [];
 for (let id = 1n; id < await read(m, 'ClubGovernance', 'nextResponseId'); id++) records.push({ id, ...await read(m, 'ClubGovernance', 'getCouncilResponse', [id]) });
 const receipts = await Promise.all(transactions.map(async tx => ({ ...tx, gasUsed: (await client.getTransactionReceipt({ hash: tx.hash })).gasUsed })));
 const completed = await client.getBlock();
-await save(`${outputDir}/responses-report.json`, { completedBlock: completed.number, completedBlockHash: completed.hash, timestamp: completed.timestamp, schemaVersion: 3, context, consultations, copies, records, recordings, operationId, receipts, finalCustody: await custody() });
+await save(`${outputDir}/responses-report.json`, { completedBlock: completed.number, completedBlockHash: completed.hash, timestamp: completed.timestamp, schemaVersion: m.schemaVersion, context, consultations, copies, records, recordings, operationId, receipts, finalCustody: await custody() });
 await save(`${root}deployments/content/responses/demo-index.json`, copies.map(({ path, uri, hash }) => ({ path, uri, hash })));
 console.log(`Responses demo OK: ${consultations.length} consultations, ${records.length} institutional records, real budget operation ${operationId}`);

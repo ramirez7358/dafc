@@ -15,6 +15,24 @@ La [estructura organizativa](docs/07-estructura-organizativa.md) define presiden
 2. Consultar la [secuencia de prompts](prompts/README.md); el plan y las recomendaciones D1–D8 fueron aprobados el 2026-10-30 y registrados en [decisiones](docs/06-decisiones.md). Las fases 0–5 están completadas y evaluadas; la secuencia aprobada termina con el prompt 10.
 3. Invocar una fase por vez, empezando por la base local; verificar cada entrega antes de continuar.
 
+## Membresía mensual — actualización 2026-11-03
+
+La demo nueva usa esquema 4: una wallet ingresa pagando 10 tokens mock por
+mes calendario UTC, sin aprobación individual. Hay 10 días de gracia; después
+entra en mora y se suspenden nuevas participaciones y permisos operativos.
+Pagar el mes actual regulariza, sin acumular cuotas de meses anteriores.
+Se conservan historial, reembolsos y padrón de consultas ya abiertas.
+En **Socios** se revisa la cuota, se autoriza el importe exacto y se confirma
+el pago mediante otra acción. Los aportes/donaciones no pagan la cuota.
+Solo la wallet identifica al socio: no hay garantía de persona única.
+
+Requiere redespliegue local completo; no actualiza contratos existentes.
+`npm run demo:local` requiere un Anvil nuevo propio. No reiniciar una instancia
+ajena. Las secciones siguientes conservan los cierres históricos.
+[Reglas y decisiones](docs/06-decisiones.md#membresía-mensual-por-wallet--2026-11-03).
+Verificación: 102 tests Foundry y 50 casos distintos de navegador correctos por
+grupos; [resultados y evidencia](docs/evidencia/cuotas/README.md).
+
 ## Estado
 Fase 5 completada: MVP académico local con `ClubRegistry`, `ClubGovernance`, `ClubTreasury`, `CommunityProjects` y `MockToken`, demo de diez pasos y dashboard multicuenta. Cierre: 64 tests Foundry, cuatro tests de navegador e invariantes ampliadas con 98.304 llamadas; cobertura Solidity de líneas 99,30 %. [Evaluación y matriz de aceptación](docs/09-evaluacion.md), [modelo de amenazas](docs/08-modelo-amenazas.md) y [guion de presentación](docs/10-desarrollo-local.md#guion-de-presentación--fase-5).
 

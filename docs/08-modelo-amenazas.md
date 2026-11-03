@@ -181,3 +181,22 @@ nueva cobertura de líneas. El reloj de bloque es aproximado; solo los runners
 propios de Anvil adelantan fechas. La UI verifica metadatos antes de proponer o
 aprobar respuestas, pero una llamada directa puede comprometer contenido
 inválido. Los contratos garantizan autoridad y transiciones, no calidad narrativa.
+
+## Cuotas por wallet — 2026-11-03
+
+Solo la wallet identifica al socio, por decisión del usuario. Pagar desde varias
+wallets permite obtener varias membresías y votos en consultas posteriores:
+no hay prueba de persona única ni prevención de Sybil. Aportar más a una wallet
+no aumenta su peso. La cuota mock no es dinero ni token de gobernanza.
+
+La mora deriva del timestamp del bloque, con mes calendario UTC y gracia de
+diez días. No depende de tareas automáticas ni del reloj del navegador. Los
+padrones capturan revisión y fecha; renovar después no cambia votos ni quórum.
+Una cuota requiere transferencia exacta y actualización atómica de contabilidad,
+registro e historial. Registry no retiene fondos. La interfaz distingue
+constancia de membresía del ingreso en Treasury en la misma transacción.
+
+Un consejo entero en mora debe pagar para recuperar su capacidad. Las cuotas
+siguen habilitadas durante pausa para permitirlo; esto no habilita pagos ni
+retiros. Pérdida de claves, transferencia de control de wallet y colusión no
+se resuelven. Los fundadores tienen el mes de bootstrap, sin exención perpetua.

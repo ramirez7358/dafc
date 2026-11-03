@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { keccak256, stringToHex } from 'viem';
-import { load, save, output, root, read, send, govern, client, addresses, transactions } from './common.mjs';
+import { load, save, output, root, read, send, govern, client, addresses, transactions, payMembership } from './common.mjs';
 
 const m = await load();
 assert.equal(m.status, 'deployed', 'Seed runs once; restart Anvil and run demo:local again');
-assert.equal(await read(m, 'ClubGovernance', 'nextNonce'), 3n, 'Deployment already modified; restart Anvil');
+assert.equal(await read(m, 'ClubGovernance', 'nextNonce'), 4n, 'Deployment already modified; restart Anvil');
 m.status = 'seeding';
 await save(output, m); // A failed seed cannot be mistaken for a ready demo.
 const U = 1_000_000n;
@@ -15,21 +15,21 @@ const step = n => console.log(`Acceptance step ${n} OK`);
 const balance = address => read(m, 'MockToken', 'balanceOf', [address]);
 step(1);
 for (const role of ['tesorero', 'socioA', 'socioB']) {
-  await govern(m, 'proposeAddMember', [addresses[role]]);
+  await payMembership(m, role);
   assert.equal(await read(m, 'ClubRegistry', 'isMember', [addresses[role]]), true);
 }
 // Deployer cannot propose, administer modules directly, or pay through an implicit role.
 await send(m, 'ClubGovernance', 'proposeAddMember', [addresses.aportanteA], 'desplegador', 'NotCouncil');
 await send(m, 'ClubRegistry', 'addMember', [addresses.aportanteA], 'desplegador', 'OnlyGovernance');
 await send(m, 'ClubTreasury', 'createCategory', [cancha], 'desplegador', 'OnlyGovernance');
-for (const role of ['socioA', 'socioB', 'aportanteA', 'aportanteB']) {
+for (const role of ['presidente', 'secretario', 'vocal', 'tesorero', 'socioA', 'socioB', 'aportanteA', 'aportanteB']) {
   await send(m, 'MockToken', 'mint', [addresses[role], 1_000n * U]);
 }
 for (const role of ['socioA', 'socioB']) {
   await send(m, 'MockToken', 'approve', [m.contracts.ClubTreasury.address, 500n * U], role);
   await send(m, 'ClubTreasury', 'deposit', [500n * U], role);
 }
-assert.equal(await balance(m.contracts.ClubTreasury.address), 1_000n * U);
+assert.equal(await balance(m.contracts.ClubTreasury.address), 1_030n * U);
 step(3);
 for (const category of [cancha, equipamiento]) await govern(m, 'proposeCreateCategory', [category]);
 await govern(m, 'proposeAllocateBudget', [cancha, 300n * U]);
@@ -102,8 +102,8 @@ const final = {
   cancha: await read(m, 'ClubTreasury', 'remainingBudget', [cancha]),
   equipamiento: await read(m, 'ClubTreasury', 'remainingBudget', [equipamiento]),
 };
-assert.deepEqual(final, { treasuryBalance: 800n * U, accounted: 800n * U, reserved: 300n * U,
-  free: 500n * U, surplus: 0n, cancha: 100n * U, equipamiento: 200n * U });
+assert.deepEqual(final, { treasuryBalance: 830n * U, accounted: 830n * U, reserved: 300n * U,
+  free: 530n * U, surplus: 0n, cancha: 100n * U, equipamiento: 200n * U });
 m.status = 'ready';
 m.transactions.push(...transactions);
 m.final = final;

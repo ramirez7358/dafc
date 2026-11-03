@@ -40,7 +40,7 @@ ni decisiones pendientes para el MVP académico local. No hay siguiente fase
 de implementación autorizada.
 
 ## Backlog posterior
-Cuotas recurrentes; presupuestos periódicos; patrocinios; proyectos por hitos con verificación externa; identidad y recuperación de socios; multi-club; integración contable; módulos deportivos y fixtures.
+Débito automático de cuotas; presupuestos periódicos; patrocinios; proyectos por hitos con verificación externa; identidad y recuperación de socios; multi-club; integración contable; módulos deportivos y fixtures.
 
 ## Plan de archivos y verificaciones aprobado el 2026-10-30
 
@@ -287,3 +287,22 @@ ABI, manifiestos o autoridad. [Resultados y límites](10-desarrollo-local.md#cie
 La serie 17–22 termina aquí. No hay siguiente prompt de implementación en esta
 serie. Las ampliaciones del backlog requieren especificación e invocación
 separadas; no se inicia editor persistente, hitos ni publicación.
+
+## Implementación autorizada: cuotas mensuales — 2026-11-03
+
+1. Documentar reglas en docs/01–07 y criterios en 05. Plan previo a código.
+2. Contratos: CalendarMonth.sol, ClubRegistry.sol, ClubGovernance.sol,
+   ClubTreasury.sol, ClubVoting.sol; tests de cuotas, límites temporales,
+   snapshots, conservación, negativos e invariantes. Ejecutar Foundry antes de UI.
+3. Integración: scripts/local/{deploy,seed,export,common,voting-demo}.mjs,
+   manifiesto 4 y huellas; apps/web/src/lib/{chain,capabilities,transactions}.ts,
+   features/membership, actividad y tests. Ejecutar check y navegador en Anvil
+   aislado; documentar resultados reales. Preservar cambios previos del usuario.
+
+### Cierre de cuotas mensuales
+
+Fases documentales, contratos e interfaz completadas. 102 tests Foundry y 50
+casos distintos de navegador correctos por grupos, más demo de votación y
+build. [Evaluación](09-evaluacion.md#evaluación-de-cuotas-mensuales--2026-11-03)
+y [evidencia](evidencia/cuotas/README.md). Requiere nuevo despliegue local; la
+instancia anterior se conserva. Sin nuevas fases automáticas ni mainnet.

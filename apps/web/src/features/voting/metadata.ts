@@ -1,12 +1,18 @@
 import { keccak256, type Hex } from 'viem';
 import { MAX_CONTENT_BYTES, metadataUrl, strictJson, parseProposal, type Proposal } from './proposal';
+import { markdownSheet } from './markdown';
 export { MAX_CONTENT_BYTES, IPFS_GATEWAY, metadataUrl } from './proposal';
-export type Metadata = { title: string; motivation: string; expectedResult: string; schemaVersion?: never } | Proposal;
+export type Metadata = { title: string; motivation: string; expectedResult: string; schemaVersion?: never } | Proposal | { title: string; markdown: string; schemaVersion?: never };
 // Undefined title is reserved for editorial history copies with no consultation anchor.
 export function validateMetadata(bytes: Uint8Array, title: string | undefined, hash: Hex): Metadata {
   if (bytes.byteLength > MAX_CONTENT_BYTES) throw Error('Contenido excede 16 KiB.');
   if (keccak256(bytes).toLowerCase() !== hash.toLowerCase()) throw Error('Integridad inválida: hash distinto de los bytes comprometidos.');
-  const value: unknown = strictJson(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  if (title !== undefined && decoded.startsWith('# ')) {
+    if (markdownSheet(decoded).title !== title) throw Error('Título distinto del título on-chain.');
+    return { title, markdown: decoded };
+  }
+  const value: unknown = strictJson(decoded);
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Esquema JSON inválido.');
   const record = value as Record<string, unknown>;
   if (Object.hasOwn(record, 'schemaVersion')) {

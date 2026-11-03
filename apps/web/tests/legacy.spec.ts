@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 test('Esquema 1: MVP público continúa sin inferir un módulo Voting', async ({ page }) => {
   await page.goto('/tesoreria');
-  await expect(page.getByTestId('free')).toHaveText('500');
+  await expect(page.getByTestId('free')).toHaveText('530');
   await page.goto('/consultas');
   await expect(page.getByTestId('voting-unavailable')).toContainText('Módulo de consultas no disponible');
   await expect(page.getByTestId('consultation')).toHaveCount(0);

@@ -47,6 +47,7 @@ export function operationState(op: Operation, data: Pick<Snapshot, 'timestamp' |
   const expired = data.timestamp >= op.expiresAt;
   if (op.chainId !== 31337n || op.version !== data.version) return `Invalidada${expired ? ' · también expirada' : ''}`;
   if (expired) return 'Expirada';
+  if (op.effectiveApprovals !== undefined && op.approvals >= data.threshold && op.effectiveApprovals < data.threshold) return 'Pendiente de cuotas de consejeros';
   return op.approvals < data.threshold ? 'Pendiente de aprobaciones' : 'Lista para ejecutar (requiere simulación)';
 }
 export function inspectReference(r: OperationReference, context: ProposalContext, data: Snapshot) {

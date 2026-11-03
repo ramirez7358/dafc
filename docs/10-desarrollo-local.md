@@ -1535,3 +1535,51 @@ durante pausa según contrato; la consulta/respuesta no reserva ni paga fondos.
 La serie termina aquí. **No hay siguiente prompt de implementación recomendado
 en 17–22**; resolver la validación humana pendiente o especificar ampliaciones
 sería trabajo separado, sin iniciarlo automáticamente.
+
+## Cuotas mensuales por wallet — 2026-11-03
+
+La nueva demo despliega manifiesto 4 y activa cuotas por acción 19, con dos
+aprobaciones explícitas. Es un despliegue completo, no una actualización del
+contrato anterior. Conservar las instancias existentes; iniciar un Anvil propio
+nuevo en un puerto libre. Para el puerto estándar, cuando esté libre:
+
+```sh
+npm run anvil
+```
+
+En otra terminal:
+
+```sh
+npm run demo:local
+npm run dev
+```
+
+Si se usa otro puerto local, establecer `DAFC_RPC_URL=http://127.0.0.1:PUERTO`
+al generar la demo y configurar la wallet con ese mismo RPC y chainId 31337.
+No ejecutar anvil_reset sobre una instancia ajena. La interfaz sigue leyendo
+la versión canónica esquema 3 mientras no se redespliega.
+
+En Socios, conectar una wallet externa con tokens mock, revisar la cuota,
+autorizar 10 mock si hace falta y confirmar Pagar cuota mensual. La autorización
+no ingresa al socio ni mueve fondos. El pago registra membresía y entrada a
+Treasury en una sola transacción, sin aprobación individual del consejo.
+Los fundadores tienen solo el mes de bootstrap; las cuentas de demo reciben
+saldo mock para demostrar posteriores renovaciones.
+
+La base ingresa tres cuotas (30 mock) además de los depósitos anteriores:
+830 contabilizados = 530 libres + 300 reservados. Los fondos de campañas siguen
+separados. En el primer día del mes siguiente empieza la gracia; desde el día
+11 a las 00:00 UTC hay mora si no se renovó. Pagar el mes actual regulariza.
+No hay débito automático, prepago ni acumulación de deuda.
+
+Pruebas propias de reloj sin tocar una instancia abierta:
+
+```sh
+npm run web:test -- --membership-only
+npm run voting:test
+```
+
+`npm run web:test` ejecuta además las regresiones; `--remaining` omite lecturas,
+actividad y detalles ya verificados para reanudar desde cuotas/respuestas.
+Los runners preservan los artefactos de raíz; el de navegador los restaura
+byte por byte y todos detienen solo sus propios procesos. Evidencia nueva en docs/evidencia/cuotas/, separada de cierres previos.

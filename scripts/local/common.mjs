@@ -91,7 +91,11 @@ export async function load() {
     'Stale deployment: chain was reset; redeploy');
   assert.equal((await client.getBlock({ blockNumber: BigInt(m.deploymentBlock) })).hash, m.deploymentBlockHash,
     'Stale deployment: restart from a clean Anvil and redeploy');
-  assert.equal(m.schemaVersion, 3, 'Stale schema: redeploy all modules for council responses');
+  assert.equal(m.schemaVersion, 4, 'Stale schema: redeploy for monthly membership');
+  assert.equal(m.capabilities?.monthlyMembership?.graceDays, 10, 'Missing monthly membership capability');
+  assert.equal(m.capabilities.monthlyMembership.registryBuildHash, m.contracts.ClubRegistry.buildHash, 'Invalid monthly membership build capability');
+  assert.equal(await read(m, 'ClubRegistry', 'monthlyFeesEnabled'), true);
+  assert.equal(await read(m, 'ClubRegistry', 'monthlyFee'), BigInt(m.capabilities.monthlyMembership.fee));
   assert.equal(m.capabilities?.councilResponses?.action, 18, 'Missing response capability');
   assert.equal(m.capabilities.councilResponses.abiHash, keccak256(new TextEncoder().encode(JSON.stringify(m.contracts.ClubGovernance.abi))), 'Stale response ABI capability');
   assert.equal(m.capabilities.councilResponses.buildHash, m.contracts.ClubGovernance.buildHash, 'Stale response build capability');
@@ -116,4 +120,12 @@ export async function load() {
     ['CommunityProjects', 'token', m.contracts.MockToken.address],
   ]) assert.equal((await read(m, name, fn)).toLowerCase(), expected.toLowerCase(), 'Invalid instance reference');
   return m;
+}
+
+// Explicit test-token payment from the wallet being admitted; no council approval.
+export async function payMembership(m, role) {
+  const fee = await read(m, 'ClubRegistry', 'monthlyFee');
+  await send(m, 'MockToken', 'mint', [addresses[role], fee]);
+  await send(m, 'MockToken', 'approve', [m.contracts.ClubTreasury.address, fee], role);
+  return send(m, 'ClubRegistry', 'payMonthlyFee', [], role);
 }

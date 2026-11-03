@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createPublicClient, http, keccak256, type Address, type Abi, type Hex } from 'viem';
 import manifest from '../../../deployments/localhost.json' with { type: 'json' };
-import { go, wallet, choose, confirmed, propose, enact } from './helpers';
+import { go, wallet, choose, confirmed, propose, enact, payMembership } from './helpers';
 import { validateMetadata, metadataUrl, openingParameters, downloadMetadata, MAX_CONTENT_BYTES } from '../src/features/voting/metadata';
 const client = createPublicClient({ transport: http('http://127.0.0.1:18545') });
 const content = await readFile(new URL('../../../deployments/content/consultation.json', import.meta.url));
@@ -88,8 +88,7 @@ test('Consulta real multicuenta: umbral, padrón, votos, bajas, cierre y custodi
   await choose(page, 6);
   await expect(page.getByTestId('voting-eligibility')).toContainText('Cuenta inelegible');
   await expect(page.getByRole('button', { name: 'Votar Sí', exact: true })).toBeDisabled();
-  await choose(page, 0);
-  await propose(page, 'proposeAddMember', 'Incorporar socio', { 'Cuenta de la acción': manifest.accounts.aportanteA }); await enact(page);
+  await choose(page, 6); await payMembership(page); await go(page, '/consultas/1');
   await choose(page, 6); await expect(page.getByTestId('voting-eligibility')).toContainText('Cuenta inelegible');
   await choose(page, 0);
   await page.evaluate(() => (window as unknown as { walletTest: { reject(): void } }).walletTest.reject());
@@ -122,8 +121,7 @@ test('Consulta real multicuenta: umbral, padrón, votos, bajas, cierre y custodi
   await expect(page.locator('.account-state')).toContainText('Cuenta externa');
   await expect(page.getByTestId('voting-eligibility')).toContainText('Elegible según el padrón histórico');
   await page.getByRole('button', { name: 'Votar Abstención', exact: true }).click(); await page.getByRole('button', { name: 'Confirmar voto Abstención', exact: true }).click(); await confirmed(page);
-  await choose(page, 0);
-  await propose(page, 'proposeAddMember', 'Incorporar socio', { 'Cuenta de la acción': manifest.accounts.socioA }); await enact(page);
+  await choose(page, 4); await payMembership(page); await go(page, '/consultas/1');
   await choose(page, 4); await expect(page.getByTestId('voting-eligibility')).toContainText('Tu voto: Abstención');
   await expect(page.getByRole('button', { name: 'Votar Sí', exact: true })).toBeDisabled();
   await choose(page, 5); await page.getByRole('button', { name: 'Votar Sí', exact: true }).click(); await page.getByRole('button', { name: 'Confirmar voto Sí', exact: true }).click(); await confirmed(page);
@@ -140,13 +138,16 @@ test('Consulta real multicuenta: umbral, padrón, votos, bajas, cierre y custodi
   await choose(page, 2); await expect(page.getByRole('button', { name: 'Votar Sí', exact: true })).toBeDisabled();
   await expect(page.getByTestId('voting-eligibility')).toContainText('Tu voto: No emitido');
   await choose(page, 3); await go(page, '/tesoreria'); await expect(page.getByRole('button', { name: 'Ejecutar pago', exact: true, includeHidden: true })).toBeDisabled(); await go(page, '/consultas/1');
-  expect(await custody()).toEqual(before);
+  const after = await custody();
+  expect(after[0]).toBe((before[0] as bigint) + 20000000n);
+  expect(after[2]).toBe((before[2] as bigint) + 20000000n);
+  expect(after.map((v, i) => i === 0 || i === 2 ? before[i] : v)).toEqual(before);
   await consultation.screenshot({ path: 'test-results/voting-closed.png' });
   const final = await read<Record<string, unknown>>('getConsultation', [1n]);
   const block = await client.getBlock();
   const logs = await client.getLogs({ address: module.address as Address, fromBlock: BigInt(manifest.deploymentBlock), toBlock: block.number });
   const receipts = await Promise.all([...new Set(logs.map(log => log.transactionHash))].map(hash => client.getTransactionReceipt({ hash })));
-  await writeFile(new URL(`${process.env.DAFC_VOTING_EVIDENCE ?? '../../../docs/evidencia/propuestas/fichas/regresion'}/ui-report.json`, import.meta.url), JSON.stringify({ scenario: 'UI real Anvil; copia pública HTTPS local, certificado de desarrollo', consultation: final, result: await read<number>('result', [1n]), before, after: await custody(), custodyUnchanged: true, block: block.number, blockHash: block.hash, address: module.address, logs, receipts }, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
+  await writeFile(new URL(`${process.env.DAFC_VOTING_EVIDENCE ?? '../../../docs/evidencia/propuestas/fichas/regresion'}/ui-report.json`, import.meta.url), JSON.stringify({ scenario: 'UI real Anvil; copia pública HTTPS local, certificado de desarrollo', consultation: final, result: await read<number>('result', [1n]), before, after: await custody(), custodyUnchanged: false, explicitMembershipFees: "20000000", block: block.number, blockHash: block.hash, address: module.address, logs, receipts }, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
 });
 
 test('Metadatos en UI: indisponibilidad, integridad, esquema y HTML como texto', async ({ page }) => {

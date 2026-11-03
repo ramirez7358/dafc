@@ -107,7 +107,7 @@ contract ClubTreasury is ReentrancyGuard {
         _category(category);
         _positive(limit);
         ITreasuryAuthority authority = ITreasuryAuthority(governance);
-        if (!authority.registry().isMember(spender) || authority.isCouncil(spender)) {
+        if (!authority.registry().isCurrent(spender) || authority.isCouncil(spender)) {
             revert InvalidDelegate();
         }
         if (expiresAt <= block.timestamp) revert InvalidExpiry();
@@ -141,7 +141,7 @@ contract ClubTreasury is ReentrancyGuard {
         Delegation memory d = delegations[spender][category];
         ITreasuryAuthority authority = ITreasuryAuthority(governance);
         ClubRegistry registry = authority.registry();
-        return d.limit != 0 && block.timestamp < d.expiresAt && registry.isMember(spender)
+        return d.limit != 0 && block.timestamp < d.expiresAt && registry.isCurrent(spender)
             && !authority.isCouncil(spender)
             && d.generation == registry.membershipGeneration(spender)
             && d.epoch == delegationEpoch[spender];
@@ -178,6 +178,21 @@ contract ClubTreasury is ReentrancyGuard {
 
     function externalSurplus() public view returns (uint256) {
         return token.balanceOf(address(this)) - accountedFunds;
+    }
+
+    /// @notice Fees remain payable during pause so the council can regularize.
+    function collectMembershipFee(address payer, uint256 amount) external nonReentrant {
+        if (msg.sender != address(ITreasuryAuthority(governance).registry())) {
+            revert OnlyGovernance();
+        }
+        _positive(amount);
+        uint256 beforeBalance = token.balanceOf(address(this));
+        token.safeTransferFrom(payer, address(this), amount);
+        if (token.balanceOf(address(this)) != beforeBalance + amount) {
+            revert UnexpectedTokenBalance();
+        }
+        accountedFunds += amount;
+        emit Deposited(payer, amount);
     }
 
     function deposit(uint256 amount) external nonReentrant whenActive {

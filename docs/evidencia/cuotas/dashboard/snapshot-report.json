@@ -1,0 +1,81 @@
+{
+  "block": "2210",
+  "events": 193,
+  "logRanges": [
+    {
+      "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+      "topics": [],
+      "fromBlock": "0xa2",
+      "toBlock": "0x871"
+    },
+    {
+      "address": "0xA44B9f3F5Bb8C278c1ee85D8F32517c6EFa64B0D",
+      "topics": [],
+      "fromBlock": "0xa2",
+      "toBlock": "0x871"
+    },
+    {
+      "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+      "topics": [],
+      "fromBlock": "0xa2",
+      "toBlock": "0x871"
+    },
+    {
+      "address": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+      "topics": [],
+      "fromBlock": "0xa2",
+      "toBlock": "0x871"
+    },
+    {
+      "address": "0x8ce361602b935680e8dec218b820ff5056beb7af",
+      "topics": [],
+      "fromBlock": "0xa2",
+      "toBlock": "0x871"
+    },
+    {
+      "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "topics": [],
+      "fromBlock": "0xa2",
+      "toBlock": "0x871"
+    },
+    {
+      "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+      "topics": [],
+      "fromBlock": "0x872",
+      "toBlock": "0x8a2"
+    },
+    {
+      "address": "0xA44B9f3F5Bb8C278c1ee85D8F32517c6EFa64B0D",
+      "topics": [],
+      "fromBlock": "0x872",
+      "toBlock": "0x8a2"
+    },
+    {
+      "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+      "topics": [],
+      "fromBlock": "0x872",
+      "toBlock": "0x8a2"
+    },
+    {
+      "address": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+      "topics": [],
+      "fromBlock": "0x872",
+      "toBlock": "0x8a2"
+    },
+    {
+      "address": "0x8ce361602b935680e8dec218b820ff5056beb7af",
+      "topics": [],
+      "fromBlock": "0x872",
+      "toBlock": "0x8a2"
+    },
+    {
+      "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+      "topics": [],
+      "fromBlock": "0x872",
+      "toBlock": "0x8a2"
+    }
+  ],
+  "commonStateBlock": true,
+  "partialFailureRetriedSameRange": true,
+  "equalsFullRebuild": true
+}

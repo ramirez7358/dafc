@@ -69,3 +69,11 @@ respuestas reales, comprueba conservación y guards; conserva raíz e índices.
 nueva y regresiones en `docs/evidencia/propuestas/respuestas/`, sin reemplazar la
 histórica. `responses-report.json` registra anclas, copias, operación real y recibos
 con gas. [Copias y borrador](content/responses/README.md).
+
+## Esquema 4 — cuotas mensuales
+
+Nueva demo con activación única por acción 19, cuota mock de 10 y gracia de
+10 días. Capacidad `monthlyMembership` declara fee en unidades mínimas,
+graceDays y registryBuildHash. La validación contrasta configuración y builds.
+Requiere Anvil propio nuevo y redespliegue completo; no migra artefactos 1–3.
+La base recauda tres cuotas (30 mock): saldo final 830, libres 530, reservas 300.

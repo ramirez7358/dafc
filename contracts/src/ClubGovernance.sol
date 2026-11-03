@@ -30,7 +30,8 @@ contract ClubGovernance is ReentrancyGuard {
         SetProjectsPaused,
         LinkVoting,
         OpenConsultation,
-        RecordCouncilResponse
+        RecordCouncilResponse,
+        EnableMonthlyFees
     }
 
     struct Operation {
@@ -432,6 +433,7 @@ contract ClubGovernance is ReentrancyGuard {
         );
     }
 
+    error MembershipOverdue();
     error NotCouncil();
     error InvalidCouncil();
     error InvalidThreshold();
@@ -482,8 +484,27 @@ contract ClubGovernance is ReentrancyGuard {
     }
 
     modifier onlyCouncil() {
-        if (!isCouncil[msg.sender]) revert NotCouncil();
+        _requireCouncil();
         _;
+    }
+
+    function _requireCouncil() private view {
+        if (!isCouncil[msg.sender]) revert NotCouncil();
+        if (!_isCurrent(msg.sender)) revert MembershipOverdue();
+    }
+
+    function _isCurrent(address account) private view returns (bool) {
+        return registry.isCurrent(account);
+    }
+
+    function proposeEnableMonthlyFees(uint256 fee) external onlyCouncil returns (bytes32) {
+        if (address(treasury) == address(0) || registry.monthlyFeesEnabled() || fee == 0) {
+            revert InvalidMember();
+        }
+        return _proposeTreasury(
+            Action.EnableMonthlyFees,
+            TreasuryParameters(address(treasury), address(treasury.token()), 0, 0, fee)
+        );
     }
 
     function proposeAddMember(address account) external onlyCouncil returns (bytes32) {
@@ -569,7 +590,7 @@ contract ClubGovernance is ReentrancyGuard {
         uint256 limit,
         uint256 expiresAt
     ) external onlyCouncil returns (bytes32) {
-        if (!registry.isMember(spender) || isCouncil[spender]) {
+        if (!_isCurrent(spender) || isCouncil[spender]) {
             revert ClubTreasury.InvalidDelegate();
         }
         if (limit == 0) revert ClubTreasury.InvalidAmount();
@@ -669,7 +690,10 @@ contract ClubGovernance is ReentrancyGuard {
     {
         if (action != Action.LinkTreasury) {
             if (address(treasury) == address(0)) revert TreasuryNotLinked();
-            if (action != Action.RecognizeSurplus && parameters.category == 0) {
+            if (
+                action != Action.RecognizeSurplus && action != Action.EnableMonthlyFees
+                    && parameters.category == 0
+            ) {
                 revert ClubTreasury.InvalidCategory();
             }
             if (action != Action.CreateCategory && parameters.amount == 0) {
@@ -759,6 +783,19 @@ contract ClubGovernance is ReentrancyGuard {
     function execute(bytes32 id) external nonReentrant {
         Operation storage op = _requirePending(id);
         if (op.approvals < threshold) revert InsufficientApprovals();
+        uint256 validApprovals;
+        for (uint256 i; i < 3; ++i) {
+            if (hasApproved[id][council[i]] && _isCurrent(council[i])) ++validApprovals;
+        }
+        if (validApprovals < threshold) revert MembershipOverdue();
+        if (op.action == Action.EnableMonthlyFees) {
+            op.executed = true;
+            TreasuryParameters memory p = treasuryParameters[id];
+            if (p.module != address(treasury)) revert InvalidTreasury();
+            registry.enableMonthlyFees(p.module, p.amount);
+            emit OperationExecuted(id, msg.sender);
+            return;
+        }
         if (op.action == Action.RecordCouncilResponse) {
             op.executed = true;
             _recordResponse(id, _responseParameters[id]);
@@ -872,6 +909,7 @@ contract ClubGovernance is ReentrancyGuard {
         if (action == Action.SetThreshold) {
             if ((value != 2 && value != 3) || value == threshold) revert InvalidThreshold();
         } else if (action == Action.AddMember) {
+            if (registry.monthlyFeesEnabled()) revert ClubRegistry.MonthlyFeesRequired();
             if (account == address(0) || registry.isMember(account)) revert InvalidMember();
         } else if (action == Action.RemoveMember) {
             if (account == address(0) || !registry.isMember(account)) revert InvalidMember();
@@ -879,7 +917,7 @@ contract ClubGovernance is ReentrancyGuard {
         } else {
             if (
                 !isCouncil[account] || replacement == address(0) || isCouncil[replacement]
-                    || !registry.isMember(replacement)
+                    || !_isCurrent(replacement)
             ) revert InvalidCouncil();
         }
     }

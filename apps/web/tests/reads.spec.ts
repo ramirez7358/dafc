@@ -198,7 +198,7 @@ test('Lectura tardía de cuenta anterior no se publica; cambios rápidos compart
   await page.evaluate(() => {
     const w = window as unknown as { walletTest: { account(n: number): void }; observedAccounts: string[] };
     w.observedAccounts = [];
-    new MutationObserver(() => { const a = document.querySelector('.account-state')?.getAttribute('data-account'); if (a) w.observedAccounts.push(a); }).observe(document.querySelector('main')!, { childList: true, subtree: true, attributes: true });
+    new MutationObserver(() => { const a = document.querySelector('.account-state')?.getAttribute('data-account'); if (a) w.observedAccounts.push(a); }).observe(document.querySelector('.app-shell')!, { childList: true, subtree: true, attributes: true });
     w.walletTest.account(5); w.walletTest.account(9);
   });
   await expect(page.locator('.account-state')).toHaveCount(0);

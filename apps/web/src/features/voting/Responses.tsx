@@ -17,7 +17,10 @@ export async function loadResponseContent(anchor: ResponseParameters, c: Consult
   associateResponse(content, anchor, c, undefined, context);
   try {
     const sheet = await downloadMetadata(c.uri, c.title, c.contentHash);
-    const associated = associateResponse(content, anchor, c, sheet.schemaVersion === 1 ? sheet : undefined, context);
+    const reference = 'markdown' in sheet
+      ? { proposalId: c.contentHash, version: 1, context }
+      : sheet.schemaVersion === 1 ? sheet : undefined;
+    const associated = associateResponse(content, anchor, c, reference, context);
     return { content, associated, associationError: '' };
   } catch (e) {
     return { content, associated: false, associationError: e instanceof Error ? e.message : String(e) };
@@ -72,7 +75,7 @@ export function Responses({ c, data, send, enabled, busy }: Actions & { c: Consu
       <p>Reloj de bloque {date(data.timestamp)} · zona {Intl.DateTimeFormat().resolvedOptions().timeZone}. Silencio o revisión vencida no crean aceptación, sanciones, permisos ni transferencias.</p>
       {records.map(r => <Record key={`${r.id}:${r.parameters.contentHash}`} r={r} c={c} data={data} />)}
       <TaskPanel title="Proponer respuesta institucional">
-        <p>Preparar y publicar fuera de cadena un JSON de justificación v1. Una opinión individual o un archivo no es una respuesta institucional. Proponer no aprueba: el consejo usa el umbral y cualquier cuenta puede ejecutar. Se verifica la ficha pública al enviar.</p>
+        <p>Preparar y publicar fuera de cadena un JSON de justificación v1. Una opinión individual o un archivo no es una respuesta institucional. Proponer no aprueba: el consejo usa el umbral y cualquier cuenta puede ejecutar. Se verifica la ficha pública al enviar. Para una ficha Markdown, usá el hash de la consulta como <code>proposal.proposalId</code> y <code>1</code> como <code>proposal.version</code>.</p>
         <ActionForm title="Respuesta institucional" submit="Proponer respuesta" disabled={!enabled || busy || preparing || !data.council || c.state !== 1} onSubmit={async f => {
           setPreparing(true);
           try {

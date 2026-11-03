@@ -4,7 +4,7 @@
 Los clubes comunitarios requieren recaudar cuotas, financiar actividades y delegar gastos. Los socios suelen depender de administradores para conocer el destino de fondos y hacer cumplir presupuestos. DAFC explora un modelo de custodia digital compartida y autorización programable; no presupone que blockchain solucione la contabilidad fuera de cadena.
 
 ## Usuarios y roles
-- Socio: participa según estatuto, consulta movimientos y puede aportar fondos.
+- Socio: ingresa pagando la cuota mensual desde su wallet, participa mientras está al día o en gracia y conserva historial durante mora.
 - Consejo de gobernanza: presidente, secretario y vocal como tres socios distintos; las decisiones iniciales requieren dos de tres aprobaciones. Ningún cargo tiene autoridad unilateral.
 - Tesorero: socio distinto de los consejeros durante todo el MVP; propone o ejecuta pagos dentro de categorías y límites aprobados, sin poder ampliarlos por sí mismo.
 - Responsable deportivo: opera dentro de presupuesto delegado, sin modificar sus límites.
@@ -14,7 +14,7 @@ Los clubes comunitarios requieren recaudar cuotas, financiar actividades y deleg
 Las funciones organizativas y los permisos técnicos se detallan en [Estructura organizativa](07-estructura-organizativa.md). Los cargos no conceden permisos de gasto automáticamente.
 
 ## Seis pilares
-1. **Socios digitales**: membresía no transferible, alta/baja, roles y derechos de consulta. La baja impide nuevas acciones, sin borrar el historial.
+1. **Socios digitales**: membresía por cuota mensual no transferible, gracia de diez días, mora, roles y derechos de consulta. La baja impide nuevas acciones, sin borrar el historial.
 2. **Tesorería autónoma**: cuotas y aportes en ERC-20 mock; categorías presupuestarias; límites de gasto; ejecución verificable.
 3. **Financiamiento deportivo**: proyectos específicos (equipamiento, inferiores, infraestructura) con fondos asignados y condiciones de retiro.
 4. **Gestión deportiva delegada**: permisos acotados por rol, categoría, importe y vigencia. Decisiones tácticas y deportivas quedan fuera de cadena.
@@ -152,3 +152,13 @@ Aceptar no asigna ni transfiere fondos. Silencio y revisión vencida son señale
 sin sanción automática. El consejo puede censurar, demorar o justificar de forma
 engañosa; el registro acredita autoridad y compromiso de bytes, no verdad.
 [Demo/evaluación](10-desarrollo-local.md#cierre-f16--respuesta-y-trazabilidad).
+
+## Actualización: cuotas mensuales — 2026-11-03
+
+La membresía nueva se obtiene pagando la cuota del mes calendario UTC desde
+la propia wallet, sin admisión por consejo. Gracia de 10 días; mora restringe
+participación nueva y permisos operativos, conservando historia y voto ya
+incluido en un padrón. La wallet es la única identificación del prototipo.
+Las reglas vigentes y excepciones de bootstrap están en
+[decisiones](06-decisiones.md#membresía-mensual-por-wallet--2026-11-03);
+las secciones anteriores conservan el comportamiento histórico.

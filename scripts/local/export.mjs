@@ -17,7 +17,7 @@ for (const [name, contract] of Object.entries(m.contracts)) {
 events.sort((a, b) => Number(a.blockNumber - b.blockNumber) || a.logIndex - b.logIndex);
 const counts = {};
 for (const event of events) counts[event.eventName] = (counts[event.eventName] ?? 0) + 1;
-for (const [event, count] of Object.entries({ Deposited: 2, BudgetAllocated: 2, DelegateGranted: 1,
+for (const [event, count] of Object.entries({ Deposited: 5, BudgetAllocated: 2, DelegateGranted: 1,
   PaymentExecuted: 1, DelegateRevoked: 1, ProjectCreated: 2, Contributed: 4, ProjectFunded: 1,
   ProjectDisbursed: 1, RefundClaimed: 2 })) assert.equal(counts[event], count, event);
 for (const tx of m.transactions) {
@@ -27,7 +27,7 @@ for (const tx of m.transactions) {
 }
 // Response history is a separate live snapshot; the ten-step base keeps its own range.
 let councilResponses;
-if (m.schemaVersion === 3) {
+if (m.schemaVersion >= 3) {
   const block = await client.getBlock();
   const at = (functionName, args = []) => client.readContract({ ...m.contracts.ClubGovernance, functionName, args, blockNumber: block.number });
   const next = await at('nextResponseId');

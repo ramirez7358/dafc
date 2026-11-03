@@ -93,8 +93,8 @@ test('Teclado público/consejero/operador: panel, errores, retorno y reflujo', a
   const council = page.getByText('Preparar propuesta del consejo', { exact: true });
   await council.focus(); await council.press('Enter');
   await expect(page.getByLabel('Acción a proponer', { exact: true })).toBeFocused();
-  await page.getByLabel('Acción a proponer', { exact: true }).selectOption('proposeAddMember');
-  const form = page.getByRole('form', { name: 'Incorporar socio', exact: true });
+  await page.getByLabel('Acción a proponer', { exact: true }).selectOption('proposeRemoveMember');
+  const form = page.getByRole('form', { name: 'Dar de baja socio', exact: true });
   await form.locator('input').fill('dirección-inválida');
   await form.getByRole('button', { name: 'Proponer acción' }).click();
   await expect(form.getByRole('alert')).toBeFocused();

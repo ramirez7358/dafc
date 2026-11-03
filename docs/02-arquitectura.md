@@ -7,14 +7,14 @@
 - Backend: no requerido en MVP. Si se añade indexador, tratarlo como caché no autoritativa.
 
 ## Módulos
-- `ClubRegistry`: membresía y roles, administrados por gobernanza.
+- `ClubRegistry`: registro por wallet, cuota mensual, gracia/mora y padrón histórico; bajas por gobernanza.
 - `ClubTreasury`: custodia ERC-20, categorías y ejecución de pagos.
 - `ClubGovernance`: cambios estructurales aprobados mediante umbral simple de consejo; no sistema general de propuestas/votaciones.
 - `CommunityProjects`: campañas y reembolsos con custodia separada de Treasury y saldos segregados por campaña.
 - `MockToken`: token de prueba.
 
 ## Flujos
-1. Consejo configura socios y presupuestos.
+1. Socios ingresan pagando la cuota; el consejo configura presupuestos.
 2. Socios aportan tokens a tesorería.
 3. Consejo asigna presupuesto a categorías; responsable recibe permiso limitado.
 4. Responsable solicita pago; contrato verifica rol, vigencia, saldo disponible y límites; registra evento.
@@ -326,3 +326,24 @@ La caché no persiste tras recarga, no almacena estado contractual como autorida
 y no añade backend. Las vistas de todas las entidades y la paginación local
 siguen creciendo con el historial; no se promete escala ilimitada. Resultado y
 medición reproducible en [cierre UI-F](10-desarrollo-local.md#cierre-ui-f22--lecturas-y-verificación).
+
+## Actualización: cuotas mensuales — 2026-11-03
+
+La membresía nueva se obtiene pagando la cuota del mes calendario UTC desde
+la propia wallet, sin admisión por consejo. Gracia de 10 días; mora restringe
+participación nueva y permisos operativos, conservando historia y voto ya
+incluido en un padrón. La wallet es la única identificación del prototipo.
+Las reglas vigentes y excepciones de bootstrap están en
+[decisiones](06-decisiones.md#membresía-mensual-por-wallet--2026-11-03);
+las secciones anteriores conservan el comportamiento histórico.
+
+La contabilidad de cuotas vive en Registry, con custodia exclusiva en Treasury.
+CalendarMonth convierte segundos de bloque a mes gregoriano UTC en tiempo
+constante. El manifiesto 4 exige capacidad explícita, ABI/builds fijados de
+Registry/Treasury/Voting, tarifa, gracia y referencias verificadas al bloque
+común. El frontend no deduce mora con el reloj del navegador.
+
+La lectura de instancias esquema 3 conserva las huellas canónicas de esa
+versión en legacyResponseBuild.ts; las huellas nuevas solo validan esquema 4.
+Así la interfaz existente sigue usable mientras se prepara un nuevo despliegue.
+No se deduce soporte de cuotas a partir de la ABI de un esquema anterior.
