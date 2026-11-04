@@ -46,23 +46,25 @@ export async function choose(page: Page, index: number) {
 const lastConfirmed = new WeakMap<Page, string>();
 export async function confirmed(page: Page) {
   const tx = page.getByTestId('transaction');
-  const hash = tx.locator(':scope > code');
   const previous = lastConfirmed.get(page);
   // A preflight read can run while the previous task still says confirmed.
   // Require a new receipt, then completion of the shared snapshot refresh.
-  if (previous) await expect(hash).not.toHaveText(previous);
+  if (previous) await expect(tx).not.toHaveAttribute('data-hash', previous);
   await expect(tx).toContainText('Transacción confirmada.');
-  await expect(hash).toHaveText(/^0x[0-9a-fA-F]{64}$/);
+  await expect(tx).toHaveAttribute('data-hash', /^0x[0-9a-fA-F]{64}$/);
   await expect(page.getByRole('button', { name: 'Actualizar estado', exact: true, includeHidden: true })).toBeEnabled();
-  lastConfirmed.set(page, (await hash.textContent())!);
+  lastConfirmed.set(page, (await tx.getAttribute('data-hash'))!);
 }
 export async function submit(page: Page, form: string, fields: Record<string, string>, button: string) {
   await revealForm(page, form);
   const scope = page.getByRole('form', { name: form, exact: true });
   for (const [label, text] of Object.entries(fields)) await scope.getByLabel(label, { exact: true }).fill(text);
-  if (button === 'Depositar' || button === 'Aportar') {
-    await scope.getByRole('button', { name: button === 'Depositar' ? 'Revisar depósito' : 'Revisar aporte', exact: true }).click();
-    const authorize = scope.getByRole('button', { name: button === 'Depositar' ? 'Autorizar depósito' : 'Autorizar aporte', exact: true });
+  if (button === 'Depositar') {
+    await scope.getByRole('button', { name: 'Autorizar depósito', exact: true }).click();
+  }
+  if (button === 'Aportar') {
+    await scope.getByRole('button', { name: 'Revisar aporte', exact: true }).click();
+    const authorize = scope.getByRole('button', { name: 'Autorizar aporte', exact: true });
     await expect(scope.locator('.flow-review')).toBeVisible();
     if (await authorize.count()) { await authorize.click(); await confirmed(page); }
   }
@@ -100,7 +102,7 @@ export async function go(page: Page, path: string) {
   if (new URL(page.url()).pathname === path) return;
   const depositDialog = page.getByRole('dialog', { name: 'Depositar tokens', exact: true });
   if (await depositDialog.isVisible()) await depositDialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
-  if (!['/', '/tesoreria', '/consejo', '/socios', '/campanas', '/consultas', '/actividad'].includes(path)) {
+  if (!['/', '/tesoreria', '/consejo', '/socios', '/campanas', '/consultas', '/propuestas', '/actividad'].includes(path)) {
     await page.evaluate(async path => { window.history.pushState(null, '', path); window.dispatchEvent(new PopStateEvent('popstate')); }, path);
     await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search).toBe(path); return;
   }

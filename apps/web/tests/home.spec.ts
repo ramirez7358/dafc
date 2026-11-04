@@ -65,6 +65,7 @@ test('Capacidades: fuente efectiva, límites exactos, pausa, histórico y ejecuc
 
 test('Inicio público y directorio: cifras reales, composición, búsqueda, copia y móvil', async ({ page, context }) => {
   const data = await loadSnapshot();
+  await wallet(page);
   await page.goto('/');
   await expect(page.getByTestId('funds-equation')).toHaveText('830 contabilizados = 530 libres + 300 de presupuesto restante (MOCK).');
   expect(data.treasury.accounted).toBe(data.treasury.free + data.treasury.reserved);
@@ -122,6 +123,7 @@ test('Inicio público y directorio: cifras reales, composición, búsqueda, copi
   await expect(page.locator('.people article')).toHaveCount(3);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/directory-mobile.png', fullPage: true });
+  await choose(page, 0);
   await go(page, '/tesoreria');
   await expect(page.getByRole('form', { name: 'Depositar tokens', exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'Depositar tokens', exact: true }).click();
@@ -132,14 +134,16 @@ test('Inicio público y directorio: cifras reales, composición, búsqueda, copi
   const balance = await depositDialog.locator('.deposit-balance strong').innerText();
   await depositDialog.getByRole('button', { name: 'MAX: usar saldo disponible' }).click();
   await expect(depositAmount).toHaveValue(balance.replace(' MOCK', ''));
-  await expect(depositDialog.getByRole('button', { name: 'Depositar', exact: true })).toBeDisabled();
+  await expect(depositDialog.getByRole('button', { name: 'Depositar', exact: true })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(depositDialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Depositar tokens', exact: true })).toBeFocused();
   await page.route('http://127.0.0.1:18545/', route => route.abort());
   await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
+  await information.click();
   await expect(page.getByTestId('connection-status')).toContainText('Lectura RPC: desactualizada');
   await expect(page.getByTestId('connection-status')).toContainText('Datos desactualizados');
+  await page.keyboard.press('Escape');
   await expect(page.getByTestId('free')).toHaveText('530');
   await expect(page.getByRole('button', { name: 'Depositar tokens', exact: true })).toBeDisabled();
   await page.unroute('http://127.0.0.1:18545/');

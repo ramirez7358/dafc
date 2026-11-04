@@ -25,7 +25,69 @@ Referencias: [Vite](https://vite.dev/guide/), [OpenZeppelin 5.0.2](https://githu
 
 ## Herramientas
 
-Desde la raíz, con nvm instalado:
+### Windows con WSL 2
+
+Usá Ubuntu 24.04 en WSL 2 para instalar y ejecutar las herramientas del proyecto.
+El navegador y la extensión de wallet pueden quedar en Windows.
+
+**1. Preparar WSL.** En Windows 11 o Windows 10 versión 2004 (build 19041) o
+posterior, abrí PowerShell como administrador. Si todavía no tenés Ubuntu 24.04,
+ejecutá:
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Reiniciá Windows si se solicita. Abrí Ubuntu 24.04 desde el menú Inicio y creá
+el usuario y la contraseña de Linux cuando te lo pida. En PowerShell, comprobá
+con `wsl --list --verbose` que `Ubuntu-24.04` figure con `VERSION 2`.
+[Instalación y solución de problemas de WSL](https://learn.microsoft.com/es-es/windows/wsl/install).
+
+**2. Instalar las herramientas base.** A partir de acá, usá la terminal de Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y git curl ca-certificates openssl
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash
+source ~/.bashrc
+command -v nvm
+```
+
+El último comando debe mostrar `nvm`. [Instalador oficial de nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
+**3. Obtener el proyecto.** Si todavía no lo clonaste en Ubuntu:
+
+```bash
+cd ~
+git clone https://github.com/ramirez7358/dafc.git dafc-starter
+cd dafc-starter
+```
+
+Guardá el checkout en el sistema de archivos de Linux, por ejemplo
+`~/dafc-starter`, para que Git, npm y Vite trabajen en el mismo entorno.
+[Ubicación de archivos en WSL](https://learn.microsoft.com/en-us/windows/dev-environment/wsl-interop).
+
+**4. Instalar Foundry y seguir con el entorno común.** Desde Ubuntu:
+
+```bash
+curl -fsSL https://foundry.paradigm.xyz | bash
+source ~/.bashrc
+command -v foundryup
+```
+
+Si `foundryup` aún no aparece, abrí una terminal nueva de Ubuntu y volvé a la
+raíz del repositorio. Seguí con [Node, npm y Foundry](#node-npm-y-foundry) y
+después con la restauración de dependencias.
+
+### macOS y Linux
+
+Con Git y [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) instalados,
+obtené `foundryup` siguiendo la [instalación oficial de Foundry](https://getfoundry.sh/introduction/installation/).
+Abrí una terminal en la raíz del repositorio y seguí los pasos comunes.
+
+### Node, npm y Foundry
+
+Desde la raíz del repositorio:
 
 ```sh
 nvm install
@@ -35,7 +97,7 @@ node --version
 npm --version
 ```
 
-Instalar Foundry desde su [distribución oficial](https://getfoundry.sh/introduction/installation/). Con `foundryup` disponible:
+Con `foundryup` disponible, instalá la versión fijada:
 
 ```sh
 foundryup --install v1.8.5
@@ -89,6 +151,15 @@ Durante fase 0, `forge test` informó **No tests found**: era una suite vacía, 
 
 ## Levantar Anvil y web
 
+En Windows, abrí dos terminales de Ubuntu (WSL 2) y ubicá ambas en la raíz del
+repositorio. Si una terminal nueva usa otra versión de Node, ejecutá `nvm use`.
+
+Para publicar Markdown, configurá `PINATA_JWT` en `apps/web/.env.local`
+con permiso de subida pública. La variable se lee en el servidor de Vite.
+Podés indicar el origen HTTPS de tu gateway en `PINATA_GATEWAY`.
+La configuración de Pinata se aplica al reiniciar Vite.
+[Flujo de publicación y verificación](11-propuestas-vinculantes.md#publicación-vigente-con-pinata).
+
 En una terminal desde la raíz:
 
 ```sh
@@ -106,10 +177,16 @@ curl --fail --silent --show-error \
   -H 'Content-Type: application/json' \
   --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' \
   http://127.0.0.1:8545
+npm run demo:local
 npm run dev
 ```
 
-Se esperan `31337`, bloque `0` en una instancia nueva y resultado RPC `0x7a69`. La web abre en [localhost:5173](http://127.0.0.1:5173); Vite falla si el puerto está ocupado para evitar cambiarlo silenciosamente. Detener con Ctrl+C. También se admite `npm run dev --workspace apps/web -- --host 127.0.0.1`.
+Antes de `demo:local` se esperan `31337`, bloque `0` y resultado RPC `0x7a69`. El comando genera el manifiesto 5 y carga los datos mock. La web abre en [localhost:5173](http://127.0.0.1:5173); Vite falla si el puerto está ocupado para evitar cambiarlo silenciosamente. Detener con Ctrl+C. También se admite `npm run dev --workspace apps/web -- --host 127.0.0.1`.
+
+Desde el navegador de Windows, abrí `http://127.0.0.1:5173`. Para firmar
+operaciones, agregá la red de prueba a tu wallet con RPC
+`http://127.0.0.1:8545` y chain ID `31337`.
+[Acceso desde Windows a servicios de WSL](https://learn.microsoft.com/es-es/windows/wsl/networking#accessing-linux-networking-apps-from-windows-localhost).
 
 En fase 0 la página solo identificaba el prototipo. Desde fase 4B consulta el RPC y permite operaciones locales mediante viem; ver la sección final de dashboard.
 
@@ -350,9 +427,20 @@ cuenta/red y tras una transacción; también tiene actualización manual.
 
 ### Pruebas reproducibles de navegador
 
+En Ubuntu, incluido Windows con WSL 2, después de `npm ci` instalá Chromium de
+Playwright junto con sus dependencias de Linux:
+
+```bash
+npm exec --workspace apps/web -- playwright install --with-deps chromium
+```
+
+Para macOS, alcanza con `npm exec --workspace apps/web -- playwright install chromium`.
+Estos pasos son para las pruebas automatizadas de navegador.
+[Instalación de navegadores y dependencias de Playwright](https://playwright.dev/docs/browsers#install-system-dependencies).
+
+Desde la raíz, con las dependencias y Chromium instalados:
+
 ```sh
-npm ci
-npm exec --workspace apps/web -- playwright install chromium
 npm run web:test
 npm run check
 ```
@@ -1583,3 +1671,81 @@ npm run voting:test
 actividad y detalles ya verificados para reanudar desde cuotas/respuestas.
 Los runners preservan los artefactos de raíz; el de navegador los restaura
 byte por byte y todos detienen solo sus propios procesos. Evidencia nueva en docs/evidencia/cuotas/, separada de cierres previos.
+
+## Cierre 25 — propuestas vinculantes en navegador
+
+La pantalla **Propuestas vinculantes** está en `/propuestas`. El detalle
+`/propuestas/<id>` conserva las revisiones anteriores y muestra por separado
+el resultado y el pago. Las pantallas de consultas y respuestas siguen
+disponibles. La nueva vía requiere el manifiesto 5 y un Anvil nuevo.
+
+### Reproducir
+
+Con Chromium de Playwright instalado, ejecutar desde la raíz:
+
+```sh
+npm run typecheck
+npm run build
+forge test --root contracts
+DAFC_WEB_EVIDENCE=docs/evidencia/vinculantes/web/ npm run web:test -- --binding-only
+npm run web:test
+```
+
+El runner levanta Anvil en 18545 y Vite en 15173. Las pruebas automatizadas
+simulan las respuestas HTTP de subida y descarga de Pinata. El caso vinculante toma un snapshot, avanza el
+reloj de bloque hasta cada cierre y restaura ese snapshot al terminar.
+El runner también restaura los manifiestos que encontró al arrancar.
+
+### Guion multicuenta
+
+1. Como presidente, completá el Markdown y elegí Cancha, el beneficiario
+   de la demo y 1 MOCK. Revisá el documento, SHA-256, cantidad de bytes,
+   categoría y dirección completa. Congelá y conservá el archivo exacto.
+   Repetí para una segunda propuesta.
+2. En cada detalle, cargá la copia congelada y votá sí como presidente y
+   secretario. Al cierre, consolidá el resultado. Como consejero vigente,
+   cargá la copia, firmá la publicación en IPFS y abrí la votación de socios
+   mediante una transacción separada.
+3. En la primera propuesta, verificá el documento, votá sí con socio A y
+   tesorero, y registrá una abstención con socio B. El test altera los bytes
+   de una respuesta HTTP y comprueba que se retira la vista previa y se
+   bloquea la confirmación. El reintento obtiene la copia válida del transporte de prueba.
+4. En la segunda, votá sí con socio A y tesorero. Cerrá ambos escrutinios.
+   Tres de seis votos alcanzan el quórum en la primera. Dos sí de seis
+   producen «Sin quórum» en la segunda.
+5. Con una wallet externa, ejecutá explícitamente la primera. Comprobá que
+   el beneficiario recibe 1 MOCK y el presupuesto Cancha disminuye en la
+   misma cantidad. La segunda queda sin una acción de ejecución.
+
+Para operar manualmente, configurá `PINATA_JWT` con permiso de subida pública
+en `apps/web/.env.local` y arrancá Anvil, `npm run demo:local` y `npm run dev`.
+Opcionalmente, configurá `PINATA_GATEWAY` con el origen HTTPS de tu gateway.
+El borrador vive en la pantalla y la copia descargada permite revisarlo con
+otras wallets y publicarlo después. La disponibilidad depende de Pinata
+y del pinning del documento. [Detalles del transporte](11-propuestas-vinculantes.md#publicación-vigente-con-pinata).
+
+### Evidencia
+
+El [informe histórico de Anvil, con Kubo offline](evidencia/vinculantes/web/binding-report.json) registra
+los escrutinios, el hash del pago y los deltas de saldo y presupuesto en
+unidades mínimas. Las capturas muestran el [pago ejecutado](evidencia/vinculantes/web/binding-executed.png),
+el [resultado sin quórum](evidencia/vinculantes/web/binding-no-quorum.png) y
+el [documento alterado rechazado](evidencia/vinculantes/web/binding-content-error.png).
+
+Pasaron `npm run typecheck`, `npm run build` y las 110 pruebas de Foundry
+en 16 suites. Los 51 casos web distintos pasaron por grupos. La corrida
+general de `npm run web:test` se detuvo en una aserción de navegación que
+contaba el contenedor de avisos como contenido de Inicio. Tras corregirla,
+se repitieron el caso vinculante y navegación, y se completaron flujos
+operativos y dashboard en un segundo Anvil propio. Ambos runners
+restauraron los manifiestos originales byte por byte.
+
+
+### Verificación del cambio a Pinata
+
+Pasaron `npm run typecheck`, `npm run build`,
+`node scripts/local/test-binding.mjs --ipfs` y
+`npm run web:test -- --binding-only`. Los dos últimos usan Anvil propio
+y simulan la subida y el gateway. Por separado, la subida y descarga con
+Pinata real verificaron el CID y los bytes de dos fixtures públicos de 10
+y 16.384 bytes. [Transporte y límites](11-propuestas-vinculantes.md#publicación-vigente-con-pinata).

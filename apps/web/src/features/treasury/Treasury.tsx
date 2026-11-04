@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Plus, Wallet } from 'lucide-react';
 import { Link } from '../../app/router';
 import { TokenFlow } from '../../components/forms/TokenFlow';
@@ -11,10 +11,15 @@ import { same, categoryLabel, label, type Snapshot } from '../../lib/chain';
 import { date, format } from '../../lib/amounts';
 import { type Actions } from '../../lib/ui';
 
-export function Treasury({ data, account }: Actions & { data: Snapshot; account?: Address }) {
+export function Treasury({ data, account, setDepositStatusTarget }: Actions & { data: Snapshot; account?: Address; setDepositStatusTarget: (target: HTMLDivElement | null) => void }) {
   const context = useApp();
   const [payment, setPayment] = useState<{ category?: string }>();
   const depositDialog = useRef<HTMLDialogElement>(null);
+  const statusSlot = useRef<HTMLDivElement | null>(null);
+  const attachStatusSlot = useCallback((node: HTMLDivElement | null) => {
+    statusSlot.current = node;
+    if (!node) setDepositStatusTarget(null);
+  }, [setDepositStatusTarget]);
   const depositTrigger = useRef<HTMLButtonElement>(null);
   const depositDialogId = useId();
   const depositTitleId = useId();
@@ -36,6 +41,7 @@ export function Treasury({ data, account }: Actions & { data: Snapshot; account?
     const dialog = depositDialog.current;
     if (!dialog) return;
     dialog.showModal();
+    setDepositStatusTarget(statusSlot.current);
     dialog.querySelector('input')?.focus();
   }
 
@@ -78,13 +84,13 @@ export function Treasury({ data, account }: Actions & { data: Snapshot; account?
       {account && <button type="button" className={proposalCapability.allowed || payCapability.allowed ? 'secondary' : undefined} ref={depositTrigger} disabled={!depositCapability.allowed} aria-haspopup="dialog" aria-controls={depositDialogId} onClick={openDeposit}><Plus size={17} aria-hidden="true" /> Depositar tokens</button>}
     </div>
     {account && !depositCapability.allowed && <p className="notice">{depositCapability.reason}</p>}
-    <dialog ref={depositDialog} id={depositDialogId} className="deposit-dialog" aria-labelledby={depositTitleId} onClose={() => depositTrigger.current?.focus()}>
+    <dialog ref={depositDialog} id={depositDialogId} className="deposit-dialog" aria-labelledby={depositTitleId} onClose={() => { setDepositStatusTarget(null); depositTrigger.current?.focus(); }}>
       <div className="information-heading">
         <h3 id={depositTitleId}>Depositar tokens</h3>
         <button type="button" className="secondary" onClick={() => depositDialog.current?.close()}>Cerrar</button>
       </div>
       <TokenFlow key={context.identity} depositDialog />
-      {context.tx.status !== 'idle' && context.tx.task?.startsWith('Depositar tokens ·') && <p className="notice" role="status">{context.tx.message}</p>}
+      <div ref={attachStatusSlot} />
     </dialog>
     <div ref={panel} id={panelId} hidden={!payment} className="treasury-task" onKeyDown={e => {
       if (e.key === 'Escape') { e.stopPropagation(); closeTask(); }

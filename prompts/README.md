@@ -232,3 +232,19 @@ cero fallos/omitidos. [Cierre y límites](../docs/10-desarrollo-local.md#cierre-
 Las indicaciones anteriores de 22 pendiente son históricas. La serie termina
 aquí; accesibilidad asistiva humana permanece sin validar. No iniciar editor
 persistente, hitos, publicación, nuevas facultades ni otro prompt automáticamente.
+
+## Propuestas vinculantes
+
+La [especificación](../docs/11-propuestas-vinculantes.md) define el flujo y los
+criterios de aceptación. Invocar cada prompt por separado y verificar la fase
+previa antes de continuar.
+
+1. [23 — Contratos y despliegue local](23-propuestas-vinculantes-contratos.md)
+2. [24 — Publicación IPFS verificable](24-propuestas-vinculantes-ipfs.md)
+3. [25 — Interfaz y demo multicuenta](25-propuestas-vinculantes-web.md)
+
+
+Los prompts 23–25 se completaron. El prompt 24 conserva la evidencia histórica
+con Kubo. La publicación y lectura vigentes usan [Pinata](../docs/11-propuestas-vinculantes.md#publicación-vigente-con-pinata).
+El [guion del prompt 25](../docs/10-desarrollo-local.md#cierre-25--propuestas-vinculantes-en-navegador)
+distingue la prueba multicuenta simulada de las subidas reales a Pinata.

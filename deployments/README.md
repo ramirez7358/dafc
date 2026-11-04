@@ -77,3 +77,20 @@ Nueva demo con activación única por acción 19, cuota mock de 10 y gracia de
 graceDays y registryBuildHash. La validación contrasta configuración y builds.
 Requiere Anvil propio nuevo y redespliegue completo; no migra artefactos 1–3.
 La base recauda tres cuotas (30 mock): saldo final 830, libres 530, reservas 300.
+
+## Esquema 5 — propuestas vinculantes
+
+El despliegue nuevo agrega `contracts.ClubBindingProposals` con dirección,
+ABI, hashes de código/build y hash de la transacción que crea Treasury y su
+módulo hijo. `capabilities.bindingProposals.buildHash` identifica el build.
+El exportador valida las referencias mutuas y agrega al informe una captura
+`bindingProposals` al bloque indicado, con las revisiones y el CID de cada
+votación de socios abierta. El informe de los diez pasos base conserva su
+propio rango. La validación web admite los esquemas 1 a 5.
+
+Para reproducir los recorridos en una instancia y directorio temporales:
+
+```sh
+npm run contracts:build
+node scripts/local/test-binding.mjs
+```

@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { useId, useState } from 'react';
 import { useApp } from '../../app/AppProvider';
 import { amount, format } from '../../lib/amounts';
@@ -12,6 +13,7 @@ export function TokenFlow({ projectId, monthly = false, depositDialog = false }:
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
   const fieldId = useId();
+  const checkToast = `deposit-check-${fieldId}`;
   const isDeposit = projectId === undefined;
   const unit = app.data!.tokenSymbol;
   const target = isDeposit ? 'ClubTreasury' : 'CommunityProjects';
@@ -40,11 +42,13 @@ export function TokenFlow({ projectId, monthly = false, depositDialog = false }:
   async function step(kind: 'review' | 'approve' | 'transfer') {
     if (disabled) return;
     setWorking(true); setError('');
+    if (depositDialog) toast.loading('Verificando depósito…', { id: checkToast });
     try {
       const check = await inspect();
+      if (depositDialog) toast.dismiss(checkToast);
       app.setFlow(id, { ...draft, reviewed: true, allowance: check.allowance, review: check.review, done: false });
       if (kind === 'review') return;
-      if (!draft.reviewed) throw Error('Revisá el importe antes de firmar.');
+      if (!draft.reviewed && !depositDialog) throw Error('Revisá el importe antes de firmar.');
       if (monthly && draft.review?.expiresAt !== check.data.monthly!.end) throw Error('Cambió el mes: revisá nuevamente la cuota antes de firmar.');
       if (kind === 'approve') {
         if (check.allowance >= check.value) return;
@@ -62,8 +66,17 @@ export function TokenFlow({ projectId, monthly = false, depositDialog = false }:
           app.setFlow(id, { ...draft, reviewed: false, allowance, done: true });
         }
       }
-    } catch (e) { if (app.isCurrent(app.identity)) setError(e instanceof Error ? e.message : String(e)); }
-    finally { setWorking(false); }
+    } catch (e) {
+      if (app.isCurrent(app.identity)) {
+        const message = e instanceof Error ? e.message : String(e);
+        setError(message);
+        if (depositDialog) toast.error(message, { id: checkToast });
+      } else if (depositDialog) {
+        toast.dismiss(checkToast);
+      }
+    } finally {
+      setWorking(false);
+    }
   }
   const balance = app.data?.walletBalance;
   function editAmount(value: string) {
@@ -72,30 +85,39 @@ export function TokenFlow({ projectId, monthly = false, depositDialog = false }:
   }
 
   const sufficient = draft.reviewed && draft.allowance !== undefined && draft.allowance >= amount(draft.amount, app.data!.decimals);
-  return <form aria-label={title} onSubmit={e => { e.preventDefault(); void step('review'); }}>
-    {!depositDialog && <h3>{title}</h3>}<p>{depositDialog && capability.allowed ? 'Podés depositar sin membresía. Si hace falta, vas a autorizar el importe antes de depositar.' : capability.reason}</p><fieldset disabled={disabled}>
+  return <form aria-label={title} onSubmit={e => { e.preventDefault(); void step(depositDialog ? (sufficient ? 'transfer' : 'approve') : 'review'); }}>
+    {!depositDialog && <><h3>{title}</h3><p>{capability.reason}</p></>}<fieldset disabled={disabled}>
+      {depositDialog && <ol className="deposit-steps" aria-label="Pasos del depósito">
+        <li aria-current={!sufficient ? 'step' : undefined}>
+          <span aria-hidden="true">{sufficient ? '✓' : '1'}</span>
+          {sufficient ? 'Autorizado' : 'Autorizar'}
+        </li>
+        <li aria-current={sufficient ? 'step' : undefined}><span aria-hidden="true">2</span> Depositar</li>
+      </ol>}
       <label htmlFor={fieldId}>{fieldLabel}</label>
       {depositDialog && balance !== undefined && <p id={`${fieldId}-balance`} className="note deposit-balance">
         Saldo disponible: <strong>{fmt(balance)} {unit}</strong>
       </p>}
       <div className={depositDialog ? 'deposit-amount' : undefined}>
-        <input readOnly={monthly} id={fieldId} inputMode="decimal" autoComplete="off" value={draft.amount} aria-invalid={!!error} aria-describedby={depositDialog ? `${fieldId}-balance ${fieldId}-error` : `${fieldId}-error`} onChange={e => editAmount(e.target.value)} />
+        <input readOnly={monthly} id={fieldId} inputMode="decimal" autoComplete="off" value={draft.amount} aria-invalid={!!error} aria-describedby={depositDialog ? `${fieldId}-balance` : `${fieldId}-error`} onChange={e => editAmount(e.target.value)} />
         {depositDialog && balance !== undefined && <button type="button" className="secondary" aria-label="MAX: usar saldo disponible" disabled={balance === 0n} onClick={() => editAmount(fmt(balance))}>MAX</button>}
       </div>
-      <p>{monthly ? `Importe fijo en ${unit} para el mes indicado.` : `Unidad: ${unit}. Usá punto decimal, sin separadores de miles.`}</p><button type="submit">Revisar {monthly ? 'cuota' : isDeposit ? 'depósito' : 'aporte'}</button>
-      {working && <p role="status">Validando saldo, condiciones y autorización al mismo bloque…</p>}
-      {draft.reviewed && <div className="flow-review" role="status">
-        <p>Revisión al bloque {String(draft.review?.block)}. Las condiciones se vuelven a validar antes de cada firma.</p><h4>{sufficient ? 'Paso actual: confirmar transferencia' : 'Paso actual: autorizar tokens'}</h4>
-        <p>Importe: {draft.amount} {unit} · saldo revisado: {fmt(draft.review?.balance ?? 0n)} {unit}.</p>
-        <p>Autorización actual: {fmt(draft.allowance ?? 0n)} {unit}. Quedan {sufficient ? '1 confirmación' : '2 confirmaciones'} de wallet: {sufficient ? action.toLowerCase() : 'autorizar y luego confirmar la transferencia'}.</p>
-        <p>Token: <code>{contracts.MockToken.address}</code></p><p>Cuenta: <code>{app.account}</code></p><p>Contrato autorizado: <code>{contracts[target].address}</code></p>
-        <p>Autorizar permite recibir este importe exacto; no mueve fondos. Cada paso requiere tu acción explícita.</p>
-        {project && <p>Faltante revisado: {fmt(draft.review?.remaining ?? 0n)} {unit}. Beneficiario fijo: <code>{project.beneficiary}</code></p>}
-      </div>}
-      {draft.reviewed && !sufficient && <button type="button" onClick={() => void step('approve')}>{authorize}</button>}
-      <button type="button" disabled={!draft.reviewed || !sufficient || disabled} onClick={() => void step('transfer')}>{action}</button>
+      {depositDialog ? <button type="submit">{sufficient ? action : authorize}</button> : <>
+        <p>{monthly ? `Importe fijo en ${unit} para el mes indicado.` : `Unidad: ${unit}. Usá punto decimal, sin separadores de miles.`}</p><button type="submit">Revisar {monthly ? 'cuota' : isDeposit ? 'depósito' : 'aporte'}</button>
+        {working && <p role="status">Validando saldo, condiciones y autorización al mismo bloque…</p>}
+        {draft.reviewed && <div className="flow-review" role="status">
+          <p>Revisión al bloque {String(draft.review?.block)}. Las condiciones se vuelven a validar antes de cada firma.</p><h4>{sufficient ? 'Paso actual: confirmar transferencia' : 'Paso actual: autorizar tokens'}</h4>
+          <p>Importe: {draft.amount} {unit} · saldo revisado: {fmt(draft.review?.balance ?? 0n)} {unit}.</p>
+          <p>Autorización actual: {fmt(draft.allowance ?? 0n)} {unit}. Quedan {sufficient ? '1 confirmación' : '2 confirmaciones'} de wallet: {sufficient ? action.toLowerCase() : 'autorizar y luego confirmar la transferencia'}.</p>
+          <p>Token: <code>{contracts.MockToken.address}</code></p><p>Cuenta: <code>{app.account}</code></p><p>Contrato autorizado: <code>{contracts[target].address}</code></p>
+          <p>Autorizar permite recibir este importe exacto; no mueve fondos. Cada paso requiere tu acción explícita.</p>
+          {project && <p>Faltante revisado: {fmt(draft.review?.remaining ?? 0n)} {unit}. Beneficiario fijo: <code>{project.beneficiary}</code></p>}
+        </div>}
+        {draft.reviewed && !sufficient && <button type="button" onClick={() => void step('approve')}>{authorize}</button>}
+        <button type="button" disabled={!draft.reviewed || !sufficient || disabled} onClick={() => void step('transfer')}>{action}</button>
+      </>}
     </fieldset>
-    {draft.done && <p role="status">{monthly ? 'Cuota confirmada' : isDeposit ? 'Depósito confirmado' : 'Aporte confirmado'}. {draft.amount} {unit}. No se enviará otra operación automáticamente.</p>}
-    <p id={`${fieldId}-error`} role={error ? 'alert' : undefined}>{error}</p>
+    {!depositDialog && draft.done && <p role="status">{monthly ? 'Cuota confirmada' : isDeposit ? 'Depósito confirmado' : 'Aporte confirmado'}. {draft.amount} {unit}. No se enviará otra operación automáticamente.</p>}
+    {!depositDialog && <p id={`${fieldId}-error`} role={error ? 'alert' : undefined}>{error}</p>}
   </form>;
 }

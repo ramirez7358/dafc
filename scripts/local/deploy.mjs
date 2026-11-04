@@ -8,7 +8,7 @@ assert.equal(await client.getBlockNumber({ cacheTime: 0 }), 0n, 'Deploy requires
 // Invalidate old exports before the first mutation. A partial run must never look complete.
 await rm(output, { force: true });
 await rm(`${outputDir}/demo-report.json`, { force: true });
-const m = { schemaVersion: 4, chainId: 31337, rpcUrl: client.transport.url,
+const m = { schemaVersion: 5, chainId: 31337, rpcUrl: client.transport.url,
   accounts: addresses, contracts: {}, status: 'deployed' };
 async function deploy(name, args = []) {
   await guard();
@@ -23,7 +23,9 @@ m.deploymentBlock = first.blockNumber;
 m.deploymentBlockHash = first.blockHash;
 m.contracts.ClubRegistry = { address: await read(m, 'ClubGovernance', 'registry'), abi: artifacts.ClubRegistry.abi };
 await deploy('MockToken');
-await deploy('ClubTreasury', [m.contracts.ClubGovernance.address, m.contracts.MockToken.address]);
+const treasury = await deploy('ClubTreasury', [m.contracts.ClubGovernance.address, m.contracts.MockToken.address]);
+m.contracts.ClubBindingProposals = { address: await read(m, 'ClubTreasury', 'bindingProposals'),
+  abi: artifacts.ClubBindingProposals.abi, transactionHash: treasury.transactionHash };
 await deploy('CommunityProjects', [m.contracts.ClubGovernance.address, m.contracts.MockToken.address]);
 await deploy('ClubVoting', [m.contracts.ClubGovernance.address]);
 await govern(m, 'proposeLinkVoting', [m.contracts.ClubVoting.address]);
@@ -40,6 +42,7 @@ for (const [name, contract] of Object.entries(m.contracts)) {
 }
 m.capabilities = { councilResponses: { action: 18, abiHash: keccak256(new TextEncoder().encode(JSON.stringify(m.contracts.ClubGovernance.abi))), buildHash: m.contracts.ClubGovernance.buildHash } };
 m.capabilities.monthlyMembership = { fee: '10000000', graceDays: 10, registryBuildHash: m.contracts.ClubRegistry.buildHash };
+m.capabilities.bindingProposals = { buildHash: m.contracts.ClubBindingProposals.buildHash };
 m.transactions = transactions;
 await save(output, m);
 console.log(`Deployment exported: ${output} (initial block ${m.deploymentBlock})`);

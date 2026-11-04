@@ -1090,3 +1090,64 @@ y el umbral vigentes. Una edición exige otra publicación. Para el JSON de
 respuesta institucional v1, una ficha Markdown usa el hash de contenido de la
 consulta como `proposal.proposalId` y `1` como `proposal.version`. La consulta
 conserva su carácter consultivo y el gasto sigue su cauce independiente.
+
+## Propuestas vinculantes en dos instancias — 2026-11-03
+
+El usuario definió una revisión inicial del consejo, publicación posterior del
+Markdown en IPFS y decisión final por voto de socios. Confirmó exigir quórum
+como participación mínima al cierre y mayoría afirmativa. El 50 %, las
+ventanas de siete días, la abstención, el CID raw y la ejecución explícita
+contra presupuesto existente son parámetros propuestos para el MVP.
+La [especificación](11-propuestas-vinculantes.md) fija su alcance, casos de
+aceptación y orden de implementación. Esta entrega registra diseño y prompts.
+
+## Prompt 23 — implementación contractual
+
+- Treasury crea `ClubBindingProposals` en su constructor y conserva su dirección
+  inmutable. El despliegue nuevo requiere esquema 5 y un Anvil limpio. La
+  lectura web mantiene esquemas 1–4 con las huellas históricas correspondientes.
+- El consejo se captura recorriendo sus tres plazas con la misma condición
+  de cargo y cuota vigente que usa Governance. El padrón de socios se fija
+  con la revisión de Registry y el timestamp. Los checkpoints por período
+  dan el tamaño histórico sin recorrer wallets en una escritura.
+- Un ID global identifica cada revisión. El ID de propuesta cero abre una
+  propuesta nueva. Una revisión posterior se abre tras un estado terminal.
+  Cualquier wallet puede cerrar una votación o marcar un vencimiento. Las
+  ventanas de publicación y ejecución se cuentan desde el cierre programado.
+- `openMembers` exige los 36 bytes canónicos del CID y los contrasta con el
+  SHA-256 congelado. Se deriva la referencia desde el digest. Un fallo de
+  validación deja disponible la misma revisión para otro intento.
+- `payBinding` recibe solo el ID. Treasury autentica el módulo y consulta el
+  pago congelado durante la ejecución. Ambos usan la contabilidad del pago
+  delegado. Una reversión restaura la aprobación y permite reintentar dentro
+  del plazo. El gasto consume presupuesto existente sin reserva previa.
+
+### Transporte histórico de propuestas vinculantes — prompt 24
+
+La demo del prompt 24 usó Kubo en loopback para importar y fijar un bloque raw con SHA-256.
+Vite exige el CID esperado y confirma el bloque con una lectura antes de
+responder. La autorización reutiliza el límite temporal y el control de
+replay de la publicación consultiva, con un mensaje específico por instancia
+y revisión. Un reintento usa firma nueva y conserva el CID de los mismos
+bytes. [Evidencia histórica](11-propuestas-vinculantes.md#transporte-local-del-prompt-24). La decisión de transporte vigente figura más abajo.
+
+### Interfaz del prompt 25
+
+El detalle de propuestas vinculantes usa revisiones on-chain del manifiesto
+5 en el snapshot común de la aplicación. El borrador y la copia exacta se
+manejan fuera de cadena mediante edición, descarga e importación. La
+interfaz pide una copia verificada para el voto del consejo y una lectura
+IPFS verificada para el voto de socios. Publicación, apertura y ejecución
+requieren acciones explícitas separadas. Se mantienen las reglas
+contractuales de los prompts 23 y 24.
+
+
+### Pinata como transporte de propuestas vinculantes
+
+La API pública de Pinata rechazó CAR para el plan gratuito. La subida estándar
+con el perfil `cid_version=v1` devolvió el CID raw previsto para los fixtures de
+10 y 16.384 bytes, que también se verificaron al descargar. Se usa Pinata para
+publicación y lectura, con comparación estricta del CID y SHA-256. El JWT queda
+en el servidor y las lecturas del gateway son públicas. La demo automatizada
+simula el transporte HTTP. El compromiso contractual y el flujo de edición
+conservan las reglas de la revisión congelada.

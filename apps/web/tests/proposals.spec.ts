@@ -31,7 +31,8 @@ async function refresh(page: Page) { await page.getByRole('button', { name: 'Act
 async function open(page: Page, copy: Copy) {
   await choose(page, 0);
   await go(page, '/consultas');
-  const details = page.locator('#consultas > details'); if (!await details.evaluate(e => (e as HTMLDetailsElement).open)) await details.locator('summary').click();
+  const details = page.locator('#consultas > details').filter({ has: page.getByText('Proponer apertura al consejo', { exact: true }) });
+  if (!await details.evaluate(e => (e as HTMLDetailsElement).open)) await details.locator('summary').click();
   const form = page.getByRole('form', { name: 'Abrir consulta no vinculante', exact: true });
   for (const [name, text] of Object.entries({ 'Título de consulta': copy.title, 'URI pública HTTPS o IPFS': copy.uri, 'Hash keccak256 del JSON': copy.hash, 'Duración en días enteros': '3' })) await form.getByLabel(name, { exact: true }).fill(text);
   await form.getByRole('button', { name: 'Proponer apertura', exact: true }).click(); await confirmed(page);
@@ -144,7 +145,7 @@ test('Asociación, historial y captura: otra instancia, discrepancias y RPC sin 
 test('Fichas reales multicuenta: versiones conservadas, lectura pública, gasto declarado y voto', async ({ page, browser }) => {
   test.setTimeout(360000);
   await wallet(page); await page.goto('/consultas'); await choose(page, 3);
-  await page.locator('#consultas summary').click(); await expect(page.getByRole('button', { name: 'Proponer apertura', exact: true })).toBeDisabled();
+  await page.getByText('Proponer apertura al consejo', { exact: true }).click(); await expect(page.getByRole('button', { name: 'Proponer apertura', exact: true })).toBeDisabled();
   const before = await custody();
   const startingBlock = await client.getBlockNumber({ cacheTime: 0 });
   await open(page, catalog['equipment-v1']);
@@ -219,7 +220,7 @@ test('UI conserva anclas ante ficha inválida, contexto ajeno, colisión y susti
 });
 
 test('Apertura verifica copia exacta antes de solicitar firma', async ({ page }) => {
-  await wallet(page); await page.goto('/consultas'); await choose(page, 0); await page.locator('#consultas summary').click();
+  await wallet(page); await page.goto('/consultas'); await choose(page, 0); await page.getByText('Proponer apertura al consejo', { exact: true }).click();
   const form = page.getByRole('form', { name: 'Abrir consulta no vinculante', exact: true });
   for (const [name, text] of Object.entries({ 'Título de consulta': calendar.title, 'URI pública HTTPS o IPFS': catalog['calendar-v1'].uri, 'Hash keccak256 del JSON': catalog['calendar-v1'].hash })) await form.getByLabel(name, { exact: true }).fill(text);
   const before = await client.getBlockNumber({ cacheTime: 0 });

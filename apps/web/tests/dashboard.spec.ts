@@ -43,7 +43,6 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
   await revealForm(page, 'Depositar tokens');
   const depositForm = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   await depositForm.getByLabel('Importe del depósito', { exact: true }).fill('12.345678');
-  await depositForm.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   await depositForm.getByRole('button', { name: 'Autorizar depósito', exact: true }).click(); await confirmed(page);
   await expect(depositForm.getByRole('button', { name: 'Depositar', exact: true })).toBeEnabled();
   // Rejection comes from the injected wallet, before any transaction is sent.
@@ -55,7 +54,8 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
   try {
     await page.getByRole('button', { name: 'Depositar', exact: true }).click();
     await expect(page.getByTestId('transaction')).toContainText('pendiente de confirmación');
-    await expect(page.getByTestId('transaction').locator(':scope > code')).toHaveText(/^0x[0-9a-fA-F]{64}$/);
+    await expect(depositForm.getByText('Verificando depósito…', { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('transaction')).toHaveAttribute('data-hash', /^0x[0-9a-fA-F]{64}$/);
     await go(page, '/campanas');
     await expect(page.getByTestId('transaction')).toContainText('pendiente de confirmación');
     await expect(page.locator('.wallet button')).toBeDisabled();
@@ -69,17 +69,16 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
   // Deliberately insufficient execution gas: a mined revert, accounting unchanged.
   await revealForm(page, 'Depositar tokens');
   await depositForm.getByLabel('Importe del depósito', { exact: true }).fill('1');
-  await depositForm.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   await depositForm.getByRole('button', { name: 'Autorizar depósito', exact: true }).click(); await confirmed(page);
   await expect(depositForm.getByRole('button', { name: 'Depositar', exact: true })).toBeEnabled();
   await page.evaluate(() => (window as unknown as { walletTest: { lowGas(): void } }).walletTest.lowGas());
   await page.getByRole('button', { name: 'Depositar', exact: true }).click();
   await expect(page.getByTestId('transaction')).toContainText('revertida');
-  await expect(page.getByTestId('transaction').locator(':scope > code')).toHaveText(/^0x[0-9a-fA-F]{64}$/);
+  await expect(page.getByTestId('transaction')).toHaveAttribute('data-hash', /^0x[0-9a-fA-F]{64}$/);
   await expect(page.getByTestId('free')).toHaveText('542.345678');
   await page.evaluate(() => (window as unknown as { walletTest: { chain(s: string): void } }).walletTest.chain('0x1'));
   await expect(page.getByRole('alert')).toContainText('Red incorrecta');
-  await expect(page.getByRole('button', { name: 'Depositar', exact: true, includeHidden: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Autorizar depósito', exact: true, includeHidden: true })).toBeDisabled();
   await page.evaluate(() => (window as unknown as { walletTest: { chain(s: string): void } }).walletTest.chain('0x7a69'));
   await expect(page.getByRole('alert')).toHaveCount(0);
   await choose(page, 0);

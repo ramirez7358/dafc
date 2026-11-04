@@ -3,24 +3,26 @@ import { Link, resolveRoute } from '../app/router';
 import { Treasury } from '../features/treasury/Treasury';
 import { Membership } from '../features/membership/Membership';
 import { Projects } from '../features/projects/Projects';
+import { Binding } from '../features/binding/Binding';
 import { Voting } from '../features/voting/Voting';
 import { Activity } from '../features/activity/Activity';
 import { HomePage } from './HomePage';
 import { HowItWorksPage } from './HowItWorksPage';
 
-export function RoutePage({ route }: { route: ReturnType<typeof resolveRoute> }) {
-  const { data, account, send, enabled, busy, error } = useApp();
+export function RoutePage({ route, setDepositStatusTarget }: { route: ReturnType<typeof resolveRoute>; setDepositStatusTarget: (target: HTMLDivElement | null) => void }) {
+  const { data, account, send, enabled, busy, error, identity } = useApp();
   if (route.kind === 'invalid' || route.kind === 'missing') return <div className="card">
     <p>{route.kind === 'invalid' ? 'El identificador de esta dirección no es válido.' : 'La dirección solicitada no corresponde a una pantalla de DAFC.'}</p>
     <Link href={route.parent}>{route.parent === '/' ? 'Volver al inicio' : 'Volver a la lista'}</Link>
   </div>;
   if (route.path === '/como-funciona') return <HowItWorksPage />;
   if (!data) return <p role="status">{error ? 'Estado no disponible. Revisá el error de lectura y actualizá el estado.' : 'Cargando estado público verificado…'}</p>;
+  if (route.parent === '/propuestas') return <Binding key={`${identity}:${route.path}`} data={data} proposalId={route.kind === 'detail' ? BigInt(route.id) : undefined} />;
   const actions = { data, send, enabled, busy };
   if (route.kind === 'detail') return <><Link href={route.parent + new URL(window.location.href).search}>Volver a la lista</Link>
     {route.parent === '/consejo' ? <Membership key={route.id} {...actions} detailId={route.id} /> : route.parent === '/campanas' ? <Projects key={route.id} {...actions} detailId={route.id} /> : <Voting key={`${account ?? 'public'}:${route.id}`} {...actions} detailId={route.id} />}</>;
   switch (route.path) {
-    case '/tesoreria': return <Treasury {...actions} account={account} />;
+    case '/tesoreria': return <Treasury {...actions} account={account} setDepositStatusTarget={setDepositStatusTarget} />;
     case '/consejo': return <Membership key={`council:${new URL(window.location.href).searchParams.get('accion') ?? ''}`} {...actions} />;
     case '/socios': return <Membership key="members" {...actions} view="members" />;
     case '/campanas': return <Projects {...actions} />;

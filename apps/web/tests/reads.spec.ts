@@ -70,7 +70,7 @@ test('Incremental equivale a reconstrucción: bloque común, logs acotados y fal
   const keys = incremental.events.map((e: { blockNumber: string; transactionHash: string; logIndex: number }) => `${e.blockNumber}:${e.transactionHash}:${e.logIndex}`);
   expect(new Set(keys).size).toBe(keys.length);
   const logs = used.filter(r => r.method === 'eth_getLogs').map(r => r.params[0] as { fromBlock: string; toBlock: string });
-  expect(logs.length).toBe(12); // 2049 new blocks / 2000, six contracts.
+  expect(logs).toHaveLength(2 * Object.keys(manifest.contracts).length); // Two ranges for 2049 new blocks.
   for (const range of logs) { expect(BigInt(range.fromBlock)).toBeGreaterThan(BigInt(before.block)); expect(BigInt(range.toBlock) - BigInt(range.fromBlock)).toBeLessThan(2000n); }
   for (const r of used.filter(r => r.method === 'eth_call' || r.method === 'eth_getCode')) expect(BigInt(r.params[1] as string)).toBe(BigInt(incremental.block));
   await writeFile(`${evidence}snapshot-report.json`, JSON.stringify({ block: incremental.block, events: keys.length, logRanges: logs, commonStateBlock: true, partialFailureRetriedSameRange: true, equalsFullRebuild: true }, null, 2));
@@ -104,7 +104,7 @@ test('Falla RPC conserva lectura marcada, bloquea escrituras y oculta cuenta pre
   await page.getByRole('button', { name: 'Actualizar estado', exact: true, includeHidden: true }).evaluate((button: HTMLButtonElement) => button.click());
   await expect(page.getByTestId('connection-status')).toContainText('Datos desactualizados');
   await expect(page.getByTestId('free')).toHaveText(previousFree!);
-  await expect(form.getByRole('button', { name: 'Revisar depósito', exact: true })).toBeDisabled();
+  await expect(form.getByRole('button', { name: 'Autorizar depósito', exact: true })).toBeDisabled();
   await page.screenshot({ path: `${evidence}stale-desktop.png`, fullPage: true });
   await page.setViewportSize({ width: 320, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -242,7 +242,6 @@ test('Un refresco durante preflight espera sin perder la autorización explícit
   await page.getByRole('button', { name: 'Depositar tokens', exact: true }).click();
   const form = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   await form.getByLabel('Importe del depósito', { exact: true }).fill('1');
-  await form.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   await expect(form.getByRole('button', { name: 'Autorizar depósito', exact: true })).toBeEnabled();
   const balance = await client.readContract({ ...token, functionName: 'balanceOf', args: [manifest.accounts.socioA] });
   const block = await client.getBlockNumber({ cacheTime: 0 });
@@ -283,7 +282,6 @@ test('Refresco normal conserva controles utilizables y espera antes de firmar', 
   await page.getByRole('button', { name: 'Depositar tokens', exact: true }).click();
   const form = page.getByRole('form', { name: 'Depositar tokens', exact: true });
   await form.getByLabel('Importe del depósito', { exact: true }).fill('1');
-  await form.getByRole('button', { name: 'Revisar depósito', exact: true }).click();
   const authorize = form.getByRole('button', { name: 'Autorizar depósito', exact: true }); await expect(authorize).toBeEnabled();
   let release!: () => void; let entered!: () => void;
   const gate = new Promise<void>(r => { release = r; }); const started = new Promise<void>(r => { entered = r; });

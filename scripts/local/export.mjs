@@ -42,9 +42,21 @@ if (m.schemaVersion >= 3) {
   for (const record of records) latest[String(record.parameters.consultationId)] = await at('latestResponseId', [record.parameters.consultationId]);
   councilResponses = { blockNumber: block.number, blockHash: block.hash, timestamp: block.timestamp, records, latest };
 }
+const block = await client.getBlock();
+const binding = (functionName, args = []) => client.readContract({
+  ...m.contracts.ClubBindingProposals, functionName, args, blockNumber: block.number,
+});
+const revisions = [];
+const nextRevision = await binding('nextRevisionId');
+for (let id = 1n; id < nextRevision; id++) {
+  const revision = await binding('getRevision', [id]);
+  const cid = revision.membersOpenedAt ? await binding('contentReference', [id]) : undefined;
+  revisions.push({ id, ...revision, cid });
+}
+const bindingProposals = { blockNumber: block.number, blockHash: block.hash, timestamp: block.timestamp, revisions };
 await save(`${outputDir}/demo-report.json`, { schemaVersion: m.schemaVersion, chainId: m.chainId,
   deploymentBlock: m.deploymentBlock, completedBlock: m.completedBlock,
   acceptanceSteps: Array.from({ length: 10 }, (_, i) => ({ step: i + 1, status: 'passed' })),
   transactions: m.transactions, expectedReverts: m.transactions.filter(t => t.expectedError), counts,
-  final: m.final, events, councilResponses });
-console.log(`Acceptance step 10 OK: ${events.length} events, ${m.transactions.length} transactions; public artifacts in deployments/`);
+  final: m.final, events, councilResponses, bindingProposals });
+console.log(`Acceptance step 10 OK: ${events.length} events, ${m.transactions.length} transactions; public artifacts in ${outputDir}/`);

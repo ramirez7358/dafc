@@ -13,11 +13,13 @@ const responseReportBackup = await readFile(responseReport).catch(e => { if (e.c
 const backups = await Promise.all(paths.map(p => readFile(new URL(p, root))));
 const indexPath = new URL('deployments/content/proposals/demo-index.json', root);
 const indexBackup = await readFile(indexPath).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
-const evidencePath = `docs/evidencia/cuotas/dashboard/${process.argv.includes('--remaining') ? 'restantes/' : process.argv.includes('--activity-only') ? 'revision-final/' : process.argv.includes('--details-only') ? 'detalles-finales/' : ''}`;
+const bindingOnly = process.argv.includes('--binding-only');
+const verifyBinding = bindingOnly || process.argv.length === 2;
+const evidencePath = process.env.DAFC_WEB_EVIDENCE ?? (bindingOnly ? 'docs/evidencia/vinculantes/web/' : `docs/evidencia/cuotas/dashboard/${process.argv.includes('--remaining') ? 'restantes/' : process.argv.includes('--activity-only') ? 'revision-final/' : process.argv.includes('--details-only') ? 'detalles-finales/' : ''}`);
 const evidence = new URL(evidencePath, root);
 const responseIndex = new URL('deployments/content/responses/demo-index.json', root);
 const responseBackup = await readFile(responseIndex).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
-await mkdir(new URL('regresion/', evidence), { recursive: true });
+await mkdir(bindingOnly ? evidence : new URL('regresion/', evidence), { recursive: true });
 const children = [];
 let cleanupPromise;
 function cleanup() { return cleanupPromise ??= stopAndRestore(); }
@@ -48,19 +50,30 @@ try {
   }
   if (!ready) throw Error('Isolated Anvil failed to start');
   await run('npm', ['run', 'demo:local'], { DAFC_RPC_URL: rpc });
-  await run('npm', ['run', 'demo:proposals'], { DAFC_RPC_URL: rpc });
-  await copyFile(indexPath, new URL('demo-index.json', evidence));
   const cleanBase = await client.request({ method: 'evm_snapshot' });
-  await run(process.execPath, ['scripts/local/responses-demo.mjs'], { DAFC_RPC_URL: rpc, DAFC_RESPONSES_ISOLATED: '1' });
-  await run(process.execPath, ['scripts/local/export.mjs'], { DAFC_RPC_URL: rpc });
-  start(process.execPath, ['scripts/local/serve-content.mjs']);
-  const vite = start(process.execPath, ['node_modules/vite/bin/vite.js', 'apps/web', '--host', '127.0.0.1', '--port', '15173', '--strictPort'], {}, true);
+  if (!bindingOnly) {
+    await run('npm', ['run', 'demo:proposals'], { DAFC_RPC_URL: rpc });
+    await copyFile(indexPath, new URL('demo-index.json', evidence));
+    await run(process.execPath, ['scripts/local/responses-demo.mjs'], { DAFC_RPC_URL: rpc, DAFC_RESPONSES_ISOLATED: '1' });
+    await run(process.execPath, ['scripts/local/export.mjs'], { DAFC_RPC_URL: rpc });
+    start(process.execPath, ['scripts/local/serve-content.mjs']);
+  }
+  const fixture = verifyBinding ? ['--import', './scripts/local/pinata-fixture.mjs'] : [];
+  const bindingEnv = verifyBinding ? { PINATA_JWT: 'test-jwt', PINATA_GATEWAY: 'https://gateway.pinata.cloud', DAFC_PINATA_FIXTURE: '1' } : {};
+  const vite = start(process.execPath, [...fixture, 'node_modules/vite/bin/vite.js', 'apps/web', '--host', '127.0.0.1', '--port', '15173', '--strictPort'], bindingEnv, true);
   ready = false;
   for (let i = 0; i < 100 && vite.exitCode === null; i++) {
     try { if ((await fetch('http://127.0.0.1:15173')).ok) { ready = true; break; } } catch {}
     await delay(100);
   }
   if (!ready) throw Error('Isolated Vite failed to start');
+  if (verifyBinding) {
+    await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'binding.spec.ts']);
+    for (const name of ['binding-executed.png', 'binding-no-quorum.png', 'binding-content-error.png', 'binding-report.json']) {
+      await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
+    }
+  }
+  if (!bindingOnly) {
   await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts']);
   for (const name of ['membership-desktop.png', 'membership-mobile.png']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
   if (process.argv.includes('--membership-only')) { console.log('Monthly membership browser tests complete.'); } else {
@@ -140,7 +153,7 @@ try {
   }
   }
   }
- } } finally { await cleanup(); }
+ } } } finally { await cleanup(); }
 async function stopAndRestore() {
   for (const child of children.reverse()) if (child.exitCode === null) {
     child.kill('SIGTERM');

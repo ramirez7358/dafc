@@ -7,13 +7,15 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 
 import {ClubRegistry} from "./ClubRegistry.sol";
 
+import {ClubBindingProposals, IBindingGovernance} from "./ClubBindingProposals.sol";
+
 interface ITreasuryAuthority {
     function registry() external view returns (ClubRegistry);
     function isCouncil(address account) external view returns (bool);
 }
 
 /// @notice Local mock custody: R <= A <= B, free = A-R, external surplus = B-A.
-/// @dev Exact-transfer, non-rebasing mock ERC20; only budgeted delegated payments.
+/// @dev Exact-transfer, non-rebasing mock ERC20; only budgeted payments.
 contract ClubTreasury is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -69,6 +71,7 @@ contract ClubTreasury is ReentrancyGuard {
 
     address public immutable governance;
     IERC20 public immutable token;
+    ClubBindingProposals public immutable bindingProposals;
     uint256 public accountedFunds;
     uint256 public totalReserved;
     mapping(bytes32 => bool) public categoryExists;
@@ -80,6 +83,7 @@ contract ClubTreasury is ReentrancyGuard {
         }
         governance = governance_;
         token = token_;
+        bindingProposals = new ClubBindingProposals(IBindingGovernance(governance_));
     }
 
     modifier onlyGovernance() {
@@ -157,7 +161,20 @@ contract ClubTreasury is ReentrancyGuard {
         if (recipient == address(0) || recipient == address(this)) revert InvalidRecipient();
         if (!isDelegate(msg.sender, category)) revert UnauthorizedPayment();
         if (amount > delegations[msg.sender][category].limit) revert LimitExceeded();
-        if (amount > remainingBudget[category]) revert InsufficientBudget();
+        _pay(category, recipient, amount);
+    }
+
+    function payBinding(uint256 revisionId) external nonReentrant whenActive {
+        if (msg.sender != address(bindingProposals)) revert UnauthorizedPayment();
+        ClubBindingProposals.Payment memory payment = bindingProposals.executingPayment(revisionId);
+        _category(payment.category);
+        _pay(payment.category, payment.recipient, payment.amount);
+    }
+
+    function _pay(bytes32 category, address recipient, uint256 amount) private {
+        if (amount > remainingBudget[category] || amount > accountedFunds) {
+            revert InsufficientBudget();
+        }
         uint256 beforeBalance = token.balanceOf(address(this));
         uint256 recipientBalance = token.balanceOf(recipient);
         if (amount > beforeBalance) revert InsufficientBudget();

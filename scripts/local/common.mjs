@@ -14,7 +14,7 @@ const mnemonic = 'test test test test test test test test test test test junk';
 const roles = ['presidente', 'secretario', 'vocal', 'tesorero', 'socioA', 'socioB', 'aportanteA', 'aportanteB', 'beneficiario', 'desplegador'];
 export const accounts = Object.fromEntries(roles.map((role, addressIndex) => [role, mnemonicToAccount(mnemonic, { addressIndex })]));
 export const addresses = Object.fromEntries(Object.entries(accounts).map(([role, a]) => [role, a.address]));
-export const names = ['ClubGovernance', 'ClubRegistry', 'ClubTreasury', 'CommunityProjects', 'MockToken', 'ClubVoting'];
+export const names = ['ClubGovernance', 'ClubRegistry', 'ClubTreasury', 'CommunityProjects', 'MockToken', 'ClubVoting', 'ClubBindingProposals'];
 export const artifacts = Object.fromEntries(await Promise.all(names.map(async name => [name,
   JSON.parse(await readFile(`${root}contracts/out/${name}.sol/${name}.json`, 'utf8'))])));
 const rpcUrl = process.env.DAFC_RPC_URL ?? 'http://127.0.0.1:8545';
@@ -91,7 +91,7 @@ export async function load() {
     'Stale deployment: chain was reset; redeploy');
   assert.equal((await client.getBlock({ blockNumber: BigInt(m.deploymentBlock) })).hash, m.deploymentBlockHash,
     'Stale deployment: restart from a clean Anvil and redeploy');
-  assert.equal(m.schemaVersion, 4, 'Stale schema: redeploy for monthly membership');
+  assert.equal(m.schemaVersion, 5, 'Stale schema: redeploy for binding proposals');
   assert.equal(m.capabilities?.monthlyMembership?.graceDays, 10, 'Missing monthly membership capability');
   assert.equal(m.capabilities.monthlyMembership.registryBuildHash, m.contracts.ClubRegistry.buildHash, 'Invalid monthly membership build capability');
   assert.equal(await read(m, 'ClubRegistry', 'monthlyFeesEnabled'), true);
@@ -99,6 +99,7 @@ export async function load() {
   assert.equal(m.capabilities?.councilResponses?.action, 18, 'Missing response capability');
   assert.equal(m.capabilities.councilResponses.abiHash, keccak256(new TextEncoder().encode(JSON.stringify(m.contracts.ClubGovernance.abi))), 'Stale response ABI capability');
   assert.equal(m.capabilities.councilResponses.buildHash, m.contracts.ClubGovernance.buildHash, 'Stale response build capability');
+  assert.equal(m.capabilities?.bindingProposals?.buildHash, m.contracts.ClubBindingProposals.buildHash, 'Invalid binding proposals capability');
   for (const name of names) {
     const contract = m.contracts[name];
     assert.deepEqual(contract.abi, artifacts[name].abi, `Stale ABI: ${name}; redeploy`);
@@ -110,6 +111,10 @@ export async function load() {
   assert.equal((await read(m, 'ClubVoting', 'governance')).toLowerCase(), m.contracts.ClubGovernance.address.toLowerCase());
   assert.equal((await read(m, 'ClubVoting', 'registry')).toLowerCase(), m.contracts.ClubRegistry.address.toLowerCase());
   for (const [name, fn, expected] of [
+    ['ClubTreasury', 'bindingProposals', m.contracts.ClubBindingProposals.address],
+    ['ClubBindingProposals', 'treasury', m.contracts.ClubTreasury.address],
+    ['ClubBindingProposals', 'governance', m.contracts.ClubGovernance.address],
+    ['ClubBindingProposals', 'registry', m.contracts.ClubRegistry.address],
     ['ClubGovernance', 'registry', m.contracts.ClubRegistry.address],
     ['ClubGovernance', 'treasury', m.contracts.ClubTreasury.address],
     ['ClubGovernance', 'projects', m.contracts.CommunityProjects.address],

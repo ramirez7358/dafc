@@ -256,3 +256,51 @@ body:has(:is(.information-dialog, .deposit-dialog)[open]) { overflow: hidden; }
   padding: 0;
   white-space: nowrap;
 }
+
+[data-sonner-toaster].transaction-toast { z-index: 5; }
+.transaction-toast [data-sonner-toast][data-styled="true"] [data-close-button] {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+.transaction-toast-message { display: block; margin-top: .25rem; font-weight: 400; }
+.deposit-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+.deposit-steps li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem 0;
+  border-bottom: 2px solid var(--line);
+  font-size: .85rem;
+}
+.deposit-steps li[aria-current="step"] { border-color: currentColor; font-weight: 700; }
+.deposit-steps li span {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.deposit-steps li[aria-current="step"] span { background: #214d3a; color: white; }
+.transaction-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.binding-proposals textarea {
+  width: 100%;
+  padding: .7rem;
+  border: 1px solid #afc2b0;
+  border-radius: .3rem;
+  font: inherit;
+  resize: vertical;
+}
+.binding-proposals article { margin-block: 1rem; }
+.binding-proposals article button + button { margin-inline-start: .5rem; }

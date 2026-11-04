@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type AnchorHTMLAttribut
 
 export const screens = [
   ['/', 'Inicio'], ['/tesoreria', 'Tesorería'], ['/consejo', 'Consejo'], ['/socios', 'Socios'],
-  ['/campanas', 'Campañas'], ['/consultas', 'Consultas'], ['/actividad', 'Actividad'], ['/como-funciona', 'Cómo funciona'],
+  ['/campanas', 'Campañas'], ['/consultas', 'Consultas'], ['/propuestas', 'Propuestas vinculantes'], ['/actividad', 'Actividad'], ['/como-funciona', 'Cómo funciona'],
 ] as const;
 const legacy: Record<string, string> = { '#tesoreria': '/tesoreria', '#consejo': '/consejo', '#socios': '/socios', '#campanas': '/campanas', '#consultas': '/consultas', '#historial': '/actividad' };
 function location() {
@@ -44,12 +44,12 @@ export function resolveRoute(url: string) {
   const path = new URL(url, window.location.origin).pathname.replace(/\/$/, '') || '/';
   const screen = screens.find(([href]) => href === path);
   if (screen) return { path, title: screen[1], parent: path, kind: 'screen' as const };
-  const detail = path.match(/^\/(campanas|consultas)\/([^/]+)$/) ?? path.match(/^\/(consejo)\/operaciones\/([^/]+)$/);
+  const detail = path.match(/^\/(campanas|consultas|propuestas)\/([^/]+)$/) ?? path.match(/^\/(consejo)\/operaciones\/([^/]+)$/);
   if (detail) {
     const [, family, id] = detail;
     // IDs are never converted through floating point or resolved to another record.
     const valid = family === 'consejo' ? /^0x[\da-fA-F]{64}$/.test(id) && !/^0x0{64}$/.test(id) : /^[1-9]\d{0,77}$/.test(id) && BigInt(id) < 2n ** 256n;
-    return { path, title: valid ? (family === 'consejo' ? 'Detalle de operación' : family === 'campanas' ? 'Detalle de campaña' : 'Detalle de consulta') : 'Identificador inválido', parent: '/' + family, kind: valid ? 'detail' as const : 'invalid' as const, id };
+    return { path, title: valid ? (family === 'consejo' ? 'Detalle de operación' : family === 'campanas' ? 'Detalle de campaña' : family === 'propuestas' ? 'Detalle de propuesta vinculante' : 'Detalle de consulta') : 'Identificador inválido', parent: '/' + family, kind: valid ? 'detail' as const : 'invalid' as const, id };
   }
   return { path, title: 'Página no encontrada', parent: '/', kind: 'missing' as const };
 }

@@ -40,7 +40,9 @@ El umbral limita autoridad individual; colusión, fraccionamiento de pagos y pé
 
 ## Entorno local
 
-Requiere Node 24.19.0, npm 11.17.0 y Foundry 1.8.5. Instalación de herramientas, versiones y resultados en la [guía de desarrollo local](docs/10-desarrollo-local.md).
+Requiere Node 24.19.0, npm 11.17.0 y Foundry 1.8.5. Seguí la instalación para
+[Windows con WSL 2](docs/10-desarrollo-local.md#windows-con-wsl-2) o para
+[macOS y Linux](docs/10-desarrollo-local.md#macos-y-linux).
 
 Desde la raíz, restaurar y verificar:
 
@@ -51,7 +53,12 @@ npm ci
 npm run check
 ```
 
-Arrancar en terminales separadas:
+Para publicar documentos desde **Consultas** o **Propuestas vinculantes**,
+configurá un `PINATA_JWT` con permiso de subida pública en `apps/web/.env.local`.
+Usá [el ejemplo de configuración](apps/web/.env.example) si todavía no tenés
+ese archivo. Para leer y explorar la app podés omitir el JWT.
+
+Arrancar en dos terminales separadas:
 
 ```sh
 npm run anvil
@@ -206,3 +213,16 @@ correctos; guardas y evidencia histórica conservadas.
 [evidencia](docs/evidencia/ui/fase-22/README.md).
 La serie 17–22 termina aquí. La validación humana de accesibilidad sigue
 pendiente; no hay siguiente prompt de implementación en esta serie.
+
+## Propuestas vinculantes en dos instancias
+
+Diseño de una extensión con revisión del consejo, Markdown comprometido en
+IPFS, quórum de socios y autorización de un pago mock por propuesta.
+[Especificación y plan de implementación](docs/11-propuestas-vinculantes.md).
+
+La interfaz del esquema 5 ofrece **Propuestas vinculantes** en `/propuestas`.
+El consejo revisa la copia congelada, los socios votan tras verificar el
+bloque IPFS y una transacción separada ejecuta el pago mock aprobado.
+Configurá `PINATA_JWT` en `apps/web/.env.local` para publicar en Pinata.
+La suite web usa un transporte Pinata simulado con Anvil y Chromium.
+[Guion y verificación del prompt 25](docs/10-desarrollo-local.md#cierre-25--propuestas-vinculantes-en-navegador).

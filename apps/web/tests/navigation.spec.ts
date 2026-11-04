@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { go, wallet, choose } from './helpers';
 
-const routes = [['/', 'Inicio'], ['/tesoreria', 'Tesorería'], ['/consejo', 'Consejo'], ['/socios', 'Socios'], ['/campanas', 'Campañas'], ['/consultas', 'Consultas'], ['/actividad', 'Actividad']];
+const routes = [['/', 'Inicio'], ['/tesoreria', 'Tesorería'], ['/consejo', 'Consejo'], ['/socios', 'Socios'], ['/campanas', 'Campañas'], ['/consultas', 'Consultas'], ['/propuestas', 'Propuestas vinculantes'], ['/actividad', 'Actividad']];
 test('Rutas públicas directas, recarga, historial, anclas y destinos explícitos', async ({ page }) => {
   for (const [path, title] of routes) {
     await page.goto(`${path}?origen=prueba`);
@@ -9,7 +9,9 @@ test('Rutas públicas directas, recarga, historial, anclas y destinos explícito
     await expect(page).toHaveTitle(`${title} · DAFC`);
     await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute('href', path);
     await expect(page.locator('.account-state')).toHaveAttribute('data-account', 'public');
-    await expect(page.locator('main > section')).toHaveCount(path === '/' ? 0 : 1);
+    const content = path === '/' ? '.home-summary' : path === '/propuestas' ? '.binding-proposals'
+      : path === '/actividad' ? '#historial' : `#${path.slice(1)}`;
+    await expect(page.locator(`main > ${content}`)).toBeVisible();
     await page.reload(); await expect(page).toHaveURL(new RegExp('\\?origen=prueba$'));
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
   }
@@ -74,8 +76,8 @@ test('Menú móvil por teclado, foco, cuenta/red conservadas y ancho 320–390',
   await expect(page.getByRole('alert')).toContainText('Red incorrecta');
   await go(page, '/campanas'); await expect(page.getByRole('alert')).toContainText('Red incorrecta');
   await go(page, '/tesoreria');
-  await expect(page.getByRole('button', { name: 'Revisar depósito', exact: true, includeHidden: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Autorizar depósito', exact: true, includeHidden: true })).toBeDisabled();
   await page.evaluate(() => (window as unknown as { walletTest: { chain(s: string): void } }).walletTest.chain('0x7a69'));
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Revisar depósito', exact: true, includeHidden: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Autorizar depósito', exact: true, includeHidden: true })).toBeEnabled();
 });
