@@ -5,6 +5,7 @@ import { writeFile } from 'node:fs/promises';
 import manifest from '../../../deployments/localhost.json' with { type: 'json' };
 import { loadSnapshot, type Operation, type Consultation, type Project } from '../src/lib/chain';
 import { approve, execute, pay, propose, vote, refund, deposit, writing, contribute, disburse } from '../src/lib/capabilities';
+import { navigation } from '../src/lib/navigation';
 import { wallet, choose, go } from './helpers';
 const client = createPublicClient({ transport: http('http://127.0.0.1:18545') });
 const sender = createWalletClient({ chain: foundry, transport: http('http://127.0.0.1:18545') });
@@ -25,6 +26,33 @@ async function enact(fn: string, args: unknown[]) {
   await send('ClubGovernance', 'approve', [id]); await send('ClubGovernance', 'approve', [id], accounts[1]);
   await send('ClubGovernance', 'execute', [id], accounts[9]); return id;
 }
+
+test('Navegación: permisos efectivos, mora, padrón histórico y lectura inválida', async () => {
+  const data = await loadSnapshot(accounts[3]);
+  const member = { address: accounts[3], active: true, council: false, generation: 1n, status: 1 };
+  const delegation = { address: accounts[3], category: manifest.categories.Cancha as Hex, limit: 1n, expiresAt: data.timestamp + 1n, active: true };
+  const context = { data: { ...data, members: [member], council: false, delegations: [delegation] }, account: accounts[3], network: 31337 };
+  const paths = (c = context) => navigation(c).primary.map(([path]) => path);
+  expect(navigation(context).profile).toBe('Operador delegado');
+  expect(navigation({ ...context, data: { ...context.data, timestamp: delegation.expiresAt } }).operator).toBe(false);
+  expect(navigation({ ...context, data: { ...context.data, treasury: { ...data.treasury, paused: true } } }).operator).toBe(false);
+  expect(paths()).toContain('/tesoreria');
+  expect(navigation({ ...context, busy: true }).profile).toBe('Operador delegado');
+  expect(navigation({ ...context, network: 1 }).operator).toBe(false);
+  expect(navigation({ ...context, error: 'RPC falló' }).operator).toBe(false);
+  expect(navigation({ ...context, data: undefined }).profile).toBe('Verificando cuenta');
+  const monthly = { fee: 1n, period: 1n, start: 0n, end: 1n, graceDays: 10 };
+  const overdue = { ...context, data: { ...context.data, monthly, members: [{ ...member, active: false, status: 3 }] } };
+  expect(navigation(overdue).membershipLabel).toBe('Regularizar cuota');
+  expect(navigation(overdue).operator).toBe(false);
+  const overdueCouncil = navigation({ ...overdue, data: { ...overdue.data, council: true, members: [{ ...member, active: false, council: true, status: 3 }] } });
+  expect(overdueCouncil.profile).toBe('Consejo');
+  expect(overdueCouncil.membershipLabel).toBe('Regularizar cuota');
+  expect(navigation(overdue).primary.map(([path]) => path)).toContain('/decisiones');
+  const historical = { ...context, data: { ...context.data, members: [], delegations: [], consultations: [{ eligible: true } as Consultation] } };
+  expect(navigation(historical).profile).toBe('Visitante / donante');
+  expect(navigation(historical).primary.map(([path]) => path)).toContain('/decisiones');
+});
 
 test('Capacidades: fuente efectiva, límites exactos, pausa, histórico y ejecución externa', async () => {
   const data = await loadSnapshot(accounts[3]);
@@ -67,7 +95,11 @@ test('Inicio público y directorio: cifras reales, composición, búsqueda, copi
   const data = await loadSnapshot();
   await wallet(page);
   await page.goto('/');
-  await expect(page.getByTestId('funds-equation')).toHaveText('830 contabilizados = 530 libres + 300 de presupuesto restante (MOCK).');
+  await expect(page.getByTestId('accounted')).toHaveText('830 MOCK');
+  await expect(page.getByTestId('free')).toHaveText('530 MOCK');
+  await expect(page.getByTestId('reserved')).toHaveText('300 MOCK');
+  await expect(page.locator('.home-funds')).not.toContainText('A = F');
+  await expect(page.locator('.home-metric').first()).toContainText(String(data.members.filter(m => m.active && (!data.monthly || m.status === 1 || m.status === 2)).length));
   expect(data.treasury.accounted).toBe(data.treasury.free + data.treasury.reserved);
   expect(data.treasury.accounted).toBe(830000000n);
   await expect(page.getByTestId('personal-tasks')).toContainText('Lectura pública');
@@ -89,8 +121,8 @@ test('Inicio público y directorio: cifras reales, composición, búsqueda, copi
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(information).toBeFocused();
-  await expect(page.getByRole('heading', { name: 'Campañas activas · 0' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Consultas abiertas · 0' })).toBeVisible();
+  await expect(page.locator('.home-metric[href="/campanas"]')).toContainText('0');
+  await expect(page.locator('.home-metric[href="/decisiones"]')).toContainText('0');
   await page.screenshot({ path: 'test-results/home-public.png', fullPage: true });
   await page.setViewportSize({ width: 320, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -114,10 +146,10 @@ test('Inicio público y directorio: cifras reales, composición, búsqueda, copi
   await page.getByText('Detalle de membresía', { exact: true }).click();
   await expect(page.locator('.people')).toContainText('Generación 1');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByRole('button', { name: /^Copiar dirección/ }).click();
+  await page.locator('.people').getByRole('button', { name: /^Copiar dirección/ }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Dirección copiada' })).toContainText(manifest.accounts.tesorero.toLowerCase());
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(manifest.accounts.tesorero.toLowerCase());
-  await page.getByLabel('Filtrar membresías').selectOption('council');
+  await page.getByRole('button', { name: /^Consejo \(/ }).click();
   await expect(page.getByText('No hay membresías que coincidan con la búsqueda y el filtro.')).toBeVisible();
   await page.getByLabel('Buscar etiqueta o dirección').fill('');
   await expect(page.locator('.people article')).toHaveCount(3);
@@ -167,11 +199,14 @@ test('Pendientes reales: cambio de cuenta, voto de exsocio y reembolso externo e
   const id = (parseEventLogs({ abi: manifest.contracts.ClubGovernance.abi as Abi, logs: pending.logs }).find(e => e.eventName === 'OperationProposed')!.args as { id: Hex }).id;
   await wallet(page); await page.goto('/'); await choose(page, 0);
   await expect(page.getByTestId('personal-tasks')).toContainText('Aprobar operación');
+  await page.screenshot({ path: 'test-results/home-council.png', fullPage: true });
   await send('ClubGovernance', 'approve', [id]);
   await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
   await expect(page.getByTestId('personal-tasks')).not.toContainText('Aprobar operación');
   await choose(page, 1); await expect(page.getByTestId('personal-tasks')).toContainText('Aprobar operación');
   await choose(page, 3); await expect(page.getByTestId('capabilities')).toContainText('Permiso vigente');
+  await expect(page.getByTestId('navigation-profile')).toHaveText('Operador delegado');
+  await expect(page.getByTestId('navigation-primary').getByRole('link', { name: 'Pagos y presupuestos', exact: true })).toBeVisible();
   await choose(page, 4); await expect(page.locator('.account-state')).toContainText('Cuenta externa');
   await expect(page.getByTestId('personal-tasks')).toContainText('Votar en consulta #1');
   await expect(page.getByTestId('personal-tasks')).not.toContainText('Aprobar operación');
@@ -195,5 +230,79 @@ test('Pendientes reales: cambio de cuenta, voto de exsocio y reembolso externo e
   await writeFile('test-results/home-snapshot.json', JSON.stringify({ chainId: '31337', deploymentBlock: manifest.deploymentBlock, deploymentBlockHash: manifest.deploymentBlockHash, contracts: Object.fromEntries(Object.entries(manifest.contracts).map(([name, contract]) => [name, contract.address])), blockHash: (await client.getBlock({ blockNumber: data.block })).hash, block: data.block, timestamp: data.timestamp, treasury: data.treasury, campaigns: data.campaigns, operations: data.operations.filter(o => !o.executed), consultations: data.consultations, projects: data.projects, account: accounts[6] }, (_, v) => typeof v === 'bigint' ? String(v) : v, 2));
   await send('ClubGovernance', 'execute', [id], accounts[9]);
   await page.evaluate(() => (window as unknown as { walletTest: { chain(s: string): void } }).walletTest.chain('0x7a69'));
-  await expect(page.getByTestId('personal-tasks')).toContainText('No tenés pendientes disponibles en este bloque.');
+  await expect(page.getByTestId('personal-tasks')).toContainText('Estás al día. No tenés acciones pendientes.');
+});
+
+test('Inicio: cuota cubierta, gracia, mora, incorporación y orden móvil sin pendientes ficticios', async ({ page }) => {
+  await wallet(page); await page.goto('/'); await choose(page, 0);
+  const personal = page.getByTestId('home-membership');
+  const tasks = page.getByTestId('personal-tasks');
+  await expect(personal).toContainText('Al día');
+  await expect(personal).toContainText('Mes actual cubierto');
+  await expect(tasks).not.toContainText('cuota mensual');
+  await expect(personal.getByRole('link', { name: 'Revisar cuota del mes' })).toHaveCount(0);
+  await expect(personal.locator('form')).toHaveCount(0);
+  const data = await loadSnapshot(accounts[0]);
+  await rpc('evm_setNextBlockTimestamp', [Number(data.monthly!.end)]); await rpc('evm_mine');
+  await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
+  await expect(personal).toContainText('En gracia');
+  await expect(tasks).toContainText('Revisar cuota mensual');
+  await expect(personal).toContainText(new Date(Number(data.monthly!.end - 1n) * 1000).toLocaleDateString('es-AR', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }));
+  await rpc('evm_setNextBlockTimestamp', [Number(data.monthly!.end + BigInt(data.monthly!.graceDays) * 86400n)]); await rpc('evm_mine');
+  await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
+  await expect(personal).toContainText('En mora');
+  await expect(tasks).toContainText('Regularizar cuota mensual');
+  await expect(page.locator('.home-metric').first().locator('strong')).toHaveText('0');
+  await page.screenshot({ path: 'test-results/home-overdue.png', fullPage: true });
+  await choose(page, 9);
+  await expect(personal).toContainText('Sin membresía');
+  await expect(personal.getByRole('link', { name: 'Asociarme', exact: true })).toBeVisible();
+  await expect(tasks).not.toContainText('cuota mensual');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const bounds = async (selector: string) => (await page.locator(selector).boundingBox())!;
+  expect((await bounds('.home-tasks')).y).toBeLessThan((await bounds('.home-metrics')).y);
+  expect((await bounds('.home-metrics')).y).toBeLessThan((await bounds('.home-membership')).y);
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await choose(page, 0);
+  await page.route('http://127.0.0.1:18545/', route => route.abort());
+  await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
+  await expect(page.locator('.home-stale')).toContainText('Datos desactualizados');
+  await expect(tasks.getByRole('link')).toHaveCount(0);
+  await page.unroute('http://127.0.0.1:18545/');
+  await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
+  await expect(tasks).toContainText('Regularizar cuota mensual');
+});
+
+test('Inicio: carga, error inicial y recuperación sin mostrar cifras inventadas', async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route('http://127.0.0.1:18545/', async route => { await gate; await route.abort(); });
+  await page.goto('/');
+  await expect(page.getByText('Cargando el resumen del club…')).toBeVisible();
+  await expect(page.getByTestId('accounted')).toHaveCount(0);
+  release();
+  await expect(page.getByRole('heading', { name: 'El estado del club no está disponible' })).toBeVisible();
+  await page.unroute('http://127.0.0.1:18545/');
+  await page.getByRole('button', { name: 'Reintentar lectura' }).click();
+  await expect(page.getByTestId('accounted')).toBeVisible();
+});
+
+test('Inicio: métricas y accesos rápidos navegan sin firmar', async ({ page }) => {
+  let writes = 0;
+  page.on('request', request => { if (/eth_sendTransaction|eth_sendRawTransaction|personal_sign/.test(request.postData() ?? '')) writes++; });
+  for (const selector of ['.home-metric', '.home-shortcuts .home-row']) {
+    for (let i = 0; i < 4; i++) {
+      await page.goto('/');
+      const link = page.locator(selector).nth(i);
+      await expect(link).toBeVisible();
+      const href = (await link.getAttribute('href'))!;
+      await link.click();
+      await expect(page).toHaveURL(href);
+      await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    }
+  }
+  expect(writes).toBe(0);
 });

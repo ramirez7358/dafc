@@ -7,10 +7,11 @@ const descriptions: Record<string, Record<string, string>> = {
   CommunityProjects: { ProjectCreated: 'Campaña creada', Contributed: 'Aporte a campaña', ProjectFunded: 'Campaña alcanzó su meta', RefundClaimed: 'Reembolso reclamado', ProjectDisbursed: 'Campaña desembolsada', PauseChanged: 'Estado de pausa actualizado' },
   ClubVoting: { ConsultationOpened: 'Consulta no vinculante abierta', VoteCast: 'Voto público registrado' },
   ClubGovernance: { OperationProposed: 'Operación propuesta · aún requiere aprobaciones', OperationApproved: 'Aprobación registrada', OperationExecuted: 'Operación ejecutada', CouncilReplaced: 'Consejero reemplazado', ThresholdChanged: 'Umbral actualizado', TreasuryLinked: 'Tesorería enlazada', ProjectsLinked: 'Campañas enlazadas', VotingLinked: 'Consultas enlazadas', TreasuryOperationProposed: 'Parámetros de tesorería propuestos', DelegationOperationProposed: 'Parámetros de permiso propuestos', ProjectOperationProposed: 'Parámetros de campaña propuestos', VotingOperationProposed: 'Parámetros de consulta propuestos', CouncilResponseOperationProposed: 'Respuesta institucional propuesta · sin registrar aún', CouncilResponseRecorded: 'Respuesta institucional registrada · sin autorizar fondos' },
+  ClubBindingProposals: { RevisionOpened: 'Propuesta vinculante abierta al consejo', CouncilVote: 'Voto del consejo registrado', MembersOpened: 'Votación vinculante abierta a socios', MemberVote: 'Voto de socio registrado', StateChanged: 'Etapa de propuesta vinculante actualizada' },
   MockToken: { Transfer: 'Transferencia de tokens mock', Approval: 'Autorización ERC-20 · sin transferir tokens' },
 };
 const actionNames = ['Incorporar socio', 'Dar de baja socio', 'Reemplazar consejero', 'Cambiar umbral', 'Enlazar tesorería', 'Crear categoría', 'Asignar presupuesto', 'Liberar presupuesto', 'Reasignar presupuesto', 'Reconocer excedente', 'Otorgar delegación', 'Revocar delegación', 'Pausar/reanudar tesorería', 'Enlazar campañas', 'Crear campaña', 'Pausar/reanudar campañas', 'Enlazar consultas', 'Abrir consulta no vinculante', 'Registrar respuesta institucional', 'Activar cuotas mensuales'];
-const actorLabels: Record<string, string> = { contributor: 'Aportante', spender: 'Operador', recipient: 'Destinatario', beneficiary: 'Beneficiario', executor: 'Ejecutor', proposer: 'Proponente', approver: 'Consejero que aprueba', account: 'Cuenta', previous: 'Consejero saliente', replacement: 'Reemplazo', from: 'Origen', to: 'Destino', owner: 'Titular' };
+const actorLabels: Record<string, string> = { author: 'Autor de la propuesta', voter: 'Votante', contributor: 'Aportante', spender: 'Operador', recipient: 'Destinatario', beneficiary: 'Beneficiario', executor: 'Ejecutor', proposer: 'Proponente', approver: 'Consejero que aprueba', account: 'Cuenta', previous: 'Consejero saliente', replacement: 'Reemplazo', from: 'Origen', to: 'Destino', owner: 'Titular' };
 export const exactJSON = (value: unknown) => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? String(v) : v, 2);
 export function describeEvent(event: ActivityEvent, data: Snapshot) {
   const { contract, eventName, args } = event;
@@ -37,6 +38,7 @@ export function describeEvent(event: ActivityEvent, data: Snapshot) {
   const moneyKey = contract === 'MockToken' ? 'value' : ['Deposited', 'BudgetAllocated', 'BudgetReleased', 'BudgetReallocated', 'SurplusRecognized', 'PaymentExecuted', 'Contributed', 'RefundClaimed', 'ProjectDisbursed'].includes(eventName) ? 'amount' : eventName === 'ProjectCreated' ? 'goal' : eventName === 'DelegateGranted' ? 'limit' : undefined;
   if (moneyKey && typeof args[moneyKey] === 'bigint') facts.push(`${moneyKey === 'goal' ? 'Meta' : moneyKey === 'limit' ? 'Límite por pago' : 'Importe'}: ${format(args[moneyKey] as bigint, data.decimals)} mock`);
   for (const key of ['category', 'source', 'destination']) if (typeof args[key] === 'string') facts.push(`${key === 'source' ? 'Categoría origen' : key === 'destination' ? 'Categoría destino' : 'Categoría'}: ${categoryLabel(String(args[key]))}`);
+  if (contract === 'ClubBindingProposals' && eventName === 'RevisionOpened' && typeof args.amount === 'bigint') facts.push(`Pago propuesto: ${format(args.amount, data.decimals)} mock · sin ejecutar`);
   if (eventName === 'MembershipFeePaid' && typeof args.period === 'bigint') facts.push(`Mes cubierto: ${args.period / 12n}-${String(args.period % 12n + 1n).padStart(2, '0')} UTC · el ingreso de fondos figura en tesorería en esta misma transacción.`);
   if (eventName === 'ThresholdChanged') facts.push(`Aprobaciones requeridas: ${String(args.threshold)} de 3`);
   if (eventName === 'PauseChanged') facts.push(args.paused ? '⏸ En pausa' : '✓ Operativo');
@@ -51,6 +53,11 @@ export function describeEvent(event: ActivityEvent, data: Snapshot) {
   const links: { href: string; label: string }[] = [];
   if (operation) links.push({ href: `/consejo/operaciones/${opId}`, label: 'Ver operación verificada' });
   if (contract === 'CommunityProjects' && data.projects.some(p => String(p.id) === String(args.id))) links.push({ href: `/campanas/${String(args.id)}`, label: `Ver campaña #${String(args.id)}` });
+  if (contract === 'ClubBindingProposals') {
+    const revision = data.binding?.revisions.find(r => String(r.id) === String(args.id));
+    if (revision) links.push({ href: `/propuestas/${revision.proposalId}`, label: `Ver propuesta #${revision.proposalId}` });
+    if (eventName === 'StateChanged') facts.push(`Estado: ${['Desconocido', 'Consejo', 'Publicación pendiente', 'Votación de socios', 'Rechazada', 'Cancelada', 'Sin quórum', 'Aprobada · pago pendiente', 'Ejecutada', 'Vencida'][Number(args.state)] ?? 'Consultar detalle'}`);
+  }
   const consultationId = contract === 'ClubVoting' ? args.id : contract === 'ClubGovernance' && eventName === 'CouncilResponseRecorded' ? args.consultationId : parameters && action === 18 ? parameters.consultationId : undefined;
   if (consultationId !== undefined && data.consultations.some(c => String(c.id) === String(consultationId))) links.push({ href: `/consultas/${String(consultationId)}`, label: `Ver consulta #${String(consultationId)}` });
   return { title, facts, actors, links };

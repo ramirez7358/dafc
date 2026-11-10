@@ -1,0 +1,28 @@
+
+> dafc@0.0.0 typecheck
+> npm run typecheck --workspace apps/web
+
+
+> @dafc/web@0.0.0 typecheck
+> tsc --noEmit
+
+tests/activity.spec.ts(120,94): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/activity.spec.ts(135,110): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/binding.spec.ts(22,31): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/details.spec.ts(63,64): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/home.spec.ts(33,65): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/home.spec.ts(65,65): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/home.spec.ts(189,62): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/home.spec.ts(198,83): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/membership.spec.ts(68,62): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/membership.spec.ts(77,83): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/membership.spec.ts(87,83): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/responses.spec.ts(90,65): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+tests/voting.spec.ts(42,273): error TS2339: Property 'categories' does not exist on type '{ schemaVersion: number; chainId: number; rpcUrl: string; accounts: { presidente: string; secretario: string; vocal: string; tesorero: string; socioA: string; socioB: string; aportanteA: string; aportanteB: string; beneficiario: string; desplegador: string; }; ... 5 more ...; transactions: ({ ...; } | { ...; })[]; }'.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path /Users/bramirez/Develop/dafc-starter/apps/web
+npm error workspace @dafc/web@0.0.0
+npm error location /Users/bramirez/Develop/dafc-starter/apps/web
+npm error command failed
+npm error command sh -c tsc --noEmit

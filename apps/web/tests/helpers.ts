@@ -102,13 +102,15 @@ export async function go(page: Page, path: string) {
   if (new URL(page.url()).pathname === path) return;
   const depositDialog = page.getByRole('dialog', { name: 'Depositar tokens', exact: true });
   if (await depositDialog.isVisible()) await depositDialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
-  if (!['/', '/tesoreria', '/consejo', '/socios', '/campanas', '/consultas', '/propuestas', '/actividad'].includes(path)) {
+  if (!['/', '/tesoreria', '/decisiones', '/consejo', '/socios', '/campanas', '/consultas', '/propuestas', '/actividad'].includes(path)) {
     await page.evaluate(async path => { window.history.pushState(null, '', path); window.dispatchEvent(new PopStateEvent('popstate')); }, path);
     await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search).toBe(path); return;
   }
   const menu = page.getByRole('button', { name: 'Menú de navegación', exact: true });
   if (await menu.isVisible() && await menu.getAttribute('aria-expanded') !== 'true') await menu.click();
-  await page.locator(`nav a[href="${path}"]`).click();
+  const link = page.locator(`nav a[href="${path}"]`);
+  if (!await link.isVisible()) await page.locator('.navigation-transparency > summary').click();
+  await link.click();
   await expect(page).toHaveURL(new RegExp(path === '/' ? '/$' : path + '$'));
 }
 const returnPaths = new WeakMap<Page, string>();
@@ -128,6 +130,7 @@ export async function revealForm(page: Page, name: string) {
 
 export async function payMembership(page: Page) {
   await go(page, '/socios');
+  await revealForm(page, 'Pagar cuota mensual');
   const form = page.getByRole('form', { name: 'Pagar cuota mensual', exact: true });
   await form.getByRole('button', { name: 'Revisar cuota', exact: true }).click();
   await expect(form.locator('.flow-review')).toBeVisible();

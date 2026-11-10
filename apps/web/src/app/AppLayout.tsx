@@ -6,11 +6,13 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { label, manifest, short } from '../lib/chain';
 import { useApp } from './AppProvider';
 import { Link, resolveRoute, screens, useRouter } from './router';
+import { navigation } from '../lib/navigation';
 import { RoutePage } from '../pages/RoutePage';
 
 const screenIcons = {
   '/': House,
   '/tesoreria': Wallet,
+  '/decisiones': Vote,
   '/consejo': Landmark,
   '/socios': Users,
   '/campanas': Flag,
@@ -24,7 +26,9 @@ export function AppLayout() {
   const { url } = useRouter();
   const route = resolveRoute(url);
   const isGuide = route.path === '/como-funciona';
-  const { account, network, error, walletError, tx, refreshing, busy, refresh, connect } = useApp();
+  const context = useApp();
+  const { account, network, error, walletError, tx, refreshing, busy, refresh, connect } = context;
+  const nav = navigation(context);
   const [depositStatusTarget, setDepositStatusTarget] = useState<HTMLDivElement | null>(null);
   const detailDialog = useRef<HTMLDialogElement>(null);
   const [detail, setDetail] = useState<typeof tx>();
@@ -65,6 +69,10 @@ export function AppLayout() {
   const title = useRef<HTMLHeadingElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => { document.title = `${route.title} · DAFC`; setMenu(false); title.current?.focus(); window.scrollTo(0, 0); }, [route.path, route.title]);
+  const navigationLink = ([href, text]: readonly [(typeof screens)[number][0], string]) => {
+    const Icon = screenIcons[href];
+    return <Link className="nav-link" key={href} href={href} aria-current={route.kind !== 'missing' && route.parent === href ? 'page' : undefined} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; setMenu(false); if (route.path === href) title.current?.focus(); }}><Icon size={18} aria-hidden="true" />{text}</Link>;
+  };
   return <div className="app-shell">
     <dialog ref={detailDialog} className="information-dialog transaction-detail" aria-label="Detalle de la transacción">
       <div className="information-heading">
@@ -85,12 +93,14 @@ export function AppLayout() {
       <button className="menu-toggle" ref={menuButton} aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>Menú de navegación</button>
     </header>
     <div className="app-body"><nav id="navigation" className={`sidebar ${menu ? 'is-open' : ''}`} aria-label="Pantallas" onKeyDown={event => { if (event.key === 'Escape') { setMenu(false); menuButton.current?.focus(); } }}>
-      {screens.map(([href, text]) => {
-        const Icon = screenIcons[href];
-        return <Link className="nav-link" key={href} href={href} aria-current={route.kind !== 'missing' && route.parent === href ? 'page' : undefined} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; setMenu(false); if (route.path === href) title.current?.focus(); }}><Icon size={18} aria-hidden="true" />{text}</Link>;
-      })}
+      <p className="navigation-profile" data-testid="navigation-profile">{nav.profile}</p>
+      <div className="navigation-primary" data-testid="navigation-primary">{nav.primary.map(navigationLink)}</div>
+      {nav.transparency.length > 0 && <details className="navigation-transparency" key={`${account ?? 'public'}:${nav.profile}:${route.parent}`} open={nav.transparency.some(([path]) => path === route.parent) || undefined}>
+        <summary>Transparencia</summary>
+        <div className="navigation-links">{nav.transparency.map(navigationLink)}</div>
+      </details>}
     </nav><main id="contenido" className="route-main" tabIndex={-1}>
-      <h1 ref={title} tabIndex={-1} className={route.kind === 'screen' ? 'route-title-hidden' : 'route-title'}>{route.title}</h1>
+      <h1 ref={title} tabIndex={-1} className={route.kind === 'screen' || route.kind === 'creation' ? 'route-title-hidden' : 'route-title'}>{route.title}</h1>
       {walletError && <p role="alert" className="error">{walletError}</p>}
       {!isGuide && account && network !== 31337 && <p role="alert" className="error">Red incorrecta: {network ?? 'desconocida'}. Configurá Anvil, chainId 31337, RPC {manifest.rpcUrl}. La lectura pública continúa; operaciones deshabilitadas.</p>}
       {!isGuide && error && <div role="alert" className="error"><p>No se pudo validar o leer el despliegue. Verificá Anvil y volvé a intentar con Actualizar estado.</p><details><summary>Detalle de lectura y recuperación</summary><pre>{error}</pre><p>Si el despliegue cambió, ejecutá npm run demo:export. Tras regenerar artefactos, reiniciá Vite y recargá esta página.</p></details></div>}

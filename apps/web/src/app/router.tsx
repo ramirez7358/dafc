@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
 
 export const screens = [
-  ['/', 'Inicio'], ['/tesoreria', 'Tesorería'], ['/consejo', 'Consejo'], ['/socios', 'Socios'],
+  ['/', 'Inicio'], ['/tesoreria', 'Tesorería'], ['/decisiones', 'Decisiones'], ['/consejo', 'Consejo'], ['/socios', 'Socios'],
   ['/campanas', 'Campañas'], ['/consultas', 'Consultas'], ['/propuestas', 'Propuestas vinculantes'], ['/actividad', 'Actividad'], ['/como-funciona', 'Cómo funciona'],
 ] as const;
 const legacy: Record<string, string> = { '#tesoreria': '/tesoreria', '#consejo': '/consejo', '#socios': '/socios', '#campanas': '/campanas', '#consultas': '/consultas', '#historial': '/actividad' };
@@ -44,6 +44,8 @@ export function resolveRoute(url: string) {
   const path = new URL(url, window.location.origin).pathname.replace(/\/$/, '') || '/';
   const screen = screens.find(([href]) => href === path);
   if (screen) return { path, title: screen[1], parent: path, kind: 'screen' as const };
+  const creation = path.match(/^\/decisiones\/nueva\/(administrativa|consulta|vinculante)$/);
+  if (creation) return { path, title: 'Nueva decisión', parent: '/decisiones', kind: 'creation' as const, creationType: creation[1] };
   const detail = path.match(/^\/(campanas|consultas|propuestas)\/([^/]+)$/) ?? path.match(/^\/(consejo)\/operaciones\/([^/]+)$/);
   if (detail) {
     const [, family, id] = detail;

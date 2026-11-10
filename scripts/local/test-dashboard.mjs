@@ -7,6 +7,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createPublicClient, http } from 'viem';
 process.env.DAFC_CONTENT_PORT ??= '29443';
 const root = new URL('../../', import.meta.url);
+const activityUiOnly = process.argv.includes('--activity-ui-only');
+if (activityUiOnly) process.argv.push('--activity-only');
 const paths = ['deployments/localhost.json', 'deployments/demo-report.json'];
 const responseReport = new URL('deployments/responses-report.json', root);
 const responseReportBackup = await readFile(responseReport).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
@@ -14,8 +16,11 @@ const backups = await Promise.all(paths.map(p => readFile(new URL(p, root))));
 const indexPath = new URL('deployments/content/proposals/demo-index.json', root);
 const indexBackup = await readFile(indexPath).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
 const bindingOnly = process.argv.includes('--binding-only');
+const membersUiOnly = process.argv.includes('--members-ui-only');
+const membersOnly = membersUiOnly || process.argv.includes('--members-redesign-only');
+const decisionsOnly = process.argv.includes('--decisions-only');
 const verifyBinding = bindingOnly || process.argv.length === 2;
-const evidencePath = process.env.DAFC_WEB_EVIDENCE ?? (bindingOnly ? 'docs/evidencia/vinculantes/web/' : `docs/evidencia/cuotas/dashboard/${process.argv.includes('--remaining') ? 'restantes/' : process.argv.includes('--activity-only') ? 'revision-final/' : process.argv.includes('--details-only') ? 'detalles-finales/' : ''}`);
+const evidencePath = process.env.DAFC_WEB_EVIDENCE ?? (membersOnly ? 'docs/evidencia/ui/socios-redisenados/' : decisionsOnly ? 'docs/evidencia/ui/decisiones/' : bindingOnly ? 'docs/evidencia/vinculantes/web/' : `docs/evidencia/cuotas/dashboard/${process.argv.includes('--remaining') ? 'restantes/' : process.argv.includes('--activity-only') ? 'revision-final/' : process.argv.includes('--details-only') ? 'detalles-finales/' : ''}`);
 const evidence = new URL(evidencePath, root);
 const responseIndex = new URL('deployments/content/responses/demo-index.json', root);
 const responseBackup = await readFile(responseIndex).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
@@ -51,7 +56,7 @@ try {
   if (!ready) throw Error('Isolated Anvil failed to start');
   await run('npm', ['run', 'demo:local'], { DAFC_RPC_URL: rpc });
   const cleanBase = await client.request({ method: 'evm_snapshot' });
-  if (!bindingOnly) {
+  if (!bindingOnly && !decisionsOnly && !membersOnly) {
     await run('npm', ['run', 'demo:proposals'], { DAFC_RPC_URL: rpc });
     await copyFile(indexPath, new URL('demo-index.json', evidence));
     await run(process.execPath, ['scripts/local/responses-demo.mjs'], { DAFC_RPC_URL: rpc, DAFC_RESPONSES_ISOLATED: '1' });
@@ -67,15 +72,42 @@ try {
     await delay(100);
   }
   if (!ready) throw Error('Isolated Vite failed to start');
+  if (membersOnly) {
+    await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts', ...(membersUiOnly ? [] : ['navigation.spec.ts'])]);
+    for (const name of ['membership-desktop.png', 'membership-mobile.png', 'members-directory-desktop.png', 'members-directory-mobile.png', 'members-overdue.png']) {
+      await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
+    }
+    if (!membersUiOnly) await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'home.spec.ts']);
+  }
+  if (decisionsOnly) {
+    await client.request({ method: 'evm_revert', params: [cleanBase] });
+    await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'decisions.spec.ts', 'navigation.spec.ts']);
+    await copyFile(new URL('apps/web/test-results/decisions-mobile.png', root), new URL('decisions-mobile.png', evidence));
+    await copyFile(new URL('apps/web/test-results/decisions-desktop.png', root), new URL('decisions-desktop.png', evidence));
+    for (const name of ['decisions-guide-desktop.png', 'decisions-guide-mobile.png', 'decisions-modal.png', 'decisions-active.png']) {
+      await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
+    }
+    // Home exercises real membership/budget changes; run it after navigation,
+    // whose assertions expect the initial demo accounts and balances.
+    await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'home.spec.ts']);
+  }
   if (verifyBinding) {
     await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'binding.spec.ts']);
     for (const name of ['binding-executed.png', 'binding-no-quorum.png', 'binding-content-error.png', 'binding-report.json']) {
       await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
     }
+    if (!bindingOnly || process.argv.includes('--decisions-regression')) {
+      await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'decisions.spec.ts']);
+      for (const name of ['decisions-mobile.png', 'decisions-desktop.png', 'decisions-modal.png', 'decisions-active.png']) {
+        await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
+      }
+    }
   }
-  if (!bindingOnly) {
-  await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts']);
-  for (const name of ['membership-desktop.png', 'membership-mobile.png']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
+  if (!bindingOnly && !decisionsOnly && !membersOnly) {
+  if (!activityUiOnly) {
+    await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts']);
+    for (const name of ['membership-desktop.png', 'membership-mobile.png']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
+  }
   if (process.argv.includes('--membership-only')) { console.log('Monthly membership browser tests complete.'); } else {
   if (process.argv.includes('--reads-only') || process.argv.length === 2) {
     await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'reads.spec.ts'], { DAFC_READS_EVIDENCE: evidencePath, DAFC_READS_BASELINE: process.env.DAFC_READS_BASELINE ?? '' });
@@ -84,7 +116,7 @@ try {
   if (!process.argv.includes('--reads-only')) {
   if (!process.argv.some(flag => ['--details-only', '--flows-only', '--home-only', '--navigation-only', '--responses-only', '--proposals-only', '--remaining'].includes(flag))) {
     await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'activity.spec.ts']);
-    for (const name of ['activity-desktop.png', 'activity-mobile.png', 'activity-empty.png', 'activity-error.png', 'council-keyboard.png', 'operator-320.png', 'zoom-200.png', 'touch-390.png', 'interaction-inspection.json', 'accessibility-report.json']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
+    for (const name of ['activity-desktop.png', 'activity-mobile.png', 'activity-explorer-desktop.png', 'activity-explorer-mobile.png', 'activity-detail.png', 'activity-detail-mobile.png', 'activity-empty.png', 'activity-error.png', 'council-keyboard.png', 'operator-320.png', 'zoom-200.png', 'touch-390.png', 'interaction-inspection.json', 'accessibility-report.json']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
   }
   if (!process.argv.some(flag => ['--activity-only', '--flows-only', '--home-only', '--navigation-only', '--responses-only', '--proposals-only', '--remaining'].includes(flag))) {
     await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'details.spec.ts']);

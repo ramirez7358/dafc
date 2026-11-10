@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { go, wallet, choose } from './helpers';
 
-const routes = [['/', 'Inicio'], ['/tesoreria', 'Tesorería'], ['/consejo', 'Consejo'], ['/socios', 'Socios'], ['/campanas', 'Campañas'], ['/consultas', 'Consultas'], ['/propuestas', 'Propuestas vinculantes'], ['/actividad', 'Actividad']];
+const routes = [['/', 'Inicio'], ['/tesoreria', 'Tesorería'], ['/decisiones', 'Decisiones'], ['/consejo', 'Consejo'], ['/socios', 'Socios'], ['/campanas', 'Campañas'], ['/consultas', 'Consultas'], ['/propuestas', 'Propuestas vinculantes'], ['/actividad', 'Actividad']];
 test('Rutas públicas directas, recarga, historial, anclas y destinos explícitos', async ({ page }) => {
   for (const [path, title] of routes) {
     await page.goto(`${path}?origen=prueba`);
@@ -9,7 +9,7 @@ test('Rutas públicas directas, recarga, historial, anclas y destinos explícito
     await expect(page).toHaveTitle(`${title} · DAFC`);
     await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute('href', path);
     await expect(page.locator('.account-state')).toHaveAttribute('data-account', 'public');
-    const content = path === '/' ? '.home-summary' : path === '/propuestas' ? '.binding-proposals'
+    const content = path === '/' ? '.home-summary' : path === '/decisiones' ? '.decisions-page' : path === '/propuestas' ? '.binding-proposals'
       : path === '/actividad' ? '#historial' : `#${path.slice(1)}`;
     await expect(page.locator(`main > ${content}`)).toBeVisible();
     await page.reload(); await expect(page).toHaveURL(new RegExp('\\?origen=prueba$'));
@@ -57,7 +57,7 @@ test('Menú móvil por teclado, foco, cuenta/red conservadas y ancho 320–390',
     await page.keyboard.press('Escape'); await expect(menu).toBeFocused(); await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await menu.press('Enter'); await page.locator('nav a[href="/"]').focus(); await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Inicio', exact: true })).toBeFocused();
-    await menu.focus(); await menu.press('Enter'); await page.locator('nav a[href="/tesoreria"]').focus(); await page.keyboard.press('Enter');
+    await menu.focus(); await menu.press('Enter'); await page.locator('.navigation-transparency > summary').click(); await page.locator('nav a[href="/tesoreria"]').focus(); await page.keyboard.press('Enter');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByRole('heading', { level: 1, name: 'Tesorería' })).toBeFocused();
     await expect(page.locator('.account-state')).toContainText('Consejero');
@@ -80,4 +80,32 @@ test('Menú móvil por teclado, foco, cuenta/red conservadas y ancho 320–390',
   await page.evaluate(() => (window as unknown as { walletTest: { chain(s: string): void } }).walletTest.chain('0x7a69'));
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Autorizar depósito', exact: true, includeHidden: true })).toBeEnabled();
+});
+
+
+test('Menú por wallet, transparencia y accesos directos públicos', async ({ page }) => {
+  await wallet(page); await page.goto('/');
+  const primary = page.getByTestId('navigation-primary');
+  await expect(page.getByTestId('navigation-profile')).toHaveText('Visitante');
+  await expect(primary.locator('a[href="/consejo"]')).toHaveCount(0);
+  await expect(primary.getByRole('link', { name: 'Asociarme', exact: true })).toBeVisible();
+  await choose(page, 0);
+  await expect(page.getByTestId('navigation-profile')).toHaveText('Consejo');
+  await expect(primary.locator('a[href="/decisiones"]')).toBeVisible();
+  await expect(primary.locator('a[href="/consejo"]')).toHaveCount(0);
+  await expect(primary.locator('a[href="/tesoreria"]')).toHaveCount(0);
+  await expect(page.getByTestId('profile-shortcuts')).toContainText('Revisar decisiones del consejo');
+  await choose(page, 4);
+  await expect(page.getByTestId('navigation-profile')).toHaveText('Socio');
+  await expect(primary.getByRole('link', { name: 'Mi membresía', exact: true })).toBeVisible();
+  await expect(primary.locator('a[href="/decisiones"]')).toBeVisible();
+  await expect(primary.locator('a[href="/consultas"]')).toHaveCount(0);
+  await expect(primary.locator('a[href="/consejo"]')).toHaveCount(0);
+  await choose(page, 9);
+  await expect(page.getByTestId('navigation-profile')).toHaveText('Visitante / donante');
+  await expect(primary.locator('a[href="/consultas"]')).toHaveCount(0);
+  await expect(primary.locator('a[href="/decisiones"]')).toHaveCount(0);
+  await go(page, '/consejo');
+  await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute('href', '/consejo');
+  await expect(page.getByRole('button', { name: 'Proponer acción', exact: true, includeHidden: true })).toBeDisabled();
 });

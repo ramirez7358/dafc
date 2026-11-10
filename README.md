@@ -226,3 +226,24 @@ bloque IPFS y una transacción separada ejecuta el pago mock aprobado.
 Configurá `PINATA_JWT` en `apps/web/.env.local` para publicar en Pinata.
 La suite web usa un transporte Pinata simulado con Anvil y Chromium.
 [Guion y verificación del prompt 25](docs/10-desarrollo-local.md#cierre-25--propuestas-vinculantes-en-navegador).
+
+## Menú según la wallet
+
+Al conectar o cambiar de cuenta, el menú y el inicio priorizan las tareas de
+socio, consejo u operador con permiso de gasto vigente. «Mi membresía» pasa
+a «Regularizar cuota» cuando corresponde. Las otras pantallas permanecen
+accesibles en «Transparencia» y mediante enlaces públicos directos.
+Los permisos se verifican por acción; el cargo local no habilita pagos.
+[Decisión y alcance](docs/06-decisiones.md#navegación-según-wallet-y-permisos--2026-11-09).
+
+## Decisiones en una pantalla
+
+**Decisiones** (`/decisiones`) reúne operaciones del consejo, consultas a socios
+y propuestas vinculantes. El listado prioriza decisiones en curso y pendientes de la wallet, con búsqueda
+por título/ID, filtros, paginación y enlaces a los detalles existentes.
+«Nueva decisión» permite elegir un circuito y abrir su pantalla específica
+de creación, respetando permisos y sin firmar al seleccionar.
+El pago delegado se explica como ejecución de una autorización previa y enlaza
+a Tesorería. **Cómo funciona** incluye los cuatro recorridos, ejemplos, plazos
+y quórum. No cambian las reglas de los contratos ni se requiere redespliegue.
+Pruebas aisladas: `node scripts/local/test-dashboard.mjs --decisions-only`.

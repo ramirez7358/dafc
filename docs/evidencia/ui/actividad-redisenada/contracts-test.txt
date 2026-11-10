@@ -1,0 +1,268 @@
+
+> dafc@0.0.0 contracts:test
+> forge test --root contracts
+
+No files changed, compilation skipped
+
+Ran 14 tests for test/ClubPayments.t.sol:ClubPaymentsTest
+[PASS] testCallbackCannotExecuteGovernanceMutationDuringPayment() (gas: 16050002)
+[PASS] testColludingMajorityAndDelegateCanPayCouncilBeneficiary() (gas: 939070)
+[PASS] testCouncilAdmissionInvalidatesEveryCategoryPermanently() (gas: 3481442)
+[PASS] testDelegationPayloadHashAndThreeApprovalResume() (gas: 1921494)
+[PASS] testDemoCanchaEquipamientoMultiplePaymentsAndExhaustion() (gas: 2780697)
+[PASS] testExitReentryInvalidatesGrantAndPendingProposal() (gas: 3460499)
+[PASS] testExpiryExactReplacementAndRevocationEvents() (gas: 1759637)
+[PASS] testFuzzPaymentsConserveFunds(uint96,uint96) (runs: 256, μ: 1505592, ~: 1505718)
+[PASS] testInvalidGrantsAndExecutionExpiry() (gas: 889503)
+[PASS] testInvalidPaymentsAndNoImplicitAuthority() (gas: 1095300)
+[PASS] testNoSelfExpansionAndThresholdForGrantsAndPause() (gas: 2252156)
+[PASS] testOutgoingFailuresAndReentrancyRollback() (gas: 6551582)
+[PASS] testPauseBlocksExpansionAllowsReductionsAndTimeKeepsRunning() (gas: 5751020)
+[PASS] testPendingGrantCannotUndoRevocationOrReplacement() (gas: 2537347)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 3.60s (3.57s CPU time)
+
+Ran 5 tests for test/ClubRegistry.t.sol:ClubRegistryTest
+[PASS] testFuzzHistorySearchAndFailedMutationRollback(uint8) (runs: 256, μ: 7671194, ~: 4611144)
+[PASS] testMembershipEventsAndReentry() (gas: 832311)
+[PASS] testRejectInvalidBootstrap() (gas: 4533)
+[PASS] testRejectZeroDuplicateAndInconsistentChanges() (gas: 682649)
+[PASS] testUnauthorizedCannotChangeGeneration() (gas: 71882)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 17.41s (17.41s CPU time)
+
+Ran 1 test for test/ClubBindingProposals.t.sol:ClubBindingInvariantTest
+[PASS] invariant_ExactPaymentOnceAndImmutable() (runs: 128, calls: 8192, reverts: 0)
+
+╭--------------------------+------------------+-------+---------+----------╮
+| Contract                 | Selector         | Calls | Reverts | Discards |
++==========================================================================+
+| ClubBindingInvariantTest | attemptDirect    | 4056  | 0       | 0        |
+|--------------------------+------------------+-------+---------+----------|
+| ClubBindingInvariantTest | attemptExecution | 4136  | 0       | 0        |
+╰--------------------------+------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 26.46s (26.41s CPU time)
+
+Ran 7 tests for test/ClubBindingProposals.t.sol:ClubBindingProposalsTest
+[PASS] testCouncilHistoryCancellationAndReplacement() (gas: 1762301)
+[PASS] testExecutionRollbackRetryAndReplay() (gas: 3722508)
+[PASS] testFuzzOddQuorumAndMajority(uint8,uint8,uint8) (runs: 256, μ: 1347379, ~: 1370709)
+[PASS] testLateCloseKeepsResultAndExecutionDeadline() (gas: 1630925)
+[PASS] testMoraAndHistoricalMemberSnapshot() (gas: 3527040)
+[PASS] testPublicationDeadlineFromScheduledClose() (gas: 1098493)
+[PASS] testReferenceRejectsAlteredBytesAndCodecAndRetries() (gas: 951731)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 1.77s (1.76s CPU time)
+
+Ran 1 test for test/ClubTreasury.invariant.t.sol:ClubTreasuryInvariantTest
+[PASS] invariantConservationAndNoDoubleReservation() (runs: 128, calls: 8192, reverts: 0)
+
+╭-----------------+------------------------+-------+---------+----------╮
+| Contract        | Selector               | Calls | Reverts | Discards |
++=======================================================================+
+| TreasuryHandler | budgetAction           | 1147  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | delegation             | 1153  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | deposit                | 1123  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | directTransfer         | 1179  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | failedDeposit          | 1228  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | pay                    | 1179  | 0       | 0        |
+|-----------------+------------------------+-------+---------+----------|
+| TreasuryHandler | unauthorizedAllocation | 1183  | 0       | 0        |
+╰-----------------+------------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 75.41s (75.37s CPU time)
+
+Ran 12 tests for test/ClubTreasury.t.sol:ClubTreasuryTest
+[PASS] testAllowanceBalanceAndZeroDepositRollback() (gas: 278873)
+[PASS] testDepositCannotReenterRecognitionAndDoubleCountIncomingTokens() (gas: 13554156)
+[PASS] testDepositsAndReservationEvents() (gas: 1111682)
+[PASS] testDirectTransferRequiresThresholdRecognition() (gas: 2065993)
+[PASS] testFuzzConservation(uint96,uint96,uint96,uint96) (runs: 256, μ: 3064390, ~: 3063813)
+[PASS] testInvalidCategoriesAmountsAndOverReservation() (gas: 3335812)
+[PASS] testInvalidProposalParametersAndUnauthorizedProposalActions() (gas: 412736)
+[PASS] testLinkValidationAndSingleUseAtExecution() (gas: 13315836)
+[PASS] testNoImplicitAuthorityForAnyTreasuryMutation() (gas: 1276995)
+[PASS] testTokenFailuresAndInexactTransfersRollbackBalancesAllowanceAndAccounting() (gas: 5079864)
+[PASS] testTreasuryOperationsExpireAndInvalidateWithCouncilVersion() (gas: 1584944)
+[PASS] testTreasuryPayloadHashAndRevalidation() (gas: 1985897)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 7.11s (7.08s CPU time)
+
+Ran 2 tests for test/ClubCouncilResponses.invariant.t.sol:ClubCouncilResponsesInvariantTest
+[PASS] invariantHistoryAuthorityAndCustodyIsolation() (runs: 128, calls: 8192, reverts: 0)
+
+╭------------------+----------------------+-------+---------+----------╮
+| Contract         | Selector             | Calls | Reverts | Discards |
++======================================================================+
+| ResponsesHandler | advance              | 2717  | 0       | 0        |
+|------------------+----------------------+-------+---------+----------|
+| ResponsesHandler | changeCouncilVersion | 2700  | 0       | 0        |
+|------------------+----------------------+-------+---------+----------|
+| ResponsesHandler | record               | 2775  | 0       | 0        |
+╰------------------+----------------------+-------+---------+----------╯
+
+[PASS] testNonVacuousModelAndRefundDuringPause() (gas: 4335093)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 123.61s (123.57s CPU time)
+
+Ran 10 tests for test/ClubCouncilResponses.t.sol:ClubCouncilResponsesTest
+[PASS] testAuthorityThresholdPublicExecutionAndReplay() (gas: 1432243)
+[PASS] testBeforeCloseAndUnknownConsultationAndHash() (gas: 1354524)
+[PASS] testCompetingCorrectionsAndCrossConsultationPredecessor() (gas: 3777183)
+[PASS] testDomainCommitsEveryParameterAndNonce() (gas: 1304861)
+[PASS] testExpiryExactLateResponseAndNoAutomaticEffects() (gas: 1630104)
+[PASS] testInvalidContentDecisionAndUnknownViews() (gas: 1428766)
+[PASS] testRecordedEventCommitsCompleteAnchor() (gas: 1020890)
+[PASS] testReviewExactBoundariesAndDelayedExecutionRollback() (gas: 2205011)
+[PASS] testThreeApprovalsAndCouncilChangeInheritHistory() (gas: 3325092)
+[PASS] testUnlinkedVotingAndReplacementInvalidatePendingOnly() (gas: 3984082)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 94.05ms (79.76ms CPU time)
+
+Ran 10 tests for test/ClubVoting.t.sol:ClubVotingTest
+[PASS] testAccessValidationUnknownIdsAndNoEther() (gas: 1668793)
+[PASS] testConsultationDoesNotChangeFundsPermissionsOrRefundsDuringPause() (gas: 6793193)
+[PASS] testCouncilReplacementInvalidatesPendingButKeepsOpenedConsultation() (gas: 3523088)
+[PASS] testEligibleRemovedBeforeVotingAndGenerations() (gas: 6212098)
+[PASS] testHistoricalMembershipSameBlockAndReentry() (gas: 6347746)
+[PASS] testLinkReferencesCompetitorsAndNoDeployerAuthority() (gas: 1361753)
+[PASS] testMetadataBoundariesAndEvents() (gas: 1034961)
+[PASS] testNumericalTable() (gas: 23888363)
+[PASS] testTimingCooldownRollbackAndIsolation() (gas: 2421234)
+[PASS] testTypedDomainThresholdReplayExpiryAndVersion() (gas: 3437784)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 1.06s (1.06s CPU time)
+
+Ran 2 tests for test/CommunityProjects.invariant.t.sol:CommunityProjectsInvariantTest
+[PASS] invariant_ObligationsConservationIsolationAndNoDoubleCollection() (runs: 128, calls: 8192, reverts: 0)
+
+╭-----------------+-----------------+-------+---------+----------╮
+| Contract        | Selector        | Calls | Reverts | Discards |
++================================================================+
+| ProjectsHandler | advance         | 1039  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | complete        | 1002  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | contribute      | 1044  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | depositTreasury | 968   | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | directTransfer  | 1010  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | disburse        | 1051  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | refund          | 1016  | 0       | 0        |
+|-----------------+-----------------+-------+---------+----------|
+| ProjectsHandler | togglePause     | 1062  | 0       | 0        |
+╰-----------------+-----------------+-------+---------+----------╯
+
+[PASS] testHandlerExercisesSuccessAndFailure() (gas: 1739386)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 80.43s (80.39s CPU time)
+
+Ran 11 tests for test/CommunityProjects.t.sol:CommunityProjectsTest
+[PASS] testCallbackCannotExecutePauseDuringContributionOrDisbursementOrRefund() (gas: 13189997)
+[PASS] testExactDeadlineFailureMultipleContributionsAndFormerMemberRefund() (gas: 2813161)
+[PASS] testFuzzExactGoalAndRefundConservation(uint96,uint96) (runs: 256, μ: 1836035, ~: 1836315)
+[PASS] testGovernancePayloadThresholdReplayExpiryAndVersion() (gas: 2675361)
+[PASS] testLastSecondSuccessSurvivesDeadline() (gas: 885583)
+[PASS] testLinkValidationCompetingLinksAndMissingModule() (gas: 10014648)
+[PASS] testPauseKeepsRefundsAndTimeRunningAndIsIndependent() (gas: 4738698)
+[PASS] testSuccessEarlyExactGoalEventsAndPublicFixedDisbursement() (gas: 1237281)
+[PASS] testTokenFailuresAndReentrancyRollbackAllMoneyPaths() (gas: 6255613)
+[PASS] testTwoCampaignsAndTreasuryIsolationBothDirections() (gas: 4308451)
+[PASS] testValidationAndUnauthorizedCalls() (gas: 2213517)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 2.51s (2.49s CPU time)
+
+Ran 13 tests for test/ClubMembershipFees.t.sol:ClubMembershipFeesTest
+[PASS] testAlreadyApprovedOperationRevalidatesCouncilDues() (gas: 1198929)
+[PASS] testAutomaticAdmissionAndAccounting() (gas: 758314)
+[PASS] testCalendarLeapYearAndYearBoundary() (gas: 22402)
+[PASS] testConsultationBeforeActivationRetainsLegacyElectorate() (gas: 2485282)
+[PASS] testDonationsNeverRenewAndArrearsDoNotAccumulate() (gas: 845254)
+[PASS] testFeeCallbackCannotReenterAccounting() (gas: 1066149)
+[PASS] testFuzzMonthlyAccounting(uint96) (runs: 256, μ: 614645, ~: 614650)
+[PASS] testGraceAndArrearsExactBoundariesAndRecovery() (gas: 851428)
+[PASS] testInsufficientAllowanceAndBalanceAndUnauthorizedCollection() (gas: 949063)
+[PASS] testMoraBlocksCouncilAndPaymentButFeeWorksDuringPause() (gas: 4292080)
+[PASS] testRemovalAndPaidReentryNeverRestoreDelegations() (gas: 3509176)
+[PASS] testSnapshotCannotBeChangedByLaterPaymentsOrArrears() (gas: 3624970)
+[PASS] testTransferFailuresRollBackAllMembershipAndAccounting() (gas: 2105899)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 796.29ms (787.61ms CPU time)
+
+Ran 19 tests for test/ClubGovernance.t.sol:ClubGovernanceTest
+[PASS] testAllCouncilRolesHaveSameWeight() (gas: 2388752)
+[PASS] testBootstrapAtomicAndNoDeployerPrivileges() (gas: 242103)
+[PASS] testExecutionImmediatelyBeforeExpiry() (gas: 802386)
+[PASS] testExecutionRevalidatesMembership() (gas: 2214487)
+[PASS] testExpiryAtExactBoundaryAndApproval() (gas: 454020)
+[PASS] testFuzzMembershipRoundTrip(address) (runs: 256, μ: 2091578, ~: 2091843)
+[PASS] testFuzzRejectInvalidThreshold(uint8) (runs: 256, μ: 43318, ~: 43229)
+[PASS] testInvalidMembershipAndCouncilRemoval() (gas: 195229)
+[PASS] testLostKeyCanBeReplacedAtTwoButBlocksRecoveryAtThree() (gas: 2206165)
+[PASS] testOperationDomainNonceAndImmutableParameters() (gas: 812880)
+[PASS] testReentryAdvancesGenerationAndInvalidatesPendingRemoval() (gas: 2532470)
+[PASS] testRejectInvalidFounders() (gas: 8745)
+[PASS] testRejectInvalidReplacement() (gas: 201434)
+[PASS] testReplacementRevalidatesCandidateGeneration() (gas: 2569979)
+[PASS] testReplacementThenRemovalAndVersionInvalidation() (gas: 2354234)
+[PASS] testStaleAddCannotReAddAfterExit() (gas: 1759657)
+[PASS] testThresholdThreeRequiresAllAndInvalidatesPending() (gas: 2276140)
+[PASS] testTwoExplicitApprovalsAndPermissionlessExecution() (gas: 1067790)
+[PASS] testUnauthorizedActionsAndUnknownOperations() (gas: 999912)
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 4.11s (4.10s CPU time)
+
+Ran 1 test for test/ClubGovernance.invariant.t.sol:ClubGovernanceInvariantTest
+[PASS]
+ClubGovernanceInvariantTest invariants:
+[PASS] invariantApprovalsAreDistinctAndExecutionAuthorizedAndUnique
+[PASS] invariantCouncilAlwaysThreeDistinctActiveMembersAndValidThreshold
+ ClubGovernanceInvariantTest invariants (runs: 128, calls: 8192, reverts: 0)
+
+╭-------------------+----------------+-------+---------+----------╮
+| Contract          | Selector       | Calls | Reverts | Discards |
++=================================================================+
+| GovernanceHandler | advanceTime    | 1620  | 0       | 0        |
+|-------------------+----------------+-------+---------+----------|
+| GovernanceHandler | approve        | 1677  | 0       | 0        |
+|-------------------+----------------+-------+---------+----------|
+| GovernanceHandler | approvedAction | 1616  | 0       | 0        |
+|-------------------+----------------+-------+---------+----------|
+| GovernanceHandler | execute        | 1574  | 0       | 0        |
+|-------------------+----------------+-------+---------+----------|
+| GovernanceHandler | propose        | 1705  | 0       | 0        |
+╰-------------------+----------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 214.94s (214.92s CPU time)
+
+Ran 1 test for test/ClubMembershipFees.invariant.t.sol:ClubMembershipFeesInvariantTest
+[PASS] invariantConservationAndEligibleCount() (runs: 128, calls: 8192, reverts: 0)
+
+╭-------------+----------+-------+---------+----------╮
+| Contract    | Selector | Calls | Reverts | Discards |
++=====================================================+
+| FeesHandler | advance  | 2721  | 0       | 0        |
+|-------------+----------+-------+---------+----------|
+| FeesHandler | donate   | 2753  | 0       | 0        |
+|-------------+----------+-------+---------+----------|
+| FeesHandler | pay      | 2718  | 0       | 0        |
+╰-------------+----------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 71.92s (71.80s CPU time)
+
+Ran 1 test for test/ClubVoting.invariant.t.sol:ClubVotingInvariantTest
+[PASS] invariantHistoricalElectorateUniqueVotesImmutableConsultationsAndStableResults() (runs: 128, calls: 8192, reverts: 0)
+
+╭---------------+----------+-------+---------+----------╮
+| Contract      | Selector | Calls | Reverts | Discards |
++=======================================================+
+| VotingHandler | advance  | 1984  | 0       | 0        |
+|---------------+----------+-------+---------+----------|
+| VotingHandler | cast     | 2027  | 0       | 0        |
+|---------------+----------+-------+---------+----------|
+| VotingHandler | mutate   | 2116  | 0       | 0        |
+|---------------+----------+-------+---------+----------|
+| VotingHandler | open     | 2065  | 0       | 0        |
+╰---------------+----------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 235.93s (235.91s CPU time)
+
+Ran 16 test suites in 235.99s (867.16s CPU time): 110 tests passed, 0 failed, 0 skipped (110 total tests)

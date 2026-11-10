@@ -1,5 +1,5 @@
 import type { Address } from 'viem';
-import { same, type Consultation, type Delegation, type Operation, type Project, type Snapshot } from './chain';
+import { same, type BindingRevision, type Consultation, type Delegation, type Operation, type Project, type Snapshot } from './chain';
 
 export interface Capability { allowed: boolean; reason: string }
 export interface CapabilityContext { data?: Snapshot; account?: Address; network?: number; busy?: boolean; error?: string }
@@ -93,4 +93,24 @@ export function membershipFee(c: CapabilityContext): Capability {
   const member = c.data!.members.find(m => same(m.address, c.account));
   if (member?.active && member.paidUntil === c.data!.monthly.end) return deny('La cuota de este mes ya está cubierta.');
   return allow('Pagá la cuota del mes calendario UTC para ingresar o regularizarte, sin aprobación del consejo.');
+}
+
+export function bindingDraft(c: CapabilityContext): Capability {
+  const base = propose(c); if (!base.allowed) return base;
+  if (!c.data!.binding) return deny('Propuestas vinculantes no disponibles en esta instancia.');
+  const current = c.data!.members.filter(m => m.council && (m.status === 1 || m.status === 2));
+  if (!current.some(m => same(m.address, c.account))) return deny('El borrador requiere un consejero al día o en gracia.');
+  return current.length >= 2
+    ? allow('Podés preparar una revisión para el consejo.') : deny('Hacen falta dos consejeros al día o en gracia.');
+}
+
+export function bindingVote(c: CapabilityContext, r: BindingRevision): Capability {
+  const base = writing(c); if (!base.allowed) return base;
+  if (r.state === 1 && c.data!.timestamp < r.councilClosesAt) {
+    return r.councilEligible && !r.councilVote ? allow('Voto del consejo pendiente sobre la revisión congelada.') : deny('Sin voto del consejo pendiente para esta cuenta.');
+  }
+  if (r.state === 3 && c.data!.timestamp < r.membersClosesAt) {
+    return r.memberEligible && !r.memberVote ? allow('Voto de socios pendiente según el padrón histórico.') : deny('Sin voto de socios pendiente para esta cuenta.');
+  }
+  return deny('Esta etapa no admite votos.');
 }

@@ -50,8 +50,21 @@ test('Propuestas vinculantes: bytes exactos, aprobación, pago y mayoría sin qu
       expect((await revision(id)).state).toBe(0);
       await send('Congelar y abrir consejo');
       await page.getByRole('link', { name: `Propuesta #${id}`, exact: true }).click();
+      if (id === 1n) {
+        await go(page, '/');
+        await expect(page.getByTestId('personal-tasks').locator('a[href="/propuestas/1"]')).toContainText('Revisar y votar');
+        await expect(page.locator('.home-activity')).toContainText('Propuesta vinculante abierta al consejo');
+        await expect(page.locator('.home-metric[href="/decisiones"] strong')).toHaveText('1');
+        await page.screenshot({ path: 'test-results/home-binding-council.png', fullPage: true });
+        await go(page, '/propuestas/1');
+      }
       await importCopy();
       await send('Consejo: votar sí');
+      if (id === 1n) {
+        await go(page, '/');
+        await expect(page.getByTestId('personal-tasks').locator('a[href="/propuestas/1"]')).toHaveCount(0);
+        await go(page, '/propuestas/1');
+      }
       await choose(page, 1);
       await importCopy();
       await send('Consejo: votar sí');
@@ -70,6 +83,11 @@ test('Propuestas vinculantes: bytes exactos, aprobación, pago y mayoría sin qu
       for (const voter of (id === 1n ? [4, 3, 5] : [4, 3])) {
         await choose(page, voter);
         if (id === 1n && voter === 4) {
+          await go(page, '/');
+          await expect(page.getByTestId('personal-tasks').locator('a[href="/propuestas/1"]')).toContainText('Revisar y votar');
+          await go(page, '/propuestas/1');
+        }
+        if (id === 1n && voter === 4) {
           await page.route('**/api/binding/content/*', route => route.fulfill({ status: 200, body: markdown + 'alterado' }));
           await button('Verificar documento IPFS').click();
           await expect(page.getByRole('alert').filter({ hasText: 'El SHA-256 del bloque no coincide.' })).toBeVisible();
@@ -82,6 +100,11 @@ test('Propuestas vinculantes: bytes exactos, aprobación, pago y mayoría sin qu
         } else await button('Verificar documento IPFS').click();
         await page.getByLabel('Voto de socios').selectOption(voter === 5 ? '3' : '1');
         await send('Confirmar voto de socios');
+        if (id === 1n && voter === 4) {
+          await go(page, '/');
+          await expect(page.getByTestId('personal-tasks').locator('a[href="/propuestas/1"]')).toHaveCount(0);
+          await go(page, '/propuestas/1');
+        }
       }
       await choose(page, 0);
     }
@@ -96,9 +119,18 @@ test('Propuestas vinculantes: bytes exactos, aprobación, pago y mayoría sin qu
     await send('Cerrar votación de socios');
     await expect(state).toHaveText('Aprobada');
     expect(await balance()).toBe(beforeBalance);
+    await go(page, '/');
+    const paymentTask = page.getByTestId('personal-tasks').locator('a[href="/propuestas/1"]');
+    await expect(paymentTask).toContainText('Revisar pago');
+    await paymentTask.click();
+    await expect(page).toHaveURL('/propuestas/1');
+    expect(await balance()).toBe(beforeBalance);
     await send('Ejecutar pago vinculante');
     await expect(state).toHaveText('Ejecutada');
     await expect(button('Ejecutar pago vinculante')).toHaveCount(0);
+    await go(page, '/');
+    await expect(page.getByTestId('personal-tasks').locator('a[href="/propuestas/1"]')).toHaveCount(0);
+    await go(page, '/propuestas/1');
     const recipientDelta = await balance() - beforeBalance;
     const budgetDelta = await budget() - beforeBudget;
     expect(recipientDelta).toBe(1000000n);

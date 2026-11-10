@@ -1,0 +1,49 @@
+{
+  "executionTx": "0xae1ec0ff977a51204ae98fad967b9a4265879ec1f69832ac40af28b5984aa28c",
+  "executed": {
+    "proposalId": "1",
+    "author": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "digest": "0xcada4818eab85930a3805393712ef653dc348e8aff04683e16837a44cbcee138",
+    "payment": {
+      "category": "0xb857c23e48b590c6679c7cb3ed122943933302f67ac31ad3f252068373fbd85e",
+      "recipient": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
+      "amount": "1000000"
+    },
+    "state": 8,
+    "councilClosesAt": "1794099670",
+    "councilThreshold": "2",
+    "councilYes": "2",
+    "membersOpenedAt": "1794099689",
+    "membersClosesAt": "1794704489",
+    "membershipRevision": "7",
+    "electorate": "6",
+    "quorum": "3",
+    "yes": "2",
+    "no": "0",
+    "abstain": "1"
+  },
+  "noQuorum": {
+    "proposalId": "2",
+    "author": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "digest": "0xcada4818eab85930a3805393712ef653dc348e8aff04683e16837a44cbcee138",
+    "payment": {
+      "category": "0xb857c23e48b590c6679c7cb3ed122943933302f67ac31ad3f252068373fbd85e",
+      "recipient": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
+      "amount": "1000000"
+    },
+    "state": 6,
+    "councilClosesAt": "1794099685",
+    "councilThreshold": "2",
+    "councilYes": "2",
+    "membersOpenedAt": "1794099705",
+    "membersClosesAt": "1794704505",
+    "membershipRevision": "7",
+    "electorate": "6",
+    "quorum": "3",
+    "yes": "2",
+    "no": "0",
+    "abstain": "0"
+  },
+  "recipientDelta": "1000000",
+  "budgetDelta": "-1000000"
+}

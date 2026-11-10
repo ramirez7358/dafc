@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { toHex } from 'viem';
+import { bindingDraft, bindingVote } from '../../lib/capabilities';
 import { useApp } from '../../app/AppProvider';
 import { Link } from '../../app/router';
 import { address, amount, date, format } from '../../lib/amounts';
@@ -31,7 +32,7 @@ function Draft({ data, proposalId = 0n }: { data: Snapshot; proposalId?: bigint 
   const [working, setWorking] = useState(false);
   const preparing = useRef(false);
   const current = data.members.filter(m => m.council && (m.status === 1 || m.status === 2));
-  const allowed = app.enabled && !app.busy && !working && current.length >= 2 && current.some(m => same(m.address, app.account));
+  const allowed = app.enabled && !working && bindingDraft(app).allowed;
   function download(content: Content) {
     const url = URL.createObjectURL(new Blob([content.bytes], { type: 'text/markdown' }));
     const link = document.createElement('a');
@@ -183,8 +184,8 @@ function Revision({ r, data, windowSeconds }: { r: BindingRevision; data: Snapsh
     {verified && <div><p role="status">Markdown verificado · {verified.bytes.length} bytes</p><MarkdownSheet text={verified.markdown} /></div>}
     {r.state === 1 && (councilVoting ? <>
       <p>Cargá la copia exacta para revisar el documento antes de votar.</p>
-      {action('voteCouncil', 'Consejo: votar sí', [true], !r.councilEligible || !!r.councilVote || !copy)}
-      {action('voteCouncil', 'Consejo: votar no', [false], !r.councilEligible || !!r.councilVote || !copy)}
+      {action('voteCouncil', 'Consejo: votar sí', [true], !bindingVote(app, r).allowed || !copy)}
+      {action('voteCouncil', 'Consejo: votar no', [false], !bindingVote(app, r).allowed || !copy)}
       {current && same(r.author, app.account) && action('cancel', 'Cancelar revisión')}
     </> : action('closeCouncil', 'Cerrar votación del consejo'))}
     {r.state === 2 && (data.timestamp < publicationDeadline ? <>
@@ -197,11 +198,11 @@ function Revision({ r, data, windowSeconds }: { r: BindingRevision; data: Snapsh
     </> : action('expire', 'Registrar vencimiento de publicación'))}
     {r.state === 3 && (memberVoting ? <>
       <p>Verificá el documento IPFS para habilitar la revisión del voto.</p>
-      <label>Voto de socios<select disabled={blocked || !published || !r.memberEligible || !!r.memberVote} value={choice ?? ''} onChange={e => setChoice(Number(e.currentTarget.value) || undefined)}>
+      <label>Voto de socios<select disabled={blocked || !published || !bindingVote(app, r).allowed} value={choice ?? ''} onChange={e => setChoice(Number(e.currentTarget.value) || undefined)}>
         <option value="">Elegí tu voto</option><option value="1">Sí</option><option value="2">No</option><option value="3">Abstención</option>
       </select></label>
       {choice && <p>Voto público e inmutable para la revisión #{String(r.id)}: {['', 'sí', 'no', 'abstención'][choice]}.</p>}
-      {action('voteMembers', 'Confirmar voto de socios', [choice], !choice || !published || !r.memberEligible || !!r.memberVote)}
+      {action('voteMembers', 'Confirmar voto de socios', [choice], !choice || !published || !bindingVote(app, r).allowed)}
     </> : action('closeMembers', 'Cerrar votación de socios'))}
     {r.state === 7 && (data.timestamp < paymentDeadline ? <>
       {paymentProblem && <p role="alert">{paymentProblem} El pago sigue aprobado. Actualizá el estado y reintentá cuando se resuelva, dentro de la ventana.</p>}
@@ -210,9 +211,10 @@ function Revision({ r, data, windowSeconds }: { r: BindingRevision; data: Snapsh
   </article>;
 }
 
-export function Binding({ data, proposalId }: { data: Snapshot; proposalId?: bigint }) {
+export function Binding({ data, proposalId, creationOnly = false }: { data: Snapshot; proposalId?: bigint; creationOnly?: boolean }) {
   const binding = data.binding;
   if (!binding) return <p>Las propuestas vinculantes requieren un despliegue con manifiesto 5.</p>;
+  if (creationOnly) return <div className="binding-proposals"><Draft data={data} /></div>;
   if (proposalId) {
     const revisions = binding.revisions.filter(r => r.proposalId === proposalId).reverse();
     if (!revisions.length) return <><Link href="/propuestas">Volver a propuestas</Link><p>Propuesta inexistente en esta instancia.</p></>;

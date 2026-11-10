@@ -1151,3 +1151,277 @@ publicación y lectura, con comparación estricta del CID y SHA-256. El JWT qued
 en el servidor y las lecturas del gateway son públicas. La demo automatizada
 simula el transporte HTTP. El compromiso contractual y el flujo de edición
 conservan las reglas de la revisión congelada.
+
+## Navegación según wallet y permisos — 2026-11-09
+
+Se aprueba una aplicación compartida con menú e inicio adaptados a la wallet,
+sin agregar autenticación ni modificar contratos. `lib/navigation.ts` deriva
+el perfil del snapshot de la cuenta: visitante/donante, socio, consejo u
+operador con permiso efectivo de gasto. Las etiquetas locales de cargos no
+conceden autoridad. Una transacción pendiente no reorganiza el menú.
+
+Inicio, membresía, campañas, actividad y guía quedan en el menú principal.
+Socios y consejeros ven consultas y propuestas; el padrón histórico conserva
+esos accesos para wallets con derechos anteriores. Consejo agrega decisiones
+y aprobaciones; operadores habilitados agregan pagos y presupuestos. La mora
+destaca regularización y conserva participación histórica. Pausa, vencimiento,
+red incorrecta o lectura inválida impiden presentar gasto como habilitado.
+
+Las demás rutas se agrupan bajo «Transparencia», se abren automáticamente al
+visitar su ruta y siguen admitiendo enlaces públicos directos. La interfaz
+conserva las restricciones y explicaciones de cada acción; el menú no es una
+barrera de seguridad. No se alteran el umbral, presupuestos, delegaciones,
+cuotas, votos, reembolsos ni la simulación previa a la firma.
+
+Plan aplicado por fases: (1) módulo de navegación, menú, inicio y estilos,
+verificados con build; (2) pruebas de perfiles, cambios de wallet, móvil,
+transparencia y derechos históricos, más esta documentación.
+
+Verificación: `npm run build` correcto y runner aislado
+`node scripts/local/test-dashboard.mjs --navigation-only`: 2 pruebas de
+membresía, 4 de inicio/capacidades y 3 de navegación correctas. Incluye
+teclado, anchos de 320/390 px, cambio de cuenta/red y enlaces públicos.
+Captura móvil revisada visualmente. Artefactos de despliegue originales
+restaurados byte por byte; sin cambios Solidity ni redespliegue requerido.
+
+## Pantalla común de decisiones y guía de circuitos — 2026-11-09
+
+El usuario solicita reunir las votaciones en una pantalla y permitir que el
+consejo compare qué clase de decisión abrir. Se implementa `/decisiones`, con
+vista general paginada y filtros de vigentes/historial, más vistas de consejo,
+consultas y propuestas vinculantes. La selección queda en `tipo` en la URL.
+Los formularios reutilizan Membership, Voting y Binding con sus permisos,
+simulación y validación de contenido existentes. Elegir tipo no firma ni
+envía transacciones. Los detalles y enlaces públicos anteriores se conservan.
+
+El menú principal de socios, consejeros y wallets con derechos históricos
+concentra estos recorridos en Decisiones; las rutas anteriores permanecen
+en Transparencia. El acceso directo no concede permisos de escritura.
+
+DecisionTypes comparte la explicación de propósito, aprobación y efecto entre
+la comparación inicial y Cómo funciona. La guía agrega pasos, ejemplos,
+plazos, quórum y separación entre aprobación y ejecución. El pago delegado
+se presenta como ejecución operativa y enlaza a Tesorería, sin crear una
+votación ficticia. Se explicita que no existe actualmente un umbral monetario
+que obligue a usar propuestas vinculantes; ambas vías de gasto conviven.
+
+Plan por fases: (1) componente compartido, DecisionsPage, rutas, menú y acceso
+desde Inicio, estilos y pruebas de pantalla/permisos; (2) ampliar la guía,
+actualizar README y esta decisión, y verificar explicación y acceso sin RPC.
+No se modifican Solidity, ABI, umbrales, padrones, presupuestos ni la custodia;
+no hay automatización de servidor ni se requiere redespliegue.
+
+Verificación reproducible con `npm run typecheck`, `npm run build` y
+`node scripts/local/test-dashboard.mjs --decisions-only`. El runner utiliza
+Anvil/Vite propios, ejecuta decisiones y navegación antes de Inicio (que
+modifica membresías y presupuestos de prueba) y restaura los artefactos
+originales byte por byte. La evidencia nueva usa un directorio separado.
+
+Resultado: typecheck y build de producción correctos, y 11 pruebas de navegador correctas (4 de
+decisiones/guía, 3 de navegación y 4 de Inicio/capacidades). Incluyen selección
+sin firma, cambio de cuenta/red, recarga y filtros en URL, teclado y anchos
+320/390 px, derechos históricos y guía disponible con RPC bloqueado. Capturas
+de escritorio y móvil revisadas visualmente. No se atribuye nueva cobertura
+Solidity ni certificación de accesibilidad a esta entrega.
+
+## Rediseño de Decisiones centrado en participación — 2026-11-09
+
+Pedido autorizado: reemplazar la comparación inicial por decisiones reales y
+acciones por wallet. Plan: (1) adaptador de registros/etapas desde Snapshot;
+(2) listado compacto, filtros/búsqueda/páginas en URL, modal y rutas específicas;
+(3) pruebas de permisos, participación, navegación, lectura y revisión visual.
+Se implementan las fases de forma secuencial, comprobando TypeScript antes de
+la integración y navegador después del diseño.
+
+`lib/decisions.ts` presenta operaciones de Governance, consultas y última
+revisión de cada propuesta vinculante. Reutiliza capacidades y descripciones
+existentes. Las operaciones de apertura/respuesta se conservan como operaciones
+del consejo independientes de la consulta: nunca se suman sus aprobaciones
+como votos de socios. Los indicadores cuentan registros, no temas únicos.
+El historial previo de revisiones vinculantes sigue en el detalle.
+
+Se distingue aprobación registrada y efectiva del consejo, participación y
+quórum consultivos, consejo/publicación/socios/pago en vinculantes y ejecución
+posterior. Las barras administrativas representan umbral; las consultivas,
+participación del padrón. No hay porcentaje agregado para vinculantes.
+Los pendientes personales incluyen aprobación, voto y ejecución autorizada;
+los enlaces llevan al detalle para revisar antes de firmar. Las tareas de
+publicación/cierre de etapas se consultan desde «Ver etapas».
+
+No se agrega «Próximas»: el contrato no programa inicios futuros. Una etapa
+que espera publicación o cierre conserva su estado real y plazo de bloque.
+No se inventan títulos Markdown de propuestas vinculantes: el snapshot solo
+contiene su compromiso, importe, categoría e identificadores; el documento
+se verifica en el detalle existente. No se descargan documentos al listar.
+Pago delegado permanece en Tesorería, sin nuevas votaciones.
+
+`/decisiones/nueva/{administrativa,consulta,vinculante}` reutiliza Membership,
+Voting y Binding en modo de creación sin duplicar historial. Se conservan
+validaciones, publicación, JSON avanzado, simulación y Send compartido.
+Los enlaces anteriores con `?tipo=` siguen funcionando. `bindingDraft`
+centraliza los permisos de preparación para modal y formulario vinculante;
+`bindingVote` comparte la elegibilidad histórica y el plazo entre lista y detalle.
+El modal nativo conserva foco/teclado/Escape y no firma al seleccionar.
+Si no hay permisos, muestra motivos por opción y bloquea Continuar.
+
+Carga inicial con skeleton, vacío sin coincidencias y recuperación de lectura
+se integran con AppProvider; datos retenidos se marcan desactualizados sin
+habilitar acciones. Ayuda secundaria enlaza a DecisionTypes en Cómo funciona.
+Sin dependencias nuevas, cambios Solidity, ABI, endpoints, custodia o despliegue.
+
+Verificación del rediseño: TypeScript y build correctos, 15 casos distintos
+de navegador correctos (7 decisiones, 3 navegación, 4 Inicio, 1 vinculante),
+más repetición correcta de los 7 de decisiones junto al recorrido vinculante.
+Se verifica aprobación real y actualización del pendiente de la misma wallet
+tras recargar, además de pago vinculante de 1 MOCK y presupuesto −1 MOCK.
+Capturas escritorio/320 px/modal revisadas. Evidencia y comandos en
+[evidencia del rediseño](evidencia/ui/decisiones-redisenadas/README.md).
+Los artefactos de despliegue de entrada se restauraron byte por byte;
+sin nueva cobertura Solidity ni certificación de accesibilidad.
+
+## Rediseño de Socios y membresías — 2026-11-09
+
+Pedido autorizado: jerarquizar estado personal, acciones y directorio sin
+alterar reglas de negocio. Plan de archivos comunicado antes de implementar:
+(1) `MembersPage.tsx`, presentación de estados/fechas y estilos personales,
+reutilizando TokenFlow/TaskPanel/capacidades; (2) `MemberDirectory.tsx`, estilos
+responsive, carga/recuperación en RoutePage y pruebas de membresías/regresión.
+TypeScript y build de la primera fase correctos antes del cierre de integración.
+
+La ruta `/socios` monta MembersPage directamente; Membership conserva solamente
+las operaciones del consejo. No hay nuevo proveedor, endpoint ni lectura RPC.
+`presentation.ts` traduce estados contractuales y fechas UTC desde el snapshot
+común. `CopyAddress.tsx` comparte copia y feedback accesible. Se conservan Send,
+simulación, autorización exacta y pago por otra acción explícita en TokenFlow.
+El formulario de cuota se abre a pedido; una cuota cubierta prioriza su estado.
+El aviso «Vence pronto» señala los últimos tres días antes de `monthly.end`,
+según el reloj de bloque, sin cambiar el estado contractual «Al día».
+
+Las métricas cuentan socios al día/en gracia, consejeros con cuota vigente,
+mora y tarifa real. «Registrada sin baja» y «participación vigente» se distinguen:
+una membresía en mora conserva su registro. Los filtros Consejo/Socios/Activas/
+En mora/En gracia/Bajas, búsqueda y paginación local de seis registros se guardan
+en URL mediante Router/useList. Los conteos de filtros representan el directorio
+completo; el total de resultados incorpora también la búsqueda.
+Los detalles desplegables incluyen dirección completa, permisos efectivos,
+historial de MembershipFeePaid y generación. No se duplican entradas contables
+con Deposited. El historial puede no tener pagos para la cobertura inicial.
+
+En modo mensual, cada wallet ingresa pagando: se ofrece «Registrar mi membresía»
+a la cuenta sin membresía y no se inventa un alta administrativa. En esquemas
+anteriores, «Nueva membresía» solo aparece si propose permite proponer y enlaza
+al formulario existente con aprobación por umbral. No se introduce identidad
+personal, permisos implícitos por cargo, estado de suspensión nuevo ni registro
+de nombres on-chain. Los estados vacíos, carga y error reutilizan el proveedor;
+la última lectura retenida queda marcada y las escrituras permanecen bloqueadas.
+Sin dependencias nuevas ni cambios Solidity, ABI, custodia o despliegue.
+
+La verificación aislada se reproduce con
+`DAFC_WEB_EVIDENCE=docs/evidencia/ui/socios-redisenados/ node scripts/local/test-dashboard.mjs --members-redesign-only`.
+El runner inicia sus propios Anvil/Vite y restaura artefactos de entrada byte
+por byte; verifica membresía/pago, navegación e Inicio. Resultados y capturas
+en el README de evidencia de esta entrega.
+
+Resultado del cierre: 12 casos distintos de navegador correctos (5 de
+membresías, 3 de navegación y 4 de Inicio), con repetición de los cuatro casos
+de membresías iniciales tras compactar la tarjeta y apilar acciones móviles.
+Incluye ingreso real, contabilidad única, gracia/mora/baja, padrón histórico,
+firma cancelada, paginación, carga inicial y recuperación. Capturas finales
+revisadas; anchos 320/390/640/768 px sin desborde. TypeScript/build correctos.
+[Evidencia y límites](evidencia/ui/socios-redisenados/README.md).
+
+## Inicio como centro de operaciones personal — 2026-11-09
+
+Pedido: rediseñar Inicio según la referencia visual aportada, con datos y
+permisos efectivos. Plan anunciado antes de código: (1) composición y componentes
+`pages/HomePage.tsx`, `components/home/DashboardParts.tsx`, con TypeScript;
+(2) estilos acotados en `styles.css` y carga/error en `pages/RoutePage.tsx`, con
+build; (3) pruebas de Inicio/navegación/vinculantes y evidencia separada.
+
+Inicio reutiliza `decisionRecords`, `capabilities`, `navigation`, las funciones de
+presentación de membresía y `describeEvent`. No añade lecturas RPC, API,
+dependencias ni otra fuente de roles. La cancha decorativa es SVG inline.
+Los indicadores cuentan membresías vigentes (al día o en gracia), decisiones
+en curso de los tres circuitos, campañas abiertas antes del vencimiento y
+fondos contabilizados de Treasury. El saludo usa la etiqueta local disponible,
+sin atribuirle autoridad contractual.
+
+Los pendientes contienen únicamente acciones habilitadas por las capacidades
+existentes: decisiones, reembolsos y cuota actual sin cubrir de una membresía
+registrada. Mora prioriza regularización; el consejo prioriza decisiones administrativas y
+propuestas vinculantes, con vencimiento como orden secundario. Incorporarse es una acción voluntaria;
+una cuota cubierta no se presenta como obligación ni se ofrece pago anticipado.
+Las listas llevan al detalle para revisar, verificar contenido y simular; Inicio
+no firma transacciones. Se muestran hasta cinco tareas, con enlaces para
+consultar las restantes por módulo. Las oportunidades de ejecución pública se
+conservan como acciones separadas de aprobar o votar.
+
+La membresía resume estado, importe, período efectivamente cubierto y vencimiento
+UTC; no duplica el formulario de pago. Libre y presupuesto reservado restante
+se presentan con los importes existentes y una proporción visual BigInt. No se
+suman custodia externa, excedentes ni campañas a los fondos contabilizados.
+Conciliación y fórmulas siguen disponibles en Tesorería.
+
+Actividad toma cuatro eventos reales del snapshot, omitiendo duplicados técnicos
+de payload y movimientos ERC-20 auxiliares. Usa el bloque del evento porque la
+lectura existente no trae timestamps individuales; no se inventan fechas ni
+se añaden solicitudes únicamente para decorar el timeline. Se incorporan
+traducciones y enlaces de los eventos reales de propuestas vinculantes al
+traductor compartido.
+
+Se preserva la captura atómica del proveedor: una falla transitoria conserva
+los datos marcados como desactualizados y retira los pendientes operativos;
+una falla inicial muestra error recuperable sin cifras. No se publica un
+snapshot parcial como válido. Móvil prioriza pendientes antes de indicadores,
+membresía, fondos, actividad y accesos. La navegación pública a directorio,
+decisiones, campañas y tesorería no otorga permisos de operación.
+
+Validaciones y limitaciones ejecutadas: ver
+[evidencia del rediseño](evidencia/ui/inicio-redisenado/README.md).
+
+## Explorador público de Actividad — 2026-11-09
+
+Pedido: rediseñar Actividad según la referencia visual, conservando el significado
+y la evidencia de los eventos. Implementación exclusivamente frontend; no cambia
+Solidity, ABI, autoridad, despliegue ni endpoints.
+
+- `activityModel.ts` clasifica por contrato emisor: Governance/Voting/Binding en
+  Decisiones, CommunityProjects en Campañas, Treasury/MockToken en Tesorería y
+  Registry en Membresías. Las propuestas de parámetros de campaña emitidas por
+  Governance siguen perteneciendo a Decisiones. No se infiere módulo por texto.
+- Indicadores sobre **todo el snapshot desde el despliegue**, independientes de
+  filtros/página. Decisiones y Campañas cuentan logs de sus módulos, no recursos
+  únicos. Transferencias cuenta únicamente `MockToken.Transfer`, incluida emisión;
+  no agrega depósitos/pagos/reembolsos como movimientos adicionales ni suma
+  importes de logs distintos. Las categorías de las tarjetas no son sumandos de
+  Eventos totales. La ayuda visible bajo demanda explica estas bases.
+- Se conserva el servicio incremental existente y la paginación local de diez
+  logs. Filtros combinados, búsqueda y página viven en URL; se mantienen enlaces
+  históricos por nombre de contrato además de los nuevos módulos legibles.
+- Los períodos 7/30 días se anclan al timestamp del snapshot. Una búsqueda binaria
+  de encabezados encuentra el primer bloque con timestamp mayor o igual al límite;
+  comprueba el hash del bloque del snapshot antes/después. No usa Date.now ni
+  obtiene todos los encabezados históricos. Se omite rango personalizado.
+- Las fechas UTC de filas/detalle se leen bajo demanda desde el RPC existente;
+  caché de hasta 512 encabezados por instancia/generación de historia, sin
+  persistencia. Se contrasta el blockHash del log cuando está disponible; error
+  explícito y reintento conservan evidencia, sin inventar fecha. Respuestas async
+  de una selección anterior no se publican. El esquema de tipos ahora explicita
+  blockHash/transactionIndex que ya entrega el lector de logs.
+- Orden descendente por bloque/logIndex, con desempate determinista. logIndex es
+  global por bloque EVM e incluye el orden entre transacciones. Identidad individual
+  txHash/logIndex; nunca se fusionan logs de la misma transacción.
+- Filas compactas y detalle modal lateral nativo, adaptado a móvil: foco inicial,
+  Escape/retorno, valores completos copiables, parámetros organizados y JSON exacto,
+  navegación entre logs de una transacción y enlaces a recursos existentes. No se
+  infiere el remitente de una transacción a partir de un actor arbitrario del evento.
+- Confirmado describe el registro del snapshot, separado del estado de negocio.
+  Reversiones siguen en el estado transaccional global: no generan logs finales.
+  La red soportada es Anvil sin explorador configurado, por lo que se mantiene
+  evidencia dentro de DAFC y no se construyen enlaces externos ficticios.
+
+La memoria del historial completo y las vistas contractuales siguen creciendo con
+el historial conforme a UI-F/22; este rediseño no incorpora indexador ni paginación
+en la fuente. Accesibilidad automatizada no reemplaza revisión humana asistida.
+La verificación reproducible y sus resultados se documentan en
+`docs/evidencia/ui/actividad-redisenada/README.md`.

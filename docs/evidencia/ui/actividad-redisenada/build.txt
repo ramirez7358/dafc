@@ -1,0 +1,43 @@
+
+> dafc@0.0.0 build
+> npm run build --workspace apps/web
+
+
+> @dafc/web@0.0.0 build
+> tsc --noEmit && vite build
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./server/pinata" without a file extension (vite.config.ts:4:35). Add the file extension
+  - import "../src/lib/chain" without a file extension (server/pinata.ts:4:107). Add the file extension
+  - import "../src/features/voting/proposal" without a file extension (server/pinata.ts:5:35). Add the file extension
+  - import "../src/features/voting/markdown" without a file extension (server/pinata.ts:6:92). Add the file extension
+  - import "../src/features/binding/bindingContent" without a file extension (server/pinata.ts:8:100). Add the file extension
+  - import "./bindingIpfs" without a file extension (server/pinata.ts:9:46). Add the file extension
+  - import "./snapshotStore" without a file extension (src/lib/chain.ts:1:50). Add the file extension
+  - import "../voting/proposal" without a file extension (src/features/binding/bindingContent.ts:2:35). Add the file extension
+  - import "../src/features/binding/bindingContent" without a file extension (server/bindingIpfs.ts:1:81). Add the file extension
+  - import "./proposal" without a file extension (src/features/voting/markdown.ts:2:35). Add the file extension
+  - import "./legacyResponseBuild" without a file extension (src/lib/chain.ts:4:64). Add the file extension
+  - import "./schema4Build" without a file extension (src/lib/chain.ts:5:64). Add the file extension
+  - import "./membershipBuild" without a file extension (src/lib/chain.ts:6:34). Add the file extension
+  - import "./responseBuild" without a file extension (src/lib/chain.ts:7:52). Add the file extension
+  - import "../features/voting/response" without a file extension (src/lib/chain.ts:9:38). Add the file extension
+  - import "../features/voting/proposal" without a file extension (src/lib/chain.ts:10:68). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.3.5 building client environment for production...
+transforming...
+[plugin rolldown:vite-resolve] Module "node:worker_threads" has been externalized for browser compatibility, imported by "/Users/bramirez/Develop/dafc-starter/node_modules/ox/_esm/tempo/internal/virtualMasterPool.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 3364 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.59 kB │ gzip:   0.36 kB
+dist/assets/index-D0T93-c6.css   51.81 kB │ gzip:  11.20 kB
+dist/assets/ccip-D8j9ZeCI.js      2.83 kB │ gzip:   1.30 kB
+dist/assets/index-BS8k4kX9.js   855.93 kB │ gzip: 246.42 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.03s

@@ -130,7 +130,7 @@ export async function validateDeployment(blockNumber?: bigint) {
 export async function read<T>(name: ContractName, functionName: string, args: readonly unknown[] = [], blockNumber?: bigint): Promise<T> {
   return await client.readContract({ ...contracts[name], functionName, args, blockNumber }) as T;
 }
-export type ActivityEvent = { contract: ContractName; eventName: string; args: Record<string, unknown>; blockNumber: bigint; logIndex: number; transactionHash: Hex };
+export type ActivityEvent = { contract: ContractName; eventName: string; args: Record<string, unknown>; blockNumber: bigint; blockHash?: Hex; transactionIndex?: number; logIndex: number; transactionHash: Hex };
 export async function eventsThrough(toBlock: bigint, startBlock = BigInt(raw.deploymentBlock)): Promise<ActivityEvent[]> {
   const events: ActivityEvent[] = [];
   // Every RPC log query is limited to 2,000 blocks, including the initial registry logs.

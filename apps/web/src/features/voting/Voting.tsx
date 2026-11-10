@@ -17,7 +17,7 @@ import { assertContext } from './proposal';
 import template from '../../../../../deployments/content/proposals/template-v1.json' with { type: 'json' };
 const choices = ['No emitido', 'Sí', 'No', 'Abstención'];
 const results = ['Parcial · sin resultado definitivo', 'Sin quórum · sin conclusión', 'Orientación favorable', 'Orientación desfavorable', 'Sin conclusión · empate o solo abstenciones'];
-export function Voting({ data, send, enabled, busy, detailId }: Actions & { data: Snapshot; detailId?: string }) {
+export function Voting({ data, send, enabled, busy, detailId, creationOnly = false }: Actions & { data: Snapshot; detailId?: string; creationOnly?: boolean }) {
   const context = useApp();
   const voteTrigger = useRef<HTMLButtonElement>(null);
   const review = useRef<HTMLDivElement>(null);
@@ -72,7 +72,7 @@ export function Voting({ data, send, enabled, busy, detailId }: Actions & { data
         <Field name="days" label="Duración en días enteros" defaultValue="7" />
       </ActionForm></TaskPanel>
       </>}
-      {data.consultations.length === 0 ? <p>No hay consultas abiertas ni históricas.</p> : <>
+      {!creationOnly && <>{data.consultations.length === 0 ? <p>No hay consultas abiertas ni históricas.</p> : <>
         <label>Consulta a examinar<select value={detailId ?? ''} onChange={e => navigate(`/consultas/${e.target.value}${new URL(url, window.location.origin).search}`)}><option value="" disabled>Elegir consulta</option>{data.consultations.map(c => <option key={String(c.id)} value={String(c.id)}>#{String(c.id)} · {c.title} · {c.state === 0 ? 'Abierta' : 'Cerrada'}</option>)}</select></label>
         {!detailId && <><ListControls list={list} options={[["todos", "Todas"], ["abiertas", "Abiertas"], ["cerradas", "Cerradas"]]} /><div className="grid">{list.items.map(item => {
           const response = data.responses.filter(r => r.parameters.consultationId === item.id).at(-1);
@@ -92,7 +92,7 @@ export function Voting({ data, send, enabled, busy, detailId }: Actions & { data
           <p>{vote(context, c).reason}</p><div className="vote-actions">{choices.slice(1).map((name, i) => <button key={name} disabled={disabled || !vote(context, c).allowed} onClick={e => { voteTrigger.current = e.currentTarget; setChoice(i + 1); setReviewIdentity(context.identity); }}>Votar {name}</button>)}</div>
           {choice && reviewIdentity === context.identity && <div ref={review} tabIndex={-1} className="flow-review" role="region" aria-label="Revisión de voto" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); cancelReview(); } }}><h4>Revisar voto: {choices[choice]}</h4><p>Consulta #{String(c.id)} · {c.title} · cuenta <code>{context.account}</code></p><p>Tu voto será público e inmutable. No puede cambiarse ni repetirse. Los metadatos pueden estar ausentes o ser inválidos; podés continuar con los datos on-chain sin certificarlos.</p><button disabled={disabled || !vote(context, c).allowed} onClick={async () => { await send('ClubVoting', 'vote', [c.id, choice], `Consulta #${c.id} · voto ${choices[choice]} público e inmutable`); setChoice(undefined); }}>Confirmar voto {choices[choice]}</button><button className="secondary" onClick={cancelReview}>Cancelar revisión del voto</button></div>}
         </article>}
-      </>}
+      </>}</>}
     </>}
   </section>;
 }

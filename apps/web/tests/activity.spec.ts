@@ -19,19 +19,28 @@ test('Actividad: movimiento legible, evidencia exacta, entidades y URL recuperab
   const logs = await client.getLogs({ address: manifest.contracts.ClubTreasury.address as Address, fromBlock: BigInt(manifest.deploymentBlock), toBlock: 'latest' });
   const payments = parseEventLogs({ abi: manifest.contracts.ClubTreasury.abi as Abi, logs, eventName: 'PaymentExecuted' });
   const latest = payments.at(-1)!;
-  await rows.first().getByText('Evidencia exacta · PaymentExecuted', { exact: true }).click();
-  await expect(rows.first()).toContainText(latest.transactionHash!);
-  await expect(rows.first()).toContainText(`${latest.blockNumber} / ${latest.logIndex}`);
-  for (const value of Object.values(latest.args)) await expect(rows.first().locator('pre')).toContainText(String(value));
-  await expect(rows.first()).toContainText('mock');
+  const trigger = rows.first().getByRole('button', { name: /Ver detalle/ });
+  await trigger.click();
+  const detail = page.getByRole('dialog', { name: 'Pago ejecutado' });
+  await expect(detail).toContainText(latest.transactionHash!);
+  await expect(detail).toContainText(`${latest.blockNumber} / ${latest.logIndex}`);
+  for (const value of Object.values(latest.args)) await expect(detail.locator('.activity-parameters')).toContainText(String(value));
+  await expect(detail).toContainText('mock');
+  await page.context().grantPermissions(['clipboard-write', 'clipboard-read']);
+  await detail.getByRole('button', { name: 'Copiar hash de transacción', exact: true }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(latest.transactionHash);
+  await detail.getByRole('button', { name: 'Copiar dirección del contrato', exact: true }).click();
+  expect((await page.evaluate(() => navigator.clipboard.readText())).toLowerCase()).toBe(manifest.contracts.ClubTreasury.address.toLowerCase());
+  await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
   await page.screenshot({ path: 'test-results/activity-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 }); await fits(page);
   await page.screenshot({ path: 'test-results/activity-mobile.png', fullPage: true });
-  await page.getByLabel('Filtrar historial').selectOption('ClubGovernance');
+  await page.getByLabel('Filtrar historial').selectOption('decisiones');
   await page.getByLabel('Tipo de evento').selectOption('CouncilResponseRecorded');
   await expect(rows.first()).toContainText('Respuesta institucional registrada');
-  await expect(rows.first()).toContainText('ClubGovernance');
-  await rows.first().getByRole('link', { name: /Ver consulta/ }).click();
+  await rows.first().getByRole('button', { name: /Ver detalle/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('ClubGovernance');
+  await page.getByRole('dialog').getByRole('link', { name: /Ver consulta/ }).click();
   await expect(page.getByTestId('consultation')).toBeVisible();
   await page.goBack(); await expect(page.getByLabel('Tipo de evento')).toHaveValue('CouncilResponseRecorded');
   await page.getByLabel('Filtrar historial').selectOption('todos');
@@ -137,9 +146,9 @@ test('Teclado público/consejero/operador: panel, errores, retorno y reflujo', a
   await page.screenshot({ path: 'test-results/zoom-200.png', fullPage: true });
   await go(page, '/socios');
   await page.context().grantPermissions(['clipboard-write', 'clipboard-read']);
-  const copy = page.getByRole('button', { name: /^Copiar dirección/ }).first();
+  const copy = page.locator('.people').getByRole('button', { name: /^Copiar dirección/ }).first();
   await copy.focus(); await copy.press('Enter');
-  await expect(page.locator('.directory-feedback')).toContainText('Dirección copiada:');
+  await expect(page.locator('.people [role=status]').filter({ hasText: 'Dirección copiada:' })).toContainText('Dirección copiada:');
   await expect(copy).toBeFocused();
 });
 
@@ -167,10 +176,12 @@ test('Contraste medido, carga/error/recuperación y semántica compartida', asyn
   try {
     const touch = await touchContext.newPage();
     await touch.goto(new URL('/actividad?modulo=ClubTreasury&tipo=PaymentExecuted', page.url()).href);
-    const evidence = touch.getByText('Evidencia exacta · PaymentExecuted', { exact: true });
-    await evidence.tap(); await expect(evidence.locator('..')).toHaveAttribute('open');
+    const evidence = touch.getByTestId('activity-event').first().getByRole('button', { name: /Ver detalle/ });
+    await evidence.tap(); await expect(touch.getByRole('dialog')).toBeVisible();
+    await fits(touch);
+    await touch.getByRole('button', { name: 'Cerrar detalle' }).tap();
     await touch.getByRole('button', { name: 'Menú de navegación' }).tap();
-    await touch.getByRole('navigation').getByRole('link', { name: 'Socios', exact: true }).tap();
+    await touch.getByRole('navigation').getByRole('link', { name: 'Asociarme', exact: true }).tap();
     await expect(touch.getByText('Directorio de socios', { exact: true })).toBeVisible(); await fits(touch);
     await touch.screenshot({ path: 'test-results/touch-390.png', fullPage: true });
     const menu = touch.getByRole('button', { name: 'Menú de navegación' });
@@ -193,4 +204,87 @@ test('Contraste medido, carga/error/recuperación y semántica compartida', asyn
   await expect(page.getByTestId('activity-event').first()).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await writeFile('test-results/accessibility-report.json', JSON.stringify(report, null, 2));
+});
+
+test('Explorador: totales históricos, períodos de bloque, orden y logs relacionados', async ({ page }) => {
+  const base = await client.getBlock();
+  const token = { address: manifest.contracts.MockToken.address as Address, abi: manifest.contracts.MockToken.abi as Abi };
+  const signer = createWalletClient({ account: manifest.accounts.presidente as Address, transport: http('http://127.0.0.1:18545') });
+  async function mint(at: bigint) {
+    await client.request({ method: 'evm_setNextBlockTimestamp' as never, params: [Number(at)] as never });
+    return client.waitForTransactionReceipt({ hash: await signer.writeContract({ ...token, chain: null, functionName: 'mint', args: [manifest.accounts.presidente, 1000000n] }) });
+  }
+  const first = await mint(base.timestamp + 24n * 86400n);
+  const last = await mint(base.timestamp + 31n * 86400n);
+  await page.goto('/actividad?modulo=tesoreria&tipo=Transfer&periodo=7');
+  const rows = page.getByTestId('activity-event');
+  await expect(rows).toHaveCount(2); // Inclusive boundary: exactly seven block days.
+  await expect(rows.first()).toContainText(`Bloque ${last.blockNumber}`);
+  await expect(rows.last()).toContainText(`Bloque ${first.blockNumber}`);
+  const totals = await page.locator('.activity-metrics').innerText();
+  await page.getByRole('combobox', { name: 'Período', exact: true }).selectOption('30');
+  await expect(rows).toHaveCount(2);
+  await page.getByRole('combobox', { name: 'Período', exact: true }).selectOption('todo');
+  await expect(rows).toHaveCount(10);
+  expect(await page.locator('.activity-metrics').innerText()).toBe(totals);
+  await page.getByRole('button', { name: 'Página siguiente' }).click();
+  await expect(page).toHaveURL(/pagina=2/);
+  await page.getByRole('combobox', { name: 'Período', exact: true }).selectOption('7');
+  await expect(page).toHaveURL(/pagina=1/);
+  await expect(rows).toHaveCount(2);
+  await page.getByRole('button', { name: 'Limpiar filtros' }).click();
+  await expect(page).toHaveURL(/\/actividad$/);
+  await expect(rows).toHaveCount(10);
+  await page.screenshot({ path: 'test-results/activity-explorer-desktop.png', fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 }); await fits(page);
+  await page.screenshot({ path: 'test-results/activity-explorer-mobile.png', fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const result = await page.evaluate(async () => {
+    // @ts-expect-error Vite source module.
+    const { loadSnapshot } = await import('/src/lib/chain.ts');
+    // @ts-expect-error Vite source module.
+    const { newestFirst, eventModule, eventKey } = await import('/src/features/activity/activityModel.ts');
+    const data = await loadSnapshot();
+    const events = [...data.events].sort(newestFirst);
+    return { total: events.length, decisions: events.filter(e => eventModule(e) === 'decisiones').length, campaigns: events.filter(e => eventModule(e) === 'campanas').length, transfers: events.filter(e => e.contract === 'MockToken' && e.eventName === 'Transfer').length, keys: events.map(eventKey), coordinates: events.map(e => [String(e.blockNumber), e.logIndex]), related: events.find(e => events.filter(other => other.transactionHash === e.transactionHash).length > 1)?.transactionHash };
+  });
+  expect(await page.locator('.activity-metrics strong').allTextContents()).toEqual([result.total, result.decisions, result.campaigns, result.transfers].map(String));
+  expect(new Set(result.keys).size).toBe(result.keys.length);
+  for (let i = 1; i < result.coordinates.length; i++) {
+    const [block, log] = result.coordinates[i - 1], [nextBlock, nextLog] = result.coordinates[i];
+    expect(BigInt(block) > BigInt(nextBlock) || block === nextBlock && Number(log) > Number(nextLog)).toBe(true);
+  }
+  expect(result.related).toBeTruthy();
+  await page.getByRole('searchbox', { name: 'Buscar actividad', exact: true }).fill(result.related!);
+  await page.getByRole('searchbox', { name: 'Buscar actividad', exact: true }).press('Enter');
+  await rows.first().getByRole('button', { name: /Ver detalle/ }).click();
+  const detail = page.getByRole('dialog');
+  const relatedButtons = detail.locator('.activity-related button');
+  expect(await relatedButtons.count()).toBeGreaterThan(1);
+  await detail.locator('.activity-related button:not(:disabled)').first().click();
+  await expect(detail).toContainText(result.related!);
+  await page.screenshot({ path: 'test-results/activity-detail.png', fullPage: true });
+  await page.setViewportSize({ width: 320, height: 844 }); await fits(page);
+  await page.screenshot({ path: 'test-results/activity-detail-mobile.png', fullPage: true });
+});
+
+test('Período indisponible: no presenta resultados parciales y permite reintentar', async ({ page }) => {
+  await page.goto('/actividad');
+  const rows = page.getByTestId('activity-event');
+  await expect(rows.first()).toBeVisible();
+  const initial = await page.locator('.activity-metrics').innerText();
+  let fail = true;
+  await page.route('http://127.0.0.1:18545/', async route => {
+    const body = route.request().postDataJSON();
+    if (fail && body.method === 'eth_getBlockByNumber') await route.abort();
+    else await route.continue();
+  });
+  await page.getByRole('combobox', { name: 'Período', exact: true }).selectOption('7');
+  await expect(page.getByRole('alert').filter({ hasText: 'No se pudo verificar el período' })).toBeVisible();
+  await expect(rows).toHaveCount(0);
+  expect(await page.locator('.activity-metrics').innerText()).toBe(initial);
+  fail = false;
+  await page.getByRole('button', { name: 'Reintentar fechas' }).click();
+  await expect(rows.first()).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });

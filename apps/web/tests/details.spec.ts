@@ -20,7 +20,7 @@ test.afterEach(async () => { await rpc('evm_revert', [snapshot]); });
 
 test('Listas y detalles: filtros/páginas en URL, atrás, recarga y contenido aislado', async ({ page }) => {
   await page.goto('/socios');
-  await expect(page.getByTestId('monthly-membership')).toContainText('sin aprobación del consejo');
+  await expect(page.getByTestId('monthly-membership')).toContainText('Conectá tu wallet');
   await expect(page.getByRole('link', { name: 'Proponer incorporación de socio' })).toHaveCount(0);
   await page.goto('/consejo?estado=historial&pagina=2');
   await expect(page.getByLabel('Filtrar estado')).toHaveValue('historial');

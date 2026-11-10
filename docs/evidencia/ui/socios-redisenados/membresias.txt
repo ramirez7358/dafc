@@ -1,0 +1,8 @@
+Running 5 tests using 1 worker
+  ✓  1 tests/membership.spec.ts:56:1 › Cuota: ingreso propio sin consejo, autorización exacta y contabilidad única (26.6s)
+  ✓  2 tests/membership.spec.ts:145:1 › Gracia, mora y regularización conservan el voto histórico y bloquean permisos (14.5s)
+  ✓  3 tests/membership.spec.ts:189:1 › Socios: directorio público, búsqueda y filtros en URL, detalle y copia accesible (7.6s)
+  ✓  4 tests/membership.spec.ts:263:1 › Socios: vencimiento por bloque, mora, baja y lectura fallida bloquean acciones (7.5s)
+  ✓  5 tests/membership.spec.ts:335:1 › Socios: carga inicial, error sin datos y recuperación explícita (2.5s)
+  5 passed (1.2m)
+Original deployment artifacts restored byte-for-byte.
