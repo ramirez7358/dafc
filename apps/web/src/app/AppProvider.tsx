@@ -2,7 +2,7 @@ import { createContext, useContext, useCallback, useEffect, useRef, useState, ty
 import type { ProposalEntry } from '../features/voting/proposal';
 import type { Address } from 'viem';
 import { InvalidSnapshotError, RefreshQueue } from '../lib/snapshotStore';
-import { loadSnapshot, type Snapshot } from '../lib/chain';
+import { client, loadSnapshot, manifest, type Snapshot } from '../lib/chain';
 import { transact, txError, type Provider, type Send, type TxState } from '../lib/transactions';
 
 export interface FlowDraft { amount: string; recipient?: string; category?: string; reviewed?: boolean; allowance?: bigint; review?: { block: bigint; balance?: bigint; remaining?: bigint; limit?: bigint; expiresAt?: bigint }; done?: boolean }
@@ -12,6 +12,7 @@ interface AppState {
   lastRead?: number; data?: Snapshot; account?: Address; network?: number; error: string; walletError: string;
   tx: TxState; refreshing: boolean; busy: boolean; enabled: boolean;
   refresh: (replace?: boolean) => Promise<void>; connect: () => void; send: Send;
+  switchNetwork: () => Promise<void>; switchingNetwork: boolean;
 }
 const Context = createContext<AppState | undefined>(undefined);
 export function useApp() {
@@ -35,6 +36,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const data = dataWallet === walletKey ? storedData : undefined;
   const [error, setError] = useState('');
   const [walletError, setWalletError] = useState('');
+  const [switchingNetwork, setSwitchingNetwork] = useState(false);
+  const switching = useRef(false);
   const [tx, setTx] = useState<TxState>({ status: 'idle', message: '' });
   const [refreshing, setRefreshing] = useState(false);
   const [settling, setSettling] = useState(false);
@@ -97,7 +100,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     provider.on?.('accountsChanged', change); provider.on?.('chainChanged', change); provider.on?.('disconnect', disconnect);
     return () => { provider.removeListener?.('accountsChanged', change); provider.removeListener?.('chainChanged', change); provider.removeListener?.('disconnect', disconnect); };
   }, [syncWallet]);
-  const enabled = !!account && network === 31337 && !!data && !error;
+  const enabled = !!account && network === client.chain.id && !!data && !error;
   const refreshLatest = useRef(refresh);
   refreshLatest.current = refresh;
   const send: Send = async (name, fn, args = [], task = `${name} · ${fn}`) => {
@@ -113,7 +116,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Wait for it; never silently discard that intent or sign against stale data.
       if (readingBlocked.current) await refreshLatest.current();
       if (readingBlocked.current || identity !== identityRef.current
-        || currentWallet.current.network !== 31337
+        || currentWallet.current.network !== client.chain.id
         || currentWallet.current.account?.toLowerCase() !== account.toLowerCase()) {
         setTx({ status: 'error', task, account, message: 'La cuenta, red o lectura cambió durante la preparación. Actualizá el estado y revisá nuevamente la acción.' });
         return false;
@@ -122,5 +125,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     finally { sending.current = false; setSettling(false); }
   };
   const connect = () => window.ethereum ? void syncWallet(window.ethereum, true) : setWalletError('No se detectó wallet EIP-1193. Instalá una wallet y configurá el RPC local.');
-  return <Context value={{ proposalEntries, rememberProposal, flows, setFlow: (id, draft) => { if (identity === identityRef.current) setFlows(current => ({ ...current, [id]: draft })); }, isCurrent: id => id === identityRef.current, identity, lastRead: dataWallet === walletKey ? lastRead : undefined, data, account, network, error, walletError, tx, refreshing, busy, enabled, refresh, connect, send }}>{children}</Context>;
+  const switchNetwork = async () => {
+    const provider = window.ethereum;
+    if (!provider || switching.current || sending.current || busy) return;
+    const { id, name, nativeCurrency } = client.chain;
+    const chainId = `0x${id.toString(16)}` as const;
+    const walletRequest = walletGeneration.current;
+    switching.current = true;
+    setSwitchingNetwork(true);
+    setWalletError('');
+    try {
+      try {
+        await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+      } catch (error) {
+        if ((error as { code?: number } | null)?.code !== 4902) throw error;
+        await provider.request({
+          method: 'wallet_addEthereumChain',
+          params: [{ chainId, chainName: name, rpcUrls: [manifest.rpcUrl], nativeCurrency }],
+        });
+        if (Number(await provider.request({ method: 'eth_chainId' })) !== id) {
+          await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+        }
+      }
+      if (walletRequest === walletGeneration.current) {
+        invalidateFlows();
+        readingBlocked.current = true;
+        await syncWallet(provider);
+      }
+    } catch (error) {
+      setWalletError((error as { code?: number } | null)?.code === 4001
+        ? 'Cancelaste la solicitud en la wallet. Podés volver a intentarlo.'
+        : `La wallet no pudo cambiar a la red de la plataforma. Configurala manualmente (chainId ${id}, RPC ${manifest.rpcUrl}).`);
+    } finally {
+      switching.current = false;
+      setSwitchingNetwork(false);
+    }
+  };
+  return <Context value={{ proposalEntries, rememberProposal, flows, setFlow: (id, draft) => { if (identity === identityRef.current) setFlows(current => ({ ...current, [id]: draft })); }, isCurrent: id => id === identityRef.current, identity, lastRead: dataWallet === walletKey ? lastRead : undefined, data, account, network, error, walletError, tx, refreshing, busy, enabled, refresh, connect, switchNetwork, switchingNetwork, send }}>{children}</Context>;
 }

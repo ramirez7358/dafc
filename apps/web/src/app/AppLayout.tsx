@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { FileCheck, Flag, History, House, Landmark, Network, Users, Vote, Wallet } from 'lucide-react';
 import { InformationDialog } from '../components/wallet/InformationDialog';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { label, manifest, short } from '../lib/chain';
+import { client, label, manifest, short } from '../lib/chain';
 import { useApp } from './AppProvider';
 import { Link, resolveRoute, screens, useRouter } from './router';
 import { navigation } from '../lib/navigation';
@@ -27,7 +27,7 @@ export function AppLayout() {
   const route = resolveRoute(url);
   const isGuide = route.path === '/como-funciona';
   const context = useApp();
-  const { account, network, error, walletError, tx, refreshing, busy, refresh, connect } = context;
+  const { account, network, error, walletError, tx, refreshing, busy, refresh, connect, switchNetwork, switchingNetwork } = context;
   const nav = navigation(context);
   const [depositStatusTarget, setDepositStatusTarget] = useState<HTMLDivElement | null>(null);
   const detailDialog = useRef<HTMLDialogElement>(null);
@@ -102,7 +102,12 @@ export function AppLayout() {
     </nav><main id="contenido" className="route-main" tabIndex={-1}>
       <h1 ref={title} tabIndex={-1} className={route.kind === 'screen' || route.kind === 'creation' ? 'route-title-hidden' : 'route-title'}>{route.title}</h1>
       {walletError && <p role="alert" className="error">{walletError}</p>}
-      {!isGuide && account && network !== 31337 && <p role="alert" className="error">Red incorrecta: {network ?? 'desconocida'}. Configurá Anvil, chainId 31337, RPC {manifest.rpcUrl}. La lectura pública continúa; operaciones deshabilitadas.</p>}
+      {!isGuide && account && network !== client.chain.id && <div className="error">
+        <p role="alert">Red incorrecta: {network ?? 'desconocida'}. La plataforma usa {client.chain.name} (chainId {client.chain.id}, RPC {manifest.rpcUrl}). La lectura pública continúa; operaciones deshabilitadas.</p>
+        <button type="button" disabled={busy || switchingNetwork} onClick={() => void switchNetwork()}>
+          {switchingNetwork ? 'Esperando confirmación en la wallet…' : 'Cambiar a la red de la plataforma'}
+        </button>
+      </div>}
       {!isGuide && error && <div role="alert" className="error"><p>No se pudo validar o leer el despliegue. Verificá Anvil y volvé a intentar con Actualizar estado.</p><details><summary>Detalle de lectura y recuperación</summary><pre>{error}</pre><p>Si el despliegue cambió, ejecutá npm run demo:export. Tras regenerar artefactos, reiniciá Vite y recargá esta página.</p></details></div>}
       {statusTarget ? createPortal(transactionStatus, statusTarget) : transactionStatus}
       <RoutePage route={route} setDepositStatusTarget={setDepositStatusTarget} />

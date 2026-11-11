@@ -4,6 +4,7 @@ import { useApp } from '../../app/AppProvider';
 import { amount, format } from '../../lib/amounts';
 import { contracts, loadSnapshot, read } from '../../lib/chain';
 import { contribute, deposit, membershipFee } from '../../lib/capabilities';
+import { PlatformInput } from './PlatformInput';
 
 // The provider owns drafts so routing never restarts a task or a transaction.
 export function TokenFlow({ projectId, monthly = false, depositDialog = false }: { projectId?: bigint; monthly?: boolean; depositDialog?: boolean }) {
@@ -98,11 +99,11 @@ export function TokenFlow({ projectId, monthly = false, depositDialog = false }:
       {depositDialog && balance !== undefined && <p id={`${fieldId}-balance`} className="note deposit-balance">
         Saldo disponible: <strong>{fmt(balance)} {unit}</strong>
       </p>}
-      <div className={depositDialog ? 'deposit-amount' : undefined}>
-        <input readOnly={monthly} id={fieldId} inputMode="decimal" autoComplete="off" value={draft.amount} aria-invalid={!!error} aria-describedby={depositDialog ? `${fieldId}-balance` : `${fieldId}-error`} onChange={e => editAmount(e.target.value)} />
-        {depositDialog && balance !== undefined && <button type="button" className="secondary" aria-label="MAX: usar saldo disponible" disabled={balance === 0n} onClick={() => editAmount(fmt(balance))}>MAX</button>}
-      </div>
-      {depositDialog ? <button type="submit">{sufficient ? action : authorize}</button> : <>
+      <PlatformInput readOnly={monthly} id={fieldId} inputMode="decimal" autoComplete="off" value={draft.amount} aria-invalid={!!error}
+        aria-describedby={depositDialog ? (balance !== undefined ? `${fieldId}-balance` : undefined) : `${fieldId}-error`}
+        onChange={e => editAmount(e.target.value)}
+        endAction={depositDialog && balance !== undefined && <button type="button" className="secondary" aria-label="MAX: usar saldo disponible" disabled={balance === 0n} onClick={() => editAmount(fmt(balance))}>MAX</button>} />
+      {depositDialog ? <button type="submit" className="deposit-submit">{sufficient ? action : authorize}</button> : <>
         <p>{monthly ? `Importe fijo en ${unit} para el mes indicado.` : `Unidad: ${unit}. Usá punto decimal, sin separadores de miles.`}</p><button type="submit">Revisar {monthly ? 'cuota' : isDeposit ? 'depósito' : 'aporte'}</button>
         {working && <p role="status">Validando saldo, condiciones y autorización al mismo bloque…</p>}
         {draft.reviewed && <div className="flow-review" role="status">
