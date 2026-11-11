@@ -12,7 +12,7 @@ export function txError(error: unknown): TxState {
   const revert = error instanceof BaseError ? error.walk(e => e instanceof ContractFunctionRevertedError) : chain;
   if (revert instanceof ContractFunctionRevertedError) {
     const name = revert.data?.errorName ?? revert.shortMessage;
-    const explanation: Record<string, string> = { MembershipOverdue: 'La cuota está en mora; regularizá para continuar.', PeriodAlreadyPaid: 'La cuota de este mes ya fue pagada.', MonthlyFeesRequired: 'El alta requiere el pago de la cuota desde la wallet del socio.', LimitExceeded: 'El importe supera el límite por pago.', InsufficientBudget: 'El presupuesto restante o los fondos de Tesorería no alcanzan.', InvalidDelegate: 'El permiso ya no está vigente.', EnforcedPause: 'El módulo está en pausa.', TreasuryPaused: 'Tesorería está en pausa.', UnexpectedTokenBalance: 'El saldo mock no coincide con el movimiento esperado.', ERC20InsufficientAllowance: 'La autorización de tokens no alcanza.', ERC20InsufficientBalance: 'El saldo mock no alcanza.' };
+    const explanation: Record<string, string> = { Soulbound: 'El carnet no permite transferencias ni aprobaciones.', InvalidMembership: 'La membresía institucional no admite esta operación.', MembershipOverdue: 'La cuota está en mora; regularizá para continuar.', PeriodAlreadyPaid: 'La cuota de este mes ya fue pagada.', MonthlyFeesRequired: 'El alta requiere el pago de la cuota desde la wallet del socio.', LimitExceeded: 'El importe supera el límite por pago.', InsufficientBudget: 'El presupuesto restante o los fondos de Tesorería no alcanzan.', InvalidDelegate: 'El permiso ya no está vigente.', EnforcedPause: 'El módulo está en pausa.', TreasuryPaused: 'Tesorería está en pausa.', UnexpectedTokenBalance: 'El saldo mock no coincide con el movimiento esperado.', ERC20InsufficientAllowance: 'La autorización de tokens no alcanza.', ERC20InsufficientBalance: 'El saldo mock no alcanza.' };
     return { status: 'reverted', message: `Transacción revertida: ${explanation[name] ?? 'Las condiciones actuales del contrato impiden esta operación.'} (${name})` };
   }
   return { status: 'error', message: error instanceof BaseError ? error.shortMessage : error instanceof Error ? error.message : String(error) };
@@ -39,7 +39,8 @@ export async function transact(provider: Provider, account: Address, name: Contr
     const contract = contracts[name];
     const abi = name === 'ClubBindingProposals' && fn === 'execute'
       ? [...contract.abi, ...contracts.ClubTreasury.abi.filter(item => item.type === 'error')]
-      : contract.abi;
+      : name === 'ClubRegistry' && fn === 'payMonthlyFee' && contracts.ClubMembership
+        ? [...contract.abi, ...contracts.ClubMembership.abi.filter(item => item.type === 'error'), ...contracts.ClubTreasury.abi.filter(item => item.type === 'error')] : contract.abi;
     const request = await client.simulateContract({ ...contract, abi, functionName: fn, args, account });
     await checkWallet(provider, account);
     update({ status: 'signing', message: 'Esperando firma en la wallet…' });

@@ -306,3 +306,18 @@ no se convierte la espera en una firma automática de una segunda acción.
 - Interfaz muestra importe, mes UTC, estado y fechas; approve exacto y pago
   separados; consulta on-chain al bloque común, sin reloj local como autoridad.
 - Demo nueva en instancia propia, esquema 4 explícito; no alterar evidencia vieja.
+
+## Carnet Soulbound — aceptación de la extensión
+
+- ERC721/metadata/ERC5192 detectables; locked siempre true para tokens existentes.
+- Alta y cobro atómicos, rollback por receptor o token adversarial y reentrada.
+- Un carnet por identidad, sin transferencias/aprobaciones/burn, también en baja.
+- Renovación y reingreso conservan identidad/token; generaciones y delegaciones
+  mantienen sus reglas. Gracia exacta de diez días, mora sin transacción auxiliar.
+- Consultas y propuestas vinculantes conservan padrón y quórum históricos,
+  elegibilidad individual coherente con contador y un voto por memberId.
+- Socios, detalle e Inicio muestran carnet, cuota y elegibilidad; Actividad no
+  interpreta emisión como dinero. Estados de firma/confirmación/error existentes.
+- Esquema 6 verifica builds/ABI/code hashes/referencias/recibos; despliegue local
+  nuevo, sin migración retroactiva ni datos personales on-chain.
+- Resultados efectivamente ejecutados y limitaciones en docs/13-carnets.md.

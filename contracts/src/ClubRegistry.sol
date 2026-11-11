@@ -2,13 +2,16 @@
 pragma solidity ^0.8.24;
 
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {ClubEligibility} from "./ClubEligibility.sol";
+import {ClubMembership} from "./ClubMembership.sol";
+
 import {CalendarMonth} from "./libraries/CalendarMonth.sol";
 
 interface IDuesTreasury {
     function collectMembershipFee(address payer, uint256 amount) external;
 }
 
-/// @notice Wallet-only identities, calendar-month fees and historical eligibility.
+/// @notice Institutional identities, calendar-month fees and historical eligibility.
 contract ClubRegistry is ReentrancyGuard {
     error MonthlyFeesRequired();
     error FeesNotEnabled();
@@ -122,6 +125,8 @@ contract ClubRegistry is ReentrancyGuard {
     event MemberRemoved(address indexed account, uint256 generation);
 
     address public immutable governance;
+    ClubMembership public immutable membership;
+    ClubEligibility public immutable eligibility;
     mapping(address => bool) public isMember;
     // Both exit and re-entry advance this value; old authorizations must never revive.
     mapping(address => uint256) public membershipGeneration;
@@ -178,6 +183,8 @@ contract ClubRegistry is ReentrancyGuard {
 
     constructor(address[3] memory founders) {
         governance = msg.sender;
+        membership = new ClubMembership();
+        eligibility = new ClubEligibility(address(this));
         for (uint256 i; i < 3; ++i) {
             _addMember(founders[i]);
         }
@@ -188,17 +195,18 @@ contract ClubRegistry is ReentrancyGuard {
         _;
     }
 
-    function addMember(address account) external onlyGovernance {
+    function addMember(address account) external onlyGovernance nonReentrant {
         if (monthlyFeesEnabled) revert MonthlyFeesRequired();
         _addMember(account);
     }
 
-    function removeMember(address account) external onlyGovernance {
+    function removeMember(address account) external onlyGovernance nonReentrant {
         if (account == address(0)) revert ZeroAddress();
         if (!isMember[account]) revert NotMember(account);
         isMember[account] = false;
         _checkpoint(account, false);
         emit MemberRemoved(account, ++membershipGeneration[account]);
+        membership.invalidate(account);
     }
 
     function _addMember(address account) private {
@@ -207,5 +215,6 @@ contract ClubRegistry is ReentrancyGuard {
         isMember[account] = true;
         _checkpoint(account, true);
         emit MemberAdded(account, ++membershipGeneration[account]);
+        membership.activate(account);
     }
 }

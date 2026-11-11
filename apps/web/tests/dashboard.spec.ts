@@ -141,9 +141,11 @@ test('Recorrido multicuenta: depósito, umbral, pago, revocación y campañas', 
   await go(page, '/tesoreria');
   await expect(page.getByTestId('free')).toHaveText('542.345678');
   await expect(page.getByTestId('reserved')).toHaveText('290');
-  await go(page, '/actividad');
-  await page.getByLabel('Filtrar historial').selectOption('ClubTreasury');
-  await expect(page.getByRole('list', { name: 'Movimientos confirmados' })).toContainText('PaymentExecuted');
+  await go(page, '/actividad?modulo=ClubTreasury&tipo=PaymentExecuted');
+  const movements = page.getByRole('list', { name: 'Movimientos confirmados' });
+  await expect(movements).toContainText('Pago ejecutado');
+  await movements.getByRole('button', { name: /Ver detalle/ }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Pago ejecutado' })).toContainText('PaymentExecuted');
   await page.screenshot({ path: 'test-results/completed-flows.png', fullPage: true });
 });
 

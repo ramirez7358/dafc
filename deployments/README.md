@@ -94,3 +94,9 @@ Para reproducir los recorridos en una instancia y directorio temporales:
 npm run contracts:build
 node scripts/local/test-binding.mjs
 ```
+
+Esquema 6 agrega ClubMembership/ClubEligibility, capacidad soulboundMembership,
+ABIs y hashes de build/código. Los construye Registry durante el despliegue de
+Governance; comparten recibo de ese constructor. Export incluye snapshot público
+de carnets. Los artefactos históricos no se migran: generar una demo nueva en
+Anvil propio limpio. Ver docs/13-carnets.md.

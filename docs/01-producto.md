@@ -162,3 +162,14 @@ incluido en un padrón. La wallet es la única identificación del prototipo.
 Las reglas vigentes y excepciones de bootstrap están en
 [decisiones](06-decisiones.md#membresía-mensual-por-wallet--2026-11-03);
 las secciones anteriores conservan el comportamiento histórico.
+
+## Carnets institucionales — 2026-11-10
+
+El ingreso propio por pago entrega un carnet NFT no transferible. Renovar cuota
+no emite otro; estar en mora conserva el carnet. La baja institucional invalida
+su vigencia sin destruirlo, y pagar para reingresar revalida el mismo carnet e
+identidad. El identificador no contiene datos personales ni acredita unicidad
+de personas físicas. No hay recuperación de wallets en esta etapa.
+La elegibilidad actual depende de registro y cuota; los padrones ya abiertos
+conservan derechos históricos incluso después de mora o baja. Tener NFT no
+concede cargos, permisos de gasto ni voto fuera de esos padrones.

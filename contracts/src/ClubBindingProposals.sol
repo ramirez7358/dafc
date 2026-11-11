@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import {IClubEligibility} from "./interfaces/IClubEligibility.sol";
 import {ClubRegistry} from "./ClubRegistry.sol";
 
 interface IBindingGovernance {
@@ -88,6 +89,7 @@ contract ClubBindingProposals {
     uint256 public constant WINDOW = 7 days;
     IBindingGovernance public immutable governance;
     ClubRegistry public immutable registry;
+    IClubEligibility public immutable eligibility;
     IBindingTreasury public immutable treasury;
     uint256 public nextProposalId = 1;
     uint256 public nextRevisionId = 1;
@@ -95,12 +97,13 @@ contract ClubBindingProposals {
     mapping(uint256 => Revision) private _revisions;
     mapping(uint256 => mapping(address => bool)) public councilEligible;
     mapping(uint256 => mapping(address => uint8)) public councilVoteOf;
-    mapping(uint256 => mapping(address => uint8)) public memberVoteOf;
+    mapping(uint256 => mapping(uint256 => uint8)) private _memberVotes;
     uint256 private _executing;
 
     constructor(IBindingGovernance governance_) {
         governance = governance_;
         registry = governance_.registry();
+        eligibility = IClubEligibility(address(registry.eligibility()));
         treasury = IBindingTreasury(msg.sender);
     }
 
@@ -198,7 +201,7 @@ contract ClubBindingProposals {
             revert InvalidReference();
         }
         uint256 revision = registry.membershipRevision();
-        uint256 count = registry.eligibleCountAt(revision, block.timestamp);
+        uint256 count = eligibility.eligibleCountAt(revision, block.timestamp);
         if (count == 0) revert EmptyElectorate();
         r.membershipRevision = revision;
         r.electorate = count;
@@ -219,15 +222,27 @@ contract ClubBindingProposals {
         Revision storage r = _at(id, State.Members);
         if (block.timestamp >= r.membersClosesAt) revert OutsideWindow();
         if (choice < 1 || choice > 3) revert InvalidChoice();
-        if (!registry.isEligibleAt(msg.sender, r.membershipRevision, r.membersOpenedAt)) {
+        if (!eligibility.isEligibleAt(msg.sender, r.membershipRevision, r.membersOpenedAt)) {
             revert Ineligible();
         }
-        if (memberVoteOf[id][msg.sender] != 0) revert AlreadyVoted();
-        memberVoteOf[id][msg.sender] = choice;
+        uint256 memberId = eligibility.memberIdOf(msg.sender);
+        if (_memberVotes[id][memberId] != 0) revert AlreadyVoted();
+        _memberVotes[id][memberId] = choice;
         if (choice == 1) ++r.yes;
         else if (choice == 2) ++r.no;
         else ++r.abstain;
         emit MemberVote(id, msg.sender, choice);
+    }
+
+    function isMemberEligible(uint256 id, address account) external view returns (bool) {
+        Revision storage r = _revisions[id];
+        if (id == 0 || id >= nextRevisionId) revert UnknownProposal();
+        return r.membersOpenedAt != 0
+            && eligibility.isEligibleAt(account, r.membershipRevision, r.membersOpenedAt);
+    }
+
+    function memberVoteOf(uint256 id, address account) external view returns (uint8) {
+        return _memberVotes[id][eligibility.memberIdOf(account)];
     }
 
     function closeMembers(uint256 id) external {

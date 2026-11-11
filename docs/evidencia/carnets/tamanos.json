@@ -1,0 +1,34 @@
+{
+  "ClubGovernance": {
+    "runtime": 23325,
+    "initcode": 40565
+  },
+  "ClubRegistry": {
+    "runtime": 5376,
+    "initcode": 16499
+  },
+  "ClubMembership": {
+    "runtime": 4794,
+    "initcode": 5334
+  },
+  "ClubEligibility": {
+    "runtime": 3015,
+    "initcode": 3203
+  },
+  "ClubTreasury": {
+    "runtime": 9027,
+    "initcode": 18258
+  },
+  "ClubVoting": {
+    "runtime": 5054,
+    "initcode": 5718
+  },
+  "ClubBindingProposals": {
+    "runtime": 8149,
+    "initcode": 8690
+  },
+  "CommunityProjects": {
+    "runtime": 4971,
+    "initcode": 5302
+  }
+}

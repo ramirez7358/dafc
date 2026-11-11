@@ -247,3 +247,12 @@ El pago delegado se explica como ejecución de una autorización previa y enlaza
 a Tesorería. **Cómo funciona** incluye los cuatro recorridos, ejemplos, plazos
 y quórum. No cambian las reglas de los contratos ni se requiere redespliegue.
 Pruebas aisladas: `node scripts/local/test-dashboard.mjs --decisions-only`.
+
+## Carnets Soulbound — esquema 6
+
+El pago inicial emite automáticamente un carnet ERC-721/ERC-5192 no transferible.
+Mora conserva el NFT; baja lo invalida institucionalmente y reingreso reactiva
+el mismo carnet e identidad. Votos por identidad estable y padrones históricos
+conservados. No acredita unicidad de personas ni permite recuperar wallets.
+Requiere nuevo despliegue local completo en Anvil propio; sin migración de votos.
+[Modelo, pruebas, tamaños y reproducción](docs/13-carnets.md).

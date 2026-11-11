@@ -10,6 +10,15 @@ import {MockToken} from "../src/mocks/MockToken.sol";
 
 /// @dev Expected results derive only from input history, never from Treasury balances.
 contract TreasuryHandler is Test {
+    // The handler is admitted as a contract wallet and accepts its institutional NFT.
+    function onERC721Received(address, address, uint256, bytes calldata)
+        external
+        pure
+        returns (bytes4)
+    {
+        return 0x150b7a02;
+    }
+
     ClubGovernance public gov;
     ClubTreasury public treasury;
     MockToken public token;

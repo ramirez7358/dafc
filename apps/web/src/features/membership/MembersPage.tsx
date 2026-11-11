@@ -7,6 +7,7 @@ import { format } from '../../lib/amounts';
 import { membershipFee, pay, propose } from '../../lib/capabilities';
 import { label, same, short, type Snapshot } from '../../lib/chain';
 import { CopyAddress } from './CopyAddress';
+import { MembershipCard } from './MembershipCard';
 import { MemberDirectory } from './MemberDirectory';
 import { currentMember, feeDate, feeState, shortDate, stateTone } from './presentation';
 
@@ -40,6 +41,7 @@ export function MembersPage({ data }: { data: Snapshot }) {
           {data.monthly && <dl className="personal-facts"><div><dt>Cuota del mes</dt><dd>{unitFee} <small>· {covered ? 'Cubierta' : 'Pendiente'}</small></dd></div><div><dt>Período actual · UTC</dt><dd>{shortDate(data.monthly.start)} – {shortDate(data.monthly.end - 1n)}</dd></div><div><dt>{member?.active && member.paidUntil ? 'Vencimiento de tu cuota · UTC' : 'Fin del período actual · UTC'}</dt><dd>{shortDate(member?.active && member.paidUntil ? member.paidUntil : data.monthly.end)}</dd></div><div><dt>Días de gracia</dt><dd>{data.monthly.graceDays} días después del vencimiento</dd></div></dl>}
         </div>
         <div className="personal-actions">{data.monthly && <div className={`membership-payment ${covered ? 'covered' : ''}`}><TaskPanel title={covered ? 'Ver cuota cubierta' : member?.active ? 'Pagar cuota' : 'Registrar mi membresía'}><TokenFlow key={`${app.identity}-monthly`} monthly /></TaskPanel>{!covered && !fee.allowed && <p className="note">{fee.reason}</p>}</div>}<CopyAddress address={app.account} /></div>
+        <MembershipCard member={member} data={data} pending={app.tx.status === 'pending' && same(app.tx.account, app.account) && app.tx.task?.startsWith('Pagar cuota mensual')} />
         <TaskPanel title="Ver detalle de mi membresía"><dl><dt>Dirección asociada</dt><dd><code>{app.account}</code></dd>{member?.active && member.paidUntil !== undefined && data.monthly && <><dt>Período pagado hasta</dt><dd>{feeDate(member.paidUntil)}</dd><dt>Mora desde</dt><dd>{feeDate(member.paidUntil + BigInt(data.monthly.graceDays) * 86400n)}</dd></>}<dt>Participación y permisos</dt><dd>{member?.council ? propose(app).reason : pay(app).reason}</dd><dt>Registro</dt><dd>Generación {String(member?.generation ?? 0n)} · bloque {String(data.block)}. Baja y reingreso no reactivan permisos anteriores.</dd></dl><Link href="/actividad">Consultar actividad y pagos</Link></TaskPanel>
       </>}
     </article>

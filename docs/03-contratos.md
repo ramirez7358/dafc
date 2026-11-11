@@ -792,3 +792,35 @@ y, durante gracia, del anterior. `eligibleCountAt(revision, timestamp)` e
 `isEligibleAt(wallet, revision, timestamp)` permiten a Voting fijar ambos
 valores al abrir. No se recorre el padrón en transacciones; búsquedas históricas
 binarias. Revisiones anteriores a activación conservan semántica antigua.
+
+## Carnets ERC-721/ERC-5192 — 2026-11-10
+
+`ClubMembership`: construido por Registry, único emisor/invalidador. `activate`
+crea memberId y token solo en el primer ingreso; después revalida la identidad.
+`invalidate` conserva propiedad e historial. `memberIdOf`, `controllerOf`,
+`tokenOf`, `memberOfToken`, `valid` separan sus dimensiones. Cada wallet conocida
+conserva un token. No hay burn externo, transferencia, aprobación u operador;
+`_update` solo admite mint. `locked` exige token existente y siempre retorna true.
+Metadata JSON genérica embebida, sin wallet ni información personal. Eventos
+MembershipIssued, MembershipValidityChanged, Locked y Transfer (solo mint).
+
+`ClubEligibility`: `hasValidMembership`, `memberIdOf`, `membershipStatus`,
+`canJoinNewVote`; consultas históricas `isEligibleAt`, `eligibleCountAt` delegan
+en Registry. `consultationParticipation` y `bindingParticipation` consultan los
+módulos enlazados para informar elegibilidad histórica y voto ejercido. Antes de
+enlazar un módulo, o con ID inexistente, sus consultas pueden revertir; no se
+inventa un estado electoral. No usar validez actual para interpretar un padrón.
+
+Primer pago: Registry actualiza checkpoints y generación, activa identidad y
+hace safe mint; Treasury cobra el importe exacto. Cualquier fallo revierte todo,
+incluidos callbacks. Renovación no llama al NFT. Baja invalida el carnet sin
+quemarlo; reingreso revalida el mismo memberId/token y avanza generación. Los
+permisos anteriores siguen inválidos. Mora conserva validez institucional del
+carnet, pero excluye de nuevos padrones hasta pagar el mes vigente.
+
+Voting conserva `voteOf(id,wallet)` y Binding conserva `memberVoteOf(id,wallet)`;
+ambos proyectan al mapping de votos por memberId. Binding agrega
+`isMemberEligible(id,wallet)`. Los padrones siguen usando revisión y timestamp,
+no balances NFT ni ERC20. Reingresar no concede otro voto. Un futuro cambio de
+controlador exige diseñar historia de wallets y autorización antes de modificar
+estas APIs: no existe recuperación disponible ahora.

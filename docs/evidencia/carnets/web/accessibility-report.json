@@ -1,0 +1,73 @@
+{
+  "method": "sRGB relative luminance; computed text/background and input border; CSS viewport 640x450 for 200% desktop equivalent",
+  "text": [
+    {
+      "selector": "h1",
+      "color": "rgb(21, 61, 51)",
+      "background": "rgb(243, 243, 237)",
+      "ratio": 10.791096655661184
+    },
+    {
+      "selector": ".note",
+      "color": "rgb(64, 94, 76)",
+      "background": "rgb(251, 252, 245)",
+      "ratio": 6.959104220422406
+    },
+    {
+      "selector": ".notice",
+      "color": "rgb(21, 61, 51)",
+      "background": "rgb(229, 233, 218)",
+      "ratio": 9.729676016789533
+    },
+    {
+      "selector": "button:not(:disabled)",
+      "color": "rgb(33, 77, 58)",
+      "background": "rgb(251, 252, 245)",
+      "ratio": 9.301138749036259
+    },
+    {
+      "selector": "button.secondary",
+      "color": "rgb(33, 77, 58)",
+      "background": "rgb(251, 252, 245)",
+      "ratio": 9.301138749036259
+    },
+    {
+      "selector": ".sidebar [aria-current]",
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(33, 77, 58)",
+      "ratio": 9.60081124167935
+    },
+    {
+      "selector": "summary",
+      "color": "rgb(21, 61, 51)",
+      "background": "rgb(243, 243, 237)",
+      "ratio": 10.791096655661184
+    },
+    {
+      "selector": "label",
+      "color": "rgb(20, 45, 38)",
+      "background": "rgb(243, 243, 237)",
+      "ratio": 13.156255267340908
+    },
+    {
+      "selector": ".reading-state",
+      "color": "rgb(64, 94, 76)",
+      "background": "rgb(251, 252, 245)",
+      "ratio": 6.959104220422406
+    },
+    {
+      "selector": "input",
+      "color": "rgb(21, 61, 51)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 12.019323210849336
+    },
+    {
+      "selector": "select",
+      "color": "rgb(21, 61, 51)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 12.019323210849336
+    }
+  ],
+  "inputBorder": 3.901611568725354,
+  "focus": 5.8393710257777105
+}

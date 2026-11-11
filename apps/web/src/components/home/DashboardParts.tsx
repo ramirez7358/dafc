@@ -4,7 +4,7 @@ import { Link } from '../../app/router';
 import { useApp } from '../../app/AppProvider';
 import { date, format } from '../../lib/amounts';
 import { membershipFee } from '../../lib/capabilities';
-import { same } from '../../lib/chain';
+import { same, soulboundMembership } from '../../lib/chain';
 import { navigation } from '../../lib/navigation';
 import { feeState, shortDate, stateTone } from '../../features/membership/presentation';
 
@@ -45,6 +45,7 @@ export function HomeMembership() {
         <span className={`member-chip ${account ? stateTone(state) : 'neutral'}`}>{account ? state : 'Wallet desconectada'}</span>
         <p>{!account ? 'Conectá tu wallet para conocer tu membresía y participar.' : nav.arrears ? 'Regularizá el mes actual para recuperar tu participación y permisos.' : state === 'En gracia' ? 'Tu participación sigue vigente durante la gracia. Revisá la cuota del mes.' : member?.active ? 'Participá en las decisiones según el padrón y los permisos de tu cuenta.' : data.monthly ? 'Ingresá pagando la cuota del mes desde tu wallet.' : 'La incorporación requiere una decisión del consejo.'}</p>
       </div>
+      <p>{!soulboundMembership ? 'Carnet NFT no disponible en esta instancia anterior.' : !account ? 'Conectá tu wallet para consultar tu carnet NFT.' : member?.card ? `Carnet NFT #${member.card.tokenId} · identidad #${member.card.memberId} · ${member.card.valid ? 'válido' : 'dado de baja'}` : 'Sin carnet NFT emitido para esta wallet.'}</p>
       <dl className="home-member-facts">
         {data.monthly ? <><div><dt><DashboardIcon icon={Coins} />Cuota mensual</dt><dd>{format(data.monthly.fee, data.decimals)} {data.tokenSymbol}<small>{covered ? 'Mes actual cubierto' : member?.active ? 'Mes actual sin cubrir' : 'Para incorporarte'}</small></dd></div>
           <div><dt><DashboardIcon icon={CalendarDays} />{paidStart !== undefined ? 'Período cubierto · UTC' : 'Período actual · UTC'}</dt><dd>{shortDate(paidStart ?? data.monthly.start)} – {shortDate((paidEnd ?? data.monthly.end) - 1n)}</dd></div>

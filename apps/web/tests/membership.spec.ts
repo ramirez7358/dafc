@@ -7,7 +7,10 @@ const client = createPublicClient({ transport: http('http://127.0.0.1:18545') })
 const signer = createWalletClient({ chain: foundry, transport: http('http://127.0.0.1:18545') });
 const accounts = Object.values(manifest.accounts) as Address[];
 const rpc = (method: string, params: unknown[] = []) => client.request({ method: method as never, params: params as never });
-const read = <T>(name: keyof typeof manifest.contracts, fn: string, args: unknown[] = []) => client.readContract({ address: manifest.contracts[name].address as Address, abi: manifest.contracts[name].abi as Abi, functionName: fn, args }) as Promise<T>;
+const read = <T>(name: keyof typeof manifest.contracts | 'ClubMembership', fn: string, args: unknown[] = []) => {
+  const c = (manifest.contracts as Record<string, { address: string; abi: Abi }>)[name];
+  return client.readContract({ address: c.address as Address, abi: c.abi, functionName: fn, args }) as Promise<T>;
+};
 async function write(name: keyof typeof manifest.contracts, fn: string, args: unknown[], account = accounts[0]) {
   const c = manifest.contracts[name];
   const receipt = await client.waitForTransactionReceipt({ hash: await signer.writeContract({ address: c.address as Address, abi: c.abi as Abi, functionName: fn, args, account }) });
@@ -176,4 +179,71 @@ test('Socios: carga inicial, error sin datos y recuperación explícita', async 
   await page.getByRole('button', { name: 'Reintentar lectura', exact: true }).click();
   await expect(page.locator('.members-metrics')).toBeVisible();
   await expect(page.locator('.people article')).toHaveCount(6);
+});
+
+test('Carnet Soulbound: alta atómica, mora, baja y reingreso sin duplicar identidad', async ({ page }) => {
+  await wallet(page); await page.goto('/socios'); await choose(page, 6);
+  const personal = page.getByTestId('monthly-membership');
+  await expect(personal).toContainText('Carnet NFT todavía no emitido');
+  await payMembership(page);
+  const card = personal.getByTestId('membership-card');
+  await expect(card).toContainText('Carnet NFT emitido');
+  await expect(card).toContainText('Habilitado para integrar nuevos padrones');
+  const id = await read<bigint>('ClubMembership', 'memberIdOf', [accounts[6]]);
+  const tokenId = await read<bigint>('ClubMembership', 'tokenOf', [id]);
+  await expect(card).toContainText(String(tokenId));
+  expect(await read<bigint>('ClubMembership', 'balanceOf', [accounts[6]])).toBe(1n);
+  await enact('proposeRemoveMember', [accounts[6]]);
+  await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
+  await expect(card).toContainText('Dado de baja · carnet conservado');
+  await expect(card).toContainText('Sin elegibilidad actual');
+  expect(await read<string>('ClubMembership', 'ownerOf', [tokenId])).toBe(accounts[6]);
+  await payMembership(page);
+  await expect(card).toContainText('Habilitado para integrar nuevos padrones');
+  expect(await read<bigint>('ClubMembership', 'memberIdOf', [accounts[6]])).toBe(id);
+  expect(await read<bigint>('ClubMembership', 'tokenOf', [id])).toBe(tokenId);
+  const [, , end] = await read<bigint[]>('ClubRegistry', 'currentPeriod');
+  await rpc('evm_setNextBlockTimestamp', [Number(end + 10n * 86400n)]); await rpc('evm_mine');
+  await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
+  await expect(card).toContainText('En mora');
+  await expect(card).toContainText('Sin elegibilidad actual');
+  expect(await read<boolean>('ClubMembership', 'valid', [id])).toBe(true);
+  await payMembership(page);
+  await expect(card).toContainText('Habilitado para integrar nuevos padrones');
+  expect(await read<bigint>('ClubMembership', 'balanceOf', [accounts[6]])).toBe(1n);
+  await page.setViewportSize({ width: 320, height: 850 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/soulbound-mobile.png', fullPage: true });
+});
+
+test('Carnet: reversión minada, emisión pendiente y cambio de wallet antes de confirmar', async ({ page }) => {
+  await wallet(page); await page.goto('/socios'); await choose(page, 6);
+  const personal = page.getByTestId('monthly-membership');
+  await page.getByText('Registrar mi membresía', { exact: true }).click();
+  const form = page.getByRole('form', { name: 'Pagar cuota mensual', exact: true });
+  await form.getByRole('button', { name: 'Revisar cuota', exact: true }).click();
+  await form.getByRole('button', { name: 'Autorizar cuota', exact: true }).click(); await confirmed(page);
+  // Simulation succeeds; the test wallet then submits insufficient gas to force a real mined revert.
+  await page.evaluate(() => (window as unknown as { walletTest: { lowGas(): void } }).walletTest.lowGas());
+  await form.getByRole('button', { name: 'Pagar cuota mensual', exact: true }).click();
+  await expect(page.getByTestId('transaction')).toContainText('revertida');
+  await expect(page.getByRole('button', { name: 'Actualizar estado', exact: true, includeHidden: true })).toBeEnabled();
+  expect(await read<bigint>('ClubMembership', 'memberIdOf', [accounts[6]])).toBe(0n);
+  await expect(personal.getByTestId('membership-card')).toHaveCount(0);
+  await rpc('evm_setAutomine', [false]);
+  try {
+    await form.getByRole('button', { name: 'Pagar cuota mensual', exact: true }).click();
+    await expect(personal).toContainText('Emisión pendiente de confirmación');
+    expect(await read<bigint>('ClubMembership', 'memberIdOf', [accounts[6]])).toBe(0n);
+    await choose(page, 7);
+    await expect(personal).not.toContainText('Emisión pendiente de confirmación');
+    await expect(personal.getByTestId('membership-card')).toHaveCount(0);
+    await rpc('evm_mine'); await rpc('evm_setAutomine', [true]); await confirmed(page);
+    await expect(personal.getByTestId('membership-card')).toHaveCount(0);
+    await choose(page, 6);
+    await expect(personal.getByTestId('membership-card')).toContainText('Carnet NFT emitido');
+    expect(await read<bigint>('ClubMembership', 'balanceOf', [accounts[6]])).toBe(1n);
+  } finally {
+    await rpc('evm_setAutomine', [true]); await rpc('evm_mine');
+  }
 });

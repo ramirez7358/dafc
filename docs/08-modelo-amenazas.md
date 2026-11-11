@@ -200,3 +200,16 @@ Un consejo entero en mora debe pagar para recuperar su capacidad. Las cuotas
 siguen habilitadas durante pausa para permitirlo; esto no habilita pagos ni
 retiros. Pérdida de claves, transferencia de control de wallet y colusión no
 se resuelven. Los fundadores tienen el mes de bootstrap, sin exención perpetua.
+
+## Extensión Soulbound
+
+La no transferibilidad se impone en `_update`, incluyendo safeTransfer y burn;
+no existe desbloqueo ni aprobación. Safe mint puede invocar código del receptor:
+Registry comparte nonReentrant entre pago/alta/baja y revierte estado NFT,
+registro y fondos si el receptor o cobro falla. No admitir contratos que rechacen
+ERC721 es una limitación explícita del alta atómica con safe mint.
+
+El mapping de votos usa identidad estable y no generación. La elegibilidad
+histórica ignora validez actual, sin reactivar derechos fuera del snapshot.
+Recuperación de wallet, verificación de persona única y protección frente a
+múltiples wallets siguen fuera de alcance; no hay setter privilegiado incompleto.

@@ -78,7 +78,8 @@ test('Traductor: precisión, enteros no monetarios, fallback y vínculos inexist
     const op = data.operations.find((item: { action: number }) => item.action === 6);
     const nested = describeEvent({ ...event, contract: 'ClubGovernance', eventName: 'TreasuryOperationProposed', args: { id: op.id, parameters: { amount: 1234567n, category: data.treasury.budgets[0].id } } }, data);
     const duration = describeEvent({ ...event, contract: 'ClubGovernance', eventName: 'VotingOperationProposed', args: { id: op.id, parameters: { title: 'Consulta', durationDays: 7n, amount: 999n } } }, { ...data, operations: [{ ...op, action: 17 }] });
-    return { money, zero, unknown, vote, threshold, nested, duration };
+    const nft = describeEvent({ ...event, contract: 'ClubMembership', eventName: 'Transfer', args: { from: '0x' + '00'.repeat(20), to: '0x' + '11'.repeat(20), tokenId: 1000001n } }, data);
+    return { money, zero, unknown, vote, threshold, nested, duration, nft };
   });
   expect(result.money.facts).toContain('Importe: 9007199254740993.123456 mock');
   expect(result.zero.facts).toContain('Importe: 9007199254740993123456 mock');
@@ -90,6 +91,9 @@ test('Traductor: precisión, enteros no monetarios, fallback y vínculos inexist
   expect(result.nested.facts.some((s: string) => s.startsWith('Categoría:'))).toBe(true);
   expect(result.duration.facts).toContain('Duración propuesta: 7 días');
   expect(result.duration.facts.join()).not.toContain('mock');
+  expect(result.nft.title).toContain('sin movimiento financiero');
+  expect(result.nft.facts.join()).not.toContain('mock');
+  expect(result.nft.facts.join()).toContain('Token ID 1000001');
 });
 
 test('Teclado público/consejero/operador: panel, errores, retorno y reflujo', async ({ page }) => {

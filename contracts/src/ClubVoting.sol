@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import {IClubEligibility} from "./interfaces/IClubEligibility.sol";
 import {ClubRegistry} from "./ClubRegistry.sol";
 import {IClubVoting} from "./interfaces/IClubVoting.sol";
 
@@ -66,11 +67,12 @@ contract ClubVoting is IClubVoting {
 
     address public immutable governance;
     address public immutable registry;
+    IClubEligibility public immutable eligibility;
     uint256 public constant OPENING_INTERVAL = 1 days;
     uint256 public nextConsultationId = 1;
     uint256 public lastOpenedAt;
     mapping(uint256 => Consultation) private _consultations;
-    mapping(uint256 => mapping(address => Choice)) private _votes;
+    mapping(uint256 => mapping(uint256 => Choice)) private _votes;
 
     constructor(address governance_) {
         if (governance_.code.length == 0) revert InvalidGovernance();
@@ -80,6 +82,7 @@ contract ClubVoting is IClubVoting {
         }
         governance = governance_;
         registry = registry_;
+        eligibility = IClubEligibility(address(ClubRegistry(registry_).eligibility()));
     }
 
     function openConsultation(
@@ -100,7 +103,7 @@ contract ClubVoting is IClubVoting {
             revert Cooldown();
         }
         uint256 revision = ClubRegistry(registry).membershipRevision();
-        uint256 electorate = ClubRegistry(registry).eligibleCountAt(revision, block.timestamp);
+        uint256 electorate = eligibility.eligibleCountAt(revision, block.timestamp);
         if (electorate == 0) revert EmptyElectorate();
         id = nextConsultationId++;
         uint256 closesAt = block.timestamp + uint256(durationDays) * 1 days;
@@ -117,11 +120,12 @@ contract ClubVoting is IClubVoting {
         Consultation storage c = _known(id);
         if (block.timestamp >= c.closesAt) revert Closed();
         if (choice < uint8(Choice.Yes) || choice > uint8(Choice.Abstain)) revert InvalidChoice();
-        if (!ClubRegistry(registry).isEligibleAt(msg.sender, c.revision, c.openedAt)) {
+        if (!eligibility.isEligibleAt(msg.sender, c.revision, c.openedAt)) {
             revert Ineligible();
         }
-        if (_votes[id][msg.sender] != Choice.None) revert AlreadyVoted();
-        _votes[id][msg.sender] = Choice(choice);
+        uint256 memberId = eligibility.memberIdOf(msg.sender);
+        if (_votes[id][memberId] != Choice.None) revert AlreadyVoted();
+        _votes[id][memberId] = Choice(choice);
         if (choice == uint8(Choice.Yes)) ++c.yes;
         else if (choice == uint8(Choice.No)) ++c.no;
         else ++c.abstain;
@@ -147,12 +151,12 @@ contract ClubVoting is IClubVoting {
 
     function isEligible(uint256 id, address account) external view returns (bool) {
         Consultation storage c = _known(id);
-        return ClubRegistry(registry).isEligibleAt(account, c.revision, c.openedAt);
+        return eligibility.isEligibleAt(account, c.revision, c.openedAt);
     }
 
     function voteOf(uint256 id, address account) external view returns (Choice) {
         _known(id);
-        return _votes[id][account];
+        return _votes[id][eligibility.memberIdOf(account)];
     }
 
     function _known(uint256 id) private view returns (Consultation storage c) {

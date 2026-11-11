@@ -53,10 +53,19 @@ for (let id = 1n; id < nextRevision; id++) {
   const cid = revision.membersOpenedAt ? await binding('contentReference', [id]) : undefined;
   revisions.push({ id, ...revision, cid });
 }
+const memberships = [];
+const at = (name, functionName, args = []) => client.readContract({ ...m.contracts[name], functionName, args, blockNumber: block.number });
+const nextMemberId = await at('ClubMembership', 'nextMemberId');
+for (let memberId = 1n; memberId < nextMemberId; memberId++) {
+  const account = await at('ClubMembership', 'controllerOf', [memberId]);
+  memberships.push({ account, memberId, tokenId: await at('ClubMembership', 'tokenOf', [memberId]),
+    valid: await at('ClubMembership', 'valid', [memberId]), status: await at('ClubEligibility', 'membershipStatus', [account]),
+    eligible: await at('ClubEligibility', 'canJoinNewVote', [account]) });
+}
 const bindingProposals = { blockNumber: block.number, blockHash: block.hash, timestamp: block.timestamp, revisions };
 await save(`${outputDir}/demo-report.json`, { schemaVersion: m.schemaVersion, chainId: m.chainId,
   deploymentBlock: m.deploymentBlock, completedBlock: m.completedBlock,
   acceptanceSteps: Array.from({ length: 10 }, (_, i) => ({ step: i + 1, status: 'passed' })),
   transactions: m.transactions, expectedReverts: m.transactions.filter(t => t.expectedError), counts,
-  final: m.final, events, councilResponses, bindingProposals });
+  final: m.final, events, councilResponses, bindingProposals, memberships });
 console.log(`Acceptance step 10 OK: ${events.length} events, ${m.transactions.length} transactions; public artifacts in ${outputDir}/`);

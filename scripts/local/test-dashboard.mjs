@@ -16,11 +16,13 @@ const backups = await Promise.all(paths.map(p => readFile(new URL(p, root))));
 const indexPath = new URL('deployments/content/proposals/demo-index.json', root);
 const indexBackup = await readFile(indexPath).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
 const bindingOnly = process.argv.includes('--binding-only');
-const membersUiOnly = process.argv.includes('--members-ui-only');
+const dashboardOnly = process.argv.includes('--dashboard-only');
+const soulboundOnly = process.argv.includes('--soulbound-only');
+const membersUiOnly = soulboundOnly || process.argv.includes('--members-ui-only');
 const membersOnly = membersUiOnly || process.argv.includes('--members-redesign-only');
 const decisionsOnly = process.argv.includes('--decisions-only');
 const verifyBinding = bindingOnly || process.argv.length === 2;
-const evidencePath = process.env.DAFC_WEB_EVIDENCE ?? (membersOnly ? 'docs/evidencia/ui/socios-redisenados/' : decisionsOnly ? 'docs/evidencia/ui/decisiones/' : bindingOnly ? 'docs/evidencia/vinculantes/web/' : `docs/evidencia/cuotas/dashboard/${process.argv.includes('--remaining') ? 'restantes/' : process.argv.includes('--activity-only') ? 'revision-final/' : process.argv.includes('--details-only') ? 'detalles-finales/' : ''}`);
+const evidencePath = process.env.DAFC_WEB_EVIDENCE ?? (soulboundOnly || dashboardOnly ? 'docs/evidencia/carnets/confirmacion/' : membersOnly ? 'docs/evidencia/ui/socios-redisenados/' : decisionsOnly ? 'docs/evidencia/ui/decisiones/' : bindingOnly ? 'docs/evidencia/vinculantes/web/' : `docs/evidencia/cuotas/dashboard/${process.argv.includes('--remaining') ? 'restantes/' : process.argv.includes('--activity-only') ? 'revision-final/' : process.argv.includes('--details-only') ? 'detalles-finales/' : ''}`);
 const evidence = new URL(evidencePath, root);
 const responseIndex = new URL('deployments/content/responses/demo-index.json', root);
 const responseBackup = await readFile(responseIndex).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
@@ -56,7 +58,7 @@ try {
   if (!ready) throw Error('Isolated Anvil failed to start');
   await run('npm', ['run', 'demo:local'], { DAFC_RPC_URL: rpc });
   const cleanBase = await client.request({ method: 'evm_snapshot' });
-  if (!bindingOnly && !decisionsOnly && !membersOnly) {
+  if (!bindingOnly && !decisionsOnly && !membersOnly && !dashboardOnly) {
     await run('npm', ['run', 'demo:proposals'], { DAFC_RPC_URL: rpc });
     await copyFile(indexPath, new URL('demo-index.json', evidence));
     await run(process.execPath, ['scripts/local/responses-demo.mjs'], { DAFC_RPC_URL: rpc, DAFC_RESPONSES_ISOLATED: '1' });
@@ -73,11 +75,15 @@ try {
   }
   if (!ready) throw Error('Isolated Vite failed to start');
   if (membersOnly) {
-    await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts', ...(membersUiOnly ? [] : ['navigation.spec.ts'])]);
-    for (const name of ['membership-desktop.png', 'membership-mobile.png', 'members-directory-desktop.png', 'members-directory-mobile.png', 'members-overdue.png']) {
+    await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts', ...(soulboundOnly ? ['--grep', 'Carnet'] : []), ...(membersUiOnly ? [] : ['navigation.spec.ts'])]);
+    for (const name of (soulboundOnly ? ['soulbound-mobile.png'] : ['membership-desktop.png', 'membership-mobile.png', 'soulbound-mobile.png', 'members-directory-desktop.png', 'members-directory-mobile.png', 'members-overdue.png'])) {
       await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
     }
     if (!membersUiOnly) await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'home.spec.ts']);
+  }
+  if (dashboardOnly) {
+    await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'dashboard.spec.ts']);
+    await copyFile(new URL('apps/web/test-results/completed-flows.png', root), new URL('completed-flows.png', evidence));
   }
   if (decisionsOnly) {
     await client.request({ method: 'evm_revert', params: [cleanBase] });
@@ -103,10 +109,10 @@ try {
       }
     }
   }
-  if (!bindingOnly && !decisionsOnly && !membersOnly) {
+  if (!bindingOnly && !decisionsOnly && !membersOnly && !dashboardOnly) {
   if (!activityUiOnly) {
     await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts']);
-    for (const name of ['membership-desktop.png', 'membership-mobile.png']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
+    for (const name of ['membership-desktop.png', 'membership-mobile.png', 'soulbound-mobile.png']) await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
   }
   if (process.argv.includes('--membership-only')) { console.log('Monthly membership browser tests complete.'); } else {
   if (process.argv.includes('--reads-only') || process.argv.length === 2) {

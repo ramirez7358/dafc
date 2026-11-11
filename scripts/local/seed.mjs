@@ -17,6 +17,10 @@ step(1);
 for (const role of ['tesorero', 'socioA', 'socioB']) {
   await payMembership(m, role);
   assert.equal(await read(m, 'ClubRegistry', 'isMember', [addresses[role]]), true);
+  const memberId = await read(m, 'ClubMembership', 'memberIdOf', [addresses[role]]);
+  assert(memberId > 0n);
+  assert.equal(await read(m, 'ClubMembership', 'balanceOf', [addresses[role]]), 1n);
+  assert.equal(await read(m, 'ClubEligibility', 'canJoinNewVote', [addresses[role]]), true);
 }
 // Deployer cannot propose, administer modules directly, or pay through an implicit role.
 await send(m, 'ClubGovernance', 'proposeAddMember', [addresses.aportanteA], 'desplegador', 'NotCouncil');

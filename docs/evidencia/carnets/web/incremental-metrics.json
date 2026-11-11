@@ -1,0 +1,209 @@
+{
+  "scenario": "responses demo + 4096 empty blocks, public account, same target, initial + 2 manual refreshes; Chromium loopback; wall time includes UI for initial",
+  "block": "4257",
+  "results": [
+    {
+      "name": "initial",
+      "durationMs": 3526,
+      "rpc": 409,
+      "methods": {
+        "eth_getBlockByNumber": 18,
+        "eth_chainId": 2,
+        "web3_clientVersion": 2,
+        "eth_getCode": 18,
+        "eth_call": 342,
+        "eth_getLogs": 27
+      },
+      "logs": [
+        {
+          "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+          "topics": [],
+          "fromBlock": "0x1",
+          "toBlock": "0x7d0"
+        },
+        {
+          "address": "0xA44B9f3F5Bb8C278c1ee85D8F32517c6EFa64B0D",
+          "topics": [],
+          "fromBlock": "0x1",
+          "toBlock": "0x7d0"
+        },
+        {
+          "address": "0xd9251350D7fD00D57BF78B6C38B260Ec099370f8",
+          "topics": [],
+          "fromBlock": "0x1",
+          "toBlock": "0x7d0"
+        },
+        {
+          "address": "0xeE36E026b4037150d57FE75Fbf1D5675d0Ab27ed",
+          "topics": [],
+          "fromBlock": "0x1",
+          "toBlock": "0x7d0"
+        },
+        {
+          "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+          "topics": [],
+          "fromBlock": "0x1",
+          "toBlock": "0x7d0"
+        },
+        {
+          "address": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+          "topics": [],
+          "fromBlock": "0x1",
+          "toBlock": "0x7d0"
+        },
+        {
+          "address": "0x21dB43cDD6FbD4998FF67Af132F953747BFaCb97",
+          "topics": [],
+          "fromBlock": "0x1",
+          "toBlock": "0x7d0"
+        },
+        {
+          "address": "0x8ce361602b935680e8dec218b820ff5056beb7af",
+          "topics": [],
+          "fromBlock": "0x1",
+          "toBlock": "0x7d0"
+        },
+        {
+          "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+          "topics": [],
+          "fromBlock": "0x1",
+          "toBlock": "0x7d0"
+        },
+        {
+          "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+          "topics": [],
+          "fromBlock": "0x7d1",
+          "toBlock": "0xfa0"
+        },
+        {
+          "address": "0xA44B9f3F5Bb8C278c1ee85D8F32517c6EFa64B0D",
+          "topics": [],
+          "fromBlock": "0x7d1",
+          "toBlock": "0xfa0"
+        },
+        {
+          "address": "0xd9251350D7fD00D57BF78B6C38B260Ec099370f8",
+          "topics": [],
+          "fromBlock": "0x7d1",
+          "toBlock": "0xfa0"
+        },
+        {
+          "address": "0xeE36E026b4037150d57FE75Fbf1D5675d0Ab27ed",
+          "topics": [],
+          "fromBlock": "0x7d1",
+          "toBlock": "0xfa0"
+        },
+        {
+          "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+          "topics": [],
+          "fromBlock": "0x7d1",
+          "toBlock": "0xfa0"
+        },
+        {
+          "address": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+          "topics": [],
+          "fromBlock": "0x7d1",
+          "toBlock": "0xfa0"
+        },
+        {
+          "address": "0x21dB43cDD6FbD4998FF67Af132F953747BFaCb97",
+          "topics": [],
+          "fromBlock": "0x7d1",
+          "toBlock": "0xfa0"
+        },
+        {
+          "address": "0x8ce361602b935680e8dec218b820ff5056beb7af",
+          "topics": [],
+          "fromBlock": "0x7d1",
+          "toBlock": "0xfa0"
+        },
+        {
+          "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+          "topics": [],
+          "fromBlock": "0x7d1",
+          "toBlock": "0xfa0"
+        },
+        {
+          "address": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+          "topics": [],
+          "fromBlock": "0xfa1",
+          "toBlock": "0x10a1"
+        },
+        {
+          "address": "0xA44B9f3F5Bb8C278c1ee85D8F32517c6EFa64B0D",
+          "topics": [],
+          "fromBlock": "0xfa1",
+          "toBlock": "0x10a1"
+        },
+        {
+          "address": "0xd9251350D7fD00D57BF78B6C38B260Ec099370f8",
+          "topics": [],
+          "fromBlock": "0xfa1",
+          "toBlock": "0x10a1"
+        },
+        {
+          "address": "0xeE36E026b4037150d57FE75Fbf1D5675d0Ab27ed",
+          "topics": [],
+          "fromBlock": "0xfa1",
+          "toBlock": "0x10a1"
+        },
+        {
+          "address": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+          "topics": [],
+          "fromBlock": "0xfa1",
+          "toBlock": "0x10a1"
+        },
+        {
+          "address": "0xb19b36b1456e65e3a6d514d3f715f204bd59f431",
+          "topics": [],
+          "fromBlock": "0xfa1",
+          "toBlock": "0x10a1"
+        },
+        {
+          "address": "0x21dB43cDD6FbD4998FF67Af132F953747BFaCb97",
+          "topics": [],
+          "fromBlock": "0xfa1",
+          "toBlock": "0x10a1"
+        },
+        {
+          "address": "0x8ce361602b935680e8dec218b820ff5056beb7af",
+          "topics": [],
+          "fromBlock": "0xfa1",
+          "toBlock": "0x10a1"
+        },
+        {
+          "address": "0xe1aa25618fa0c7a1cfdab5d6b456af611873b629",
+          "topics": [],
+          "fromBlock": "0xfa1",
+          "toBlock": "0x10a1"
+        }
+      ]
+    },
+    {
+      "name": "refresh-1",
+      "durationMs": 964,
+      "rpc": 188,
+      "methods": {
+        "eth_getBlockByNumber": 6,
+        "eth_chainId": 1,
+        "web3_clientVersion": 1,
+        "eth_getCode": 9,
+        "eth_call": 171
+      },
+      "logs": []
+    },
+    {
+      "name": "refresh-2",
+      "durationMs": 1120,
+      "rpc": 188,
+      "methods": {
+        "eth_getBlockByNumber": 6,
+        "eth_chainId": 1,
+        "web3_clientVersion": 1,
+        "eth_getCode": 9,
+        "eth_call": 171
+      },
+      "logs": []
+    }
+  ]
+}

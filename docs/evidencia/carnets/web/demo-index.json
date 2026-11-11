@@ -1,0 +1,20 @@
+{
+  "calendar-v1": {
+    "path": "proposals/published/15f26241cd2127b2c89b9846ee100927e2fc48459a74fe700f3ddd596e75e3ca/1903b792c7847a69/calendar-v1.json",
+    "uri": "https://127.0.0.1:29443/proposals/published/15f26241cd2127b2c89b9846ee100927e2fc48459a74fe700f3ddd596e75e3ca/1903b792c7847a69/calendar-v1.json",
+    "hash": "0x2193935f41e53b9e39220eb18bbd83db3aab0bb0a5d5036b57b1ae992f284d4b",
+    "title": "Calendario comunitario"
+  },
+  "equipment-v1": {
+    "path": "proposals/published/15f26241cd2127b2c89b9846ee100927e2fc48459a74fe700f3ddd596e75e3ca/1903b792c7847a69/equipment-v1.json",
+    "uri": "https://127.0.0.1:29443/proposals/published/15f26241cd2127b2c89b9846ee100927e2fc48459a74fe700f3ddd596e75e3ca/1903b792c7847a69/equipment-v1.json",
+    "hash": "0x7b02bc4ef2c17b352f202dec7b4c256958d179f85254fc2f11bf5d8d8cf38061",
+    "title": "Equipamiento comunitario"
+  },
+  "equipment-v2": {
+    "path": "proposals/published/15f26241cd2127b2c89b9846ee100927e2fc48459a74fe700f3ddd596e75e3ca/1903b792c7847a69/equipment-v2.json",
+    "uri": "https://127.0.0.1:29443/proposals/published/15f26241cd2127b2c89b9846ee100927e2fc48459a74fe700f3ddd596e75e3ca/1903b792c7847a69/equipment-v2.json",
+    "hash": "0x62373a1ecd51dc64f2ec264b38c4d8152b8dd533422b6edc5685a70170e0e47f",
+    "title": "Equipamiento comunitario"
+  }
+}

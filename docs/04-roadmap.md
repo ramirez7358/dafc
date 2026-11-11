@@ -306,3 +306,17 @@ casos distintos de navegador correctos por grupos, más demo de votación y
 build. [Evaluación](09-evaluacion.md#evaluación-de-cuotas-mensuales--2026-11-03)
 y [evidencia](evidencia/cuotas/README.md). Requiere nuevo despliegue local; la
 instancia anterior se conserva. Sin nuevas fases automáticas ni mainnet.
+
+## Extensión de carnets NFT — plan autorizado 2026-11-10
+
+Implementación incremental solicitada en esta sesión:
+1. Inspección de `94048f7`, documentación y medición base.
+2. `ClubMembership.sol`, `IClubMembership.sol`, `IERC5192.sol` y tests.
+3. Integración atómica en Registry, tests de pago/receptor/reentrada.
+4. `ClubEligibility.sol`, `IClubEligibility.sol` y tests históricos/fuzz.
+5. Voting y Binding: voto por memberId, APIs por wallet, regresión electoral.
+6. Scripts deploy/seed/export/common, esquema 6, ABIs y huellas versionadas.
+7. Socios/Inicio/Actividad y lectura común de carnet; tests de navegador.
+8. Regresión completa, límites runtime/initcode y documentación de cierre.
+
+Las fases son secuenciales y se verifican antes de dar por cerrada la extensión.

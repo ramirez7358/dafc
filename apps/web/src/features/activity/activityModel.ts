@@ -5,7 +5,7 @@ export const activityModules = {
   decisiones: { label: 'Decisiones', contracts: ['ClubGovernance', 'ClubVoting', 'ClubBindingProposals'] },
   campanas: { label: 'Campañas', contracts: ['CommunityProjects'] },
   tesoreria: { label: 'Tesorería', contracts: ['ClubTreasury', 'MockToken'] },
-  membresias: { label: 'Membresías', contracts: ['ClubRegistry'] },
+  membresias: { label: 'Membresías', contracts: ['ClubRegistry', 'ClubMembership', 'ClubEligibility'] },
 } satisfies Record<string, { label: string; contracts: ContractName[] }>;
 export type ActivityModule = keyof typeof activityModules;
 export function eventModule(event: ActivityEvent): ActivityModule {

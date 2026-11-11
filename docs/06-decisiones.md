@@ -1425,3 +1425,44 @@ el historial conforme a UI-F/22; este rediseño no incorpora indexador ni pagina
 en la fuente. Accesibilidad automatizada no reemplaza revisión humana asistida.
 La verificación reproducible y sus resultados se documentan en
 `docs/evidencia/ui/actividad-redisenada/README.md`.
+
+## Carnets Soulbound e identidad institucional — 2026-11-10
+
+Extensión autorizada por la solicitud de carnets ERC-721/ERC-5192. Base
+inspeccionada: commit `94048f7`, árbol limpio. Runtime inicial de Governance:
+23.325 bytes; el informe completo de auditoría no está en el repositorio.
+Se contrastan los hallazgos incluidos en la solicitud, sin afirmar una auditoría
+integral nueva.
+
+- Registry construye un ClubMembership inmutable. No hay enlace sustituible,
+  administrador individual ni vía de emisión fuera del registro autorizado.
+- `memberId`, token y generación son conceptos separados. IDs secuenciales
+  opacos, sin datos personales; mappings explícitos identidad/controlador/token.
+  Token IDs comienzan en 1.000.001 para hacer visible la separación de espacios.
+- La baja invalida la membresía institucional, conserva NFT e identidad y
+  avanza la generación existente. El reingreso revalida el mismo carnet. Mora
+  no modifica su validez institucional ni su titularidad: Registry deriva cuota
+  y elegibilidad económica. No se cambia gracia, cobro ni readmisión.
+- Safe mint con estado registrado antes del callback. Alta, emisión y cobro
+  son atómicos; add/remove/pay comparten protección contra reentrada. Receptores
+  contractuales deben aceptar ERC721; rechazarlo revierte el alta completa.
+- ClubEligibility es una proyección sin almacenamiento económico adicional.
+  La elegibilidad histórica sigue consultando revisión y fecha de Registry;
+  nunca depende de la validez actual del NFT. El contador usa la misma fuente.
+- El voto de socios se guarda por memberId; la API por wallet se conserva como
+  proyección. No se transfieren cargos ni delegaciones. No hay recuperación de
+  wallets ni setters de controlador. Una futura recuperación necesitará diseñar
+  autorización e historial de controladores antes de incorporar cualquier cambio.
+- Un NFT no demuestra unicidad de personas físicas. Una persona puede controlar
+  varias wallets. No se incorporan KYC, datos personales ni recuperación en esta etapa.
+- Nuevo despliegue local completo y esquema 6. Contratos anteriores y su evidencia
+  no se migran ni se reinterpretan. Solo Anvil y ERC20 mock.
+
+Integración concretada: Registry también construye ClubEligibility; Voting y
+Binding usan su referencia inmutable, sin nuevas acciones en Governance. El
+runtime de Governance sigue en 23.325 bytes; initcode 40.565 bytes. El nuevo
+safe mint exige adaptar el receptor del harness TreasuryHandler (contrato que
+actúa como socio), manteniendo intactas sus aserciones financieras. AppProvider
+y EventStore no necesitan cambios de implementación: la carga y las claves de
+instancia existentes incluyen los módulos nuevos desde chain.ts. No se crea
+un segundo ciclo de refresco o firma.

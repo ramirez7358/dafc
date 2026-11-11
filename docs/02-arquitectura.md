@@ -347,3 +347,23 @@ La lectura de instancias esquema 3 conserva las huellas canónicas de esa
 versión en legacyResponseBuild.ts; las huellas nuevas solo validan esquema 4.
 Así la interfaz existente sigue usable mientras se prepara un nuevo despliegue.
 No se deduce soporte de cuotas a partir de la ABI de un esquema anterior.
+
+## Carnet institucional — esquema 6
+
+Registry construye ClubMembership y ClubEligibility como referencias inmutables.
+Governance conserva su enum y autoridad; no recibe lógica NFT. Treasury mantiene
+custodia mock y Binding; ambos circuitos electorales consultan Eligibility para
+padrón histórico/contador y guardan el voto de socios por memberId.
+
+Membership separa identidad, controlador, token y validez. No tiene facultades
+financieras, cargos, cambios de wallet ni desbloqueo. Registry sigue siendo la
+fuente de cuotas, generaciones, checkpoints y períodos. Eligibility no almacena
+una segunda contabilidad, caducidad o suspensión. La baja conserva NFT/historia;
+la mora solo afecta derechos actuales calculados por Registry.
+
+El frontend lee todos los datos al bloque común con la cola de AppProvider y
+EventStore existentes. Su clave ya incluye esquema, direcciones y code hashes:
+los módulos nuevos participan sin un segundo caché ni backend. La transacción
+existente de cuota emite el carnet; no existe una segunda firma para mintearlo.
+Los builds históricos 4/5 quedan fijados en legacyMembershipBuild.ts, y esquema
+6 valida además Membership/Eligibility y sus enlaces. No hay migración de votos.

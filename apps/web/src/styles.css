@@ -699,3 +699,15 @@ button.decision-metric:hover:not(:disabled) { background: #d5e9d7; }
 @media(max-width:900px) { .activity-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }.activity-row { grid-template-columns:40px minmax(0,1fr) 36px; }.activity-module { grid-column:2; grid-row:2; }.activity-row-chain { grid-column:2; grid-row:3; }.activity-row > .activity-icon { grid-row:1 / 3; }.activity-detail-trigger { grid-column:3; grid-row:1 / 4; }.activity-row-copy p { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } }
 @media(max-width:480px) { .activity-filters { grid-template-columns:minmax(0,1fr); }.activity-metrics { gap:.5rem; }.activity-metrics > div { gap:.5rem; padding:.75rem; }.activity-metrics .activity-icon { width:32px; height:36px; border-radius:.6rem; }.activity-metrics .activity-icon svg { width:20px; }.activity-metrics strong { font-size:1.4rem; }.activity-metrics > div > span:last-child > span { font-size:.69rem; }.activity-results-heading { align-items:start; flex-direction:column; gap:.25rem; }.activity-pagination { flex-direction:column; align-items:stretch; }.activity-pagination > div { justify-content:space-between; }.activity-detail { width:100%; height:100dvh; max-height:100dvh; margin:0; border-radius:0; padding:1rem; }.activity-row { gap:.5rem; padding:.85rem; } }
 @media(max-width:480px) { .activity-detail { max-width:100vw; border:0; } }
+
+.membership-nft { margin: 1rem 0; padding: 1.4rem; border: 1px solid #b8cbb9; border-radius: 1rem; background: linear-gradient(135deg, #fbfcf5, #e5eddf); color: #153d33; max-width: 42rem; min-width: 0; }
+.membership-nft-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; font-size: 1.5rem; font-weight: 800; }
+.membership-nft-heading small { display: block; font-size: .78rem; font-weight: 500; }
+.membership-nft dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1rem; }
+.membership-nft dl div { min-width: 0; }
+.membership-nft dt { font-size: .8rem; color: #405e4b; }
+.membership-nft dd { margin: .2rem 0 0; font-weight: 600; }
+.membership-nft-wallet { grid-column: 1 / -1; }
+.membership-nft code { overflow-wrap: anywhere; white-space: normal; }
+.membership-nft > p:last-child { margin-bottom: 0; font-size: .8rem; }
+@media (max-width: 400px) { .membership-nft { padding: 1rem; } .membership-nft dl { grid-template-columns: minmax(0, 1fr); } }

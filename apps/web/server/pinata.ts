@@ -55,7 +55,7 @@ export function pinataPublication(jwt: string | undefined, gateway?: string): Pl
       } catch (e) { throw new RequestError(400, (e as Error).message); }
       if (binding && (typeof revision !== 'string' || !/^[1-9][0-9]{0,77}$/.test(revision)
         || BigInt(revision) > maxUint256)) throw new RequestError(400, 'Revisión inválida.');
-      if (binding && (manifest.schemaVersion !== 5 || !module)) throw new RequestError(409, 'Instancia sin propuestas vinculantes.');
+      if (binding && ((manifest.schemaVersion !== 5 && manifest.schemaVersion !== 6) || !module)) throw new RequestError(409, 'Instancia sin propuestas vinculantes.');
       const now = Date.now();
       const expires = issuedAt + publicationWindow;
       if (issuedAt > now + 5000 || expires <= now) throw new RequestError(400, 'Firma vencida. Volvé a publicar.');

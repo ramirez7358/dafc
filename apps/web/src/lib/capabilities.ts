@@ -69,6 +69,7 @@ export function vote(c: CapabilityContext, consultation: Consultation): Capabili
   const base = writing(c); if (!base.allowed) return base;
   if (consultation.state !== 0 || c.data!.timestamp >= consultation.closesAt) return deny('Consulta cerrada.');
   if (!consultation.eligible) return deny('Esta cuenta no integra el padrón histórico de la consulta.');
+  // Historical eligibility must never be replaced by the current card/dues state.
   return consultation.vote !== 0 ? deny('Esta cuenta ya emitió su voto inmutable.') : allow('Voto pendiente: elegibilidad histórica, aunque la membresía actual esté inactiva.');
 }
 export function refund(c: CapabilityContext, project: Project): Capability {
