@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCheck, CircleCheck, Clock3, Coins, Gavel, Layers, Plus, Search, Settings2, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CheckCheck, CircleCheck, Clock3, Coins, Gavel, Layers, Plus, Search, Settings2, Users, X } from 'lucide-react';
 import { useApp } from '../app/AppProvider';
 import { Link, useRouter } from '../app/router';
 import { useList } from '../components/lists/ListControls';
-import { Binding } from '../features/binding/Binding';
-import { Membership } from '../features/membership/Membership';
+import { BindingWizard } from '../features/binding/BindingWizard';
+import { AdministrativeProposal } from '../features/membership/CouncilProposalForm';
 import { Voting } from '../features/voting/Voting';
 import { bindingDraft, propose } from '../lib/capabilities';
 import { date } from '../lib/amounts';
@@ -35,7 +35,10 @@ function CreateDecision({ data }: { data: Snapshot }) {
         <input type="radio" name="decision-type" value={id} checked={selected === id && !reason(id)} disabled={!!reason(id)} onChange={() => select(id)} />
         {reason(id) && <small>{reason(id)}</small>}
       </label>)}</fieldset>
-      <div className="decision-dialog-actions"><button className="secondary" onClick={() => dialog.current?.close()}>Cancelar</button><button disabled={!selected || !!reason(selected)} onClick={() => { dialog.current?.close(); navigate(`/decisiones/nueva/${selected}`); }}>Continuar <ArrowRight size={17} aria-hidden="true" /></button></div>
+      <div className="decision-dialog-actions"><button className="secondary" onClick={() => dialog.current?.close()}>Cancelar</button><button disabled={!selected || !!reason(selected)} onClick={() => {
+        dialog.current?.close();
+        navigate(`/decisiones/nueva/${selected}${selected === 'vinculante' ? '?tipo=gasto' : ''}`);
+      }}>Continuar <ArrowRight size={17} aria-hidden="true" /></button></div>
     </dialog>
   </>;
 }
@@ -75,7 +78,14 @@ export function DecisionsPage({ data, creationType }: { data: Snapshot; creation
   function update(key: string, value: string) { parsed.searchParams.set(key, value); parsed.searchParams.set('pagina', '1'); navigate(parsed.pathname + parsed.search); }
   const counts = { active: records.filter(r => r.active).length, final: records.filter(r => !r.active).length, pending: records.filter(r => r.needsAction).length };
   const actions = { data, send: context.send, enabled: context.enabled, busy: context.busy };
-  if (view) return <div className="decisions-page decision-creation"><Link href="/decisiones">← Volver a decisiones</Link><h2>Nueva {decisionLabels[view].toLocaleLowerCase('es')}</h2><p>{types.find(t => t.id === view)!.description}</p>{!propose(context).allowed && <p className="notice">{propose(context).reason}</p>}{view === 'administrativa' ? <Membership key={`${context.identity}:${view}`} {...actions} creationOnly /> : view === 'consulta' ? <Voting key={`${context.identity}:${view}`} {...actions} creationOnly /> : <Binding key={`${context.identity}:${view}`} data={data} creationOnly />}</div>;
+  if (view === 'administrativa') return <div className="decisions-page decision-creation administrative-creation">
+    <Link className="proposal-back" href="/decisiones"><ArrowLeft size={17} aria-hidden="true" />Volver a decisiones</Link>
+    <h2>Nueva decisión administrativa</h2>
+    <p>Organizá presupuestos, permisos y recursos del club.</p>
+    <AdministrativeProposal key={`${context.identity}:${query.get('accion') ?? ''}`} {...actions} />
+  </div>;
+  if (view === 'vinculante') return <BindingWizard data={data} preselected={query.get('tipo') === 'gasto'} />;
+  if (view === 'consulta') return <div className="decisions-page decision-creation"><Link href="/decisiones">← Volver a decisiones</Link><h2>Nueva consulta</h2><p>{types[1].description}</p>{!propose(context).allowed && <p className="notice">{propose(context).reason}</p>}<Voting key={`${context.identity}:${view}`} {...actions} creationOnly /></div>;
   return <div className="decisions-page">
     <div className="section-head decision-heading"><div><p className="eyebrow">Gobierno y participación</p><h2>Decisiones</h2><p>Participá en las decisiones que construyen el futuro del club.</p></div><CreateDecision data={data} /></div>
     {context.error && <p className="notice">Última lectura disponible. Los datos están desactualizados y las acciones se habilitarán al recuperar la conexión.</p>}

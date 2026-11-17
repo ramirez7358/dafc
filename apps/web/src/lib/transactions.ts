@@ -3,8 +3,8 @@ import { foundry } from 'viem/chains';
 import { client, contracts, manifest, same, validateDeployment, type ContractName } from './chain';
 export type Provider = EIP1193Provider;
 declare global { interface Window { ethereum?: Provider } }
-export type TxState = { status: 'idle' | 'validating' | 'signing' | 'pending' | 'confirmed' | 'rejected' | 'reverted' | 'error'; message: string; task?: string; account?: Address; detail?: string; hash?: Hex };
-export type Send = (contract: ContractName, fn: string, args?: readonly unknown[], task?: string) => Promise<boolean>;
+export type TxState = { status: 'idle' | 'validating' | 'signing' | 'pending' | 'confirmed' | 'rejected' | 'reverted' | 'error'; message: string; task?: string; account?: Address; detail?: string; hash?: Hex; uncertain?: boolean; receiptBlock?: bigint };
+export type Send = (contract: ContractName, fn: string, args?: readonly unknown[], task?: string, observe?: (state: TxState) => void) => Promise<boolean>;
 export function txError(error: unknown): TxState {
   const chain = error instanceof BaseError ? error.walk() : error;
   const rejected = (error instanceof BaseError ? error.walk(e => typeof e === 'object' && e !== null && 'code' in e && e.code === 4001) : error) as { code?: number };
@@ -32,6 +32,7 @@ export async function checkWallet(provider: Provider, account: Address) {
 export async function transact(provider: Provider, account: Address, name: ContractName, fn: string, args: readonly unknown[], update: (state: TxState) => void) {
   update({ status: 'validating', message: 'Validando despliegue, cuenta y simulación…' });
   let hash: Hex | undefined;
+  let requestedSignature = false;
   try {
     await validateDeployment();
     const wallet = createWalletClient({ chain: foundry, transport: custom(provider) });
@@ -44,11 +45,18 @@ export async function transact(provider: Provider, account: Address, name: Contr
     const request = await client.simulateContract({ ...contract, abi, functionName: fn, args, account });
     await checkWallet(provider, account);
     update({ status: 'signing', message: 'Esperando firma en la wallet…' });
+    requestedSignature = true;
     hash = await wallet.writeContract(request.request);
     update({ status: 'pending', message: 'Transacción pendiente de confirmación…', hash });
     const receipt = await client.waitForTransactionReceipt({ hash });
     const success = receipt.status === 'success';
-    update({ status: success ? 'confirmed' : 'reverted', message: success ? 'Transacción confirmada.' : 'Transacción revertida en Anvil.', hash });
+    update({ status: success ? 'confirmed' : 'reverted', message: success ? 'Transacción confirmada.' : 'Transacción revertida en Anvil.', hash: receipt.transactionHash, receiptBlock: receipt.blockNumber });
     return success;
-  } catch (error) { const state = txError(error); update({ ...state, message: hash && state.status === 'rejected' ? 'Error de confirmación después del envío; consultá el hash antes de reintentar.' : state.message, status: hash && state.status === 'rejected' ? 'error' : state.status, detail: String(error), hash }); return false; }
+  } catch (error) {
+    const state = txError(error);
+    const uncertain = !!hash || (requestedSignature && state.status === 'error');
+    update({ ...state, status: uncertain ? 'error' : state.status, uncertain, detail: String(error), hash,
+      message: uncertain ? 'No se pudo confirmar el resultado de la solicitud.' : state.message });
+    return false;
+  }
 }

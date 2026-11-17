@@ -5,6 +5,7 @@ import { MembersLoading, MembersPage } from '../features/membership/MembersPage'
 import { Membership } from '../features/membership/Membership';
 import { Projects } from '../features/projects/Projects';
 import { Binding } from '../features/binding/Binding';
+import { BindingWizard } from '../features/binding/BindingWizard';
 import { Voting } from '../features/voting/Voting';
 import { Activity, ActivityLoading } from '../features/activity/Activity';
 import { HomePage, HomeLoading } from './HomePage';
@@ -23,6 +24,7 @@ export function RoutePage({ route, setDepositStatusTarget }: { route: ReturnType
   if (!data && route.path === '/socios') return <MembersLoading />;
   if (!data && route.path === '/actividad') return <ActivityLoading error={!!error} />;
   if (!data) return <p role="status">{error ? 'Estado no disponible. Revisá el error de lectura y actualizá el estado.' : 'Cargando estado público verificado…'}</p>;
+  if (route.kind === 'bindingRevision') return <BindingWizard data={data} proposalId={BigInt(route.id)} previousRevision={new URL(window.location.href).searchParams.get('desde') ?? undefined} />;
   if (route.parent === '/propuestas') return <Binding key={`${identity}:${route.path}`} data={data} proposalId={route.kind === 'detail' ? BigInt(route.id) : undefined} />;
   const actions = { data, send, enabled, busy };
   if (route.kind === 'detail') return <><Link href={route.parent + new URL(window.location.href).search}>Volver a la lista</Link>

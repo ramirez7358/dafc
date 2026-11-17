@@ -1466,3 +1466,31 @@ actúa como socio), manteniendo intactas sus aserciones financieras. AppProvider
 y EventStore no necesitan cambios de implementación: la carga y las claves de
 instancia existentes incluyen los módulos nuevos desde chain.ts. No se crea
 un segundo ciclo de refresco o firma.
+
+## Asistente para propuestas vinculantes — 2026-11-17
+
+- **Gasto** es el único tipo vinculante de `ClubBindingProposals`. El selector
+  general de Decisiones distingue propuestas vinculantes, consultas y operaciones
+  administrativas. Su opción vinculante preselecciona Gasto en el asistente.
+  El listado de propuestas y la acción para crear otra revisión reutilizan los
+  pasos Tipo, Configuración, Revisión y Confirmación.
+- El borrador vive en la memoria del navegador mientras la aplicación está
+  abierta. Se conserva al navegar dentro de DAFC y se asocia a la cuenta, la red,
+  la instancia y, cuando corresponde, a la revisión de origen. El navegador
+  advierte al recargar o cerrar la página si hay datos pendientes en el
+  asistente o un envío sin resolver. Una recarga aceptada descarta el borrador. Las copias
+  revisada y congelada se pueden descargar antes y después de la apertura.
+- Título, motivación, destino y resultado se incorporan al Markdown que ya
+  acepta el lector. Se usa una sola representación UTF-8 de hasta 16 KiB para
+  la revisión, la descarga y el SHA-256. Los campos de pago conservan su
+  representación contractual y su precisión. La categoría debe existir al
+  abrir. El presupuesto restante se informa y Tesorería lo valida al ejecutar.
+- El resultado se obtiene del evento `RevisionOpened` y de la revisión
+  observada en el snapshot validado. La recuperación usa el hash de transacción
+  cuando está disponible. Ante una respuesta perdida sin hash se exige un único
+  evento posterior a la lectura inicial que coincida con la cuenta, el digest
+  y el pago. Mientras el resultado sea incierto, el asistente bloquea el reenvío.
+- Abrir la propuesta inicia la votación del consejo. La publicación en IPFS
+  sigue después de la aprobación del consejo, y el voto de socios tiene su
+  propia apertura. La ejecución del pago sigue siendo una acción posterior.
+  El asistente usa el contrato y las rutas de publicación existentes.

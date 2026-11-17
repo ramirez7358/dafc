@@ -6,10 +6,10 @@ import { approve, execute, propose, operationStatus, operationCauses } from '../
 import { loadResponseContent } from '../voting/Responses';
 import type { ResponseParameters } from '../voting/response';
 import { useState } from 'react';
-import { keccak256, toBytes } from 'viem';
 import { categoryLabel, type Operation, type Snapshot } from '../../lib/chain';
-import { address, amount, date, format } from '../../lib/amounts';
-import { ActionForm, Field, value, type Actions } from '../../lib/ui';
+import { date, format } from '../../lib/amounts';
+import type { Actions } from '../../lib/ui';
+import { CouncilProposalForm } from './CouncilProposalForm';
 const names = ['Incorporar socio', 'Dar de baja socio', 'Reemplazar consejero', 'Cambiar umbral del consejo', 'Enlazar tesorería', 'Crear categoría', 'Asignar presupuesto', 'Liberar presupuesto', 'Reasignar presupuesto', 'Reconocer excedente', 'Otorgar delegación', 'Revocar delegación', 'Pausar/reanudar tesorería', 'Enlazar campañas', 'Crear campaña', 'Pausar/reanudar campañas', 'Enlazar consultas', 'Abrir consulta no vinculante', 'Registrar respuesta institucional', 'Activar cuotas mensuales'];
 export function operationTitle(op: Operation) {
   return names[op.action] ?? 'Operación desconocida';
@@ -39,12 +39,11 @@ export function operationEffect(op: Operation, decimals: number) {
     default: return 'Acción desconocida: inspeccionar contrato antes de aprobar.';
   }
 }
-export function Membership({ data, send, enabled, busy, detailId, creationOnly = false }: Actions & { data: Snapshot; detailId?: string; creationOnly?: boolean }) {
+export function Membership({ data, send, enabled, busy, detailId }: Actions & { data: Snapshot; detailId?: string }) {
   const context = useApp();
   const proposalCapability = propose(context);
   const { url } = useRouter();
   const query = new URL(url, window.location.origin).searchParams;
-  const [requestedAction, setAction] = useState(query.get('accion') ?? 'proposeAllocateBudget');
   const [verifying, setVerifying] = useState(false);
   const [verificationError, setVerificationError] = useState('');
   const disabled = !enabled || busy || verifying;
@@ -62,13 +61,6 @@ export function Membership({ data, send, enabled, busy, detailId, creationOnly =
     } catch (e) { setVerificationError(e instanceof Error ? e.message : String(e)); }
     finally { setVerifying(false); }
   }
-  const forms = [
-    ['proposeAllocateBudget', 'Asignar presupuesto'], ['proposeReleaseBudget', 'Liberar presupuesto'], ['proposeReallocateBudget', 'Reasignar presupuesto'], ['proposeRecognizeSurplus', 'Reconocer excedente'],
-    ['proposeGrantDelegate', 'Otorgar delegación'], ['proposeRevokeDelegate', 'Revocar delegación'], ['proposeSetTreasuryPaused', 'Pausa de tesorería'], ['proposeSetProjectsPaused', 'Pausa de campañas'],
-    ['proposeCreateProject', 'Crear campaña'], ...(!data.monthly ? [['proposeAddMember', 'Incorporar socio']] : []), ['proposeRemoveMember', 'Dar de baja socio'], ['proposeReplaceCouncil', 'Reemplazar consejero'], ['proposeSetThreshold', 'Cambiar umbral'], ['proposeCreateCategory', 'Crear categoría'],
-  ];
-  const action = forms.some(([fn]) => fn === requestedAction) ? requestedAction : 'proposeAllocateBudget';
-  const categorySelect = (name: string, text: string) => <label>{text}<select name={name} aria-label={text}>{data.treasury.budgets.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>;
   const active = (op: Operation) => ['Pendiente', 'Umbral alcanzado', 'Cuotas pendientes'].includes(operationStatus(data, op));
   const ordered = [...data.operations].reverse().sort((a, b) => Number(active(b)) - Number(active(a)) || Number(approve(context, b).allowed) - Number(approve(context, a).allowed) || Number(operationStatus(data, b) === 'Umbral alcanzado') - Number(operationStatus(data, a) === 'Umbral alcanzado'));
   const list = useList(ordered, (op, filter) => filter === 'historial' ? !active(op) : filter === 'aprobar' ? approve(context, op).allowed : filter === 'listas' ? operationStatus(data, op) === 'Umbral alcanzado' : filter === 'todos' ? true : active(op), 'vigentes');
@@ -77,46 +69,12 @@ export function Membership({ data, send, enabled, busy, detailId, creationOnly =
   return <section id="consejo"><div className="section-head"><div><p className="eyebrow">Autoridad compartida</p><h2>Gobernanza del club</h2></div><span className="badge">Umbral {data.threshold} de 3 · versión {String(data.version)}</span></div>
     <p>Los cargos son etiquetas locales genéricas. La membresía y pertenencia al consejo se consultan en los contratos; no demuestran identidad única.</p>
     <>{!detailId && <div className="card"><h3>Acciones concretas del club</h3><p>{proposalCapability.reason}</p>
-      <TaskPanel open={creationOnly || query.has('accion')} title="Preparar propuesta del consejo"><label>Acción a proponer<select aria-label="Acción a proponer" value={action} onChange={e => setAction(e.target.value)}>{[
-        ['Presupuestos', forms.filter(([fn]) => /Budget|Surplus|Category/.test(fn))],
-        ['Permisos', forms.filter(([fn]) => /Delegate/.test(fn))],
-        ['Membresía y consejo', forms.filter(([fn]) => /Member|Council|Threshold/.test(fn))],
-        ['Campañas', forms.filter(([fn]) => fn === 'proposeCreateProject')],
-        ['Pausas', forms.filter(([fn]) => /Paused/.test(fn))],
-      ].map(([group, entries]) => <optgroup key={String(group)} label={String(group)}>{(entries as string[][]).map(([fn, text]) => <option key={fn} value={fn}>{text}</option>)}</optgroup>)}</select></label>
-      <ActionForm key={action} title={forms.find(([fn]) => fn === action)![1]} submit="Proponer acción" disabled={disabled || !proposalCapability.allowed} onSubmit={async f => {
-        let args: unknown[];
-        const a = (key: string) => address(value(f, key));
-        const m = () => amount(value(f, 'amount'), data.decimals);
-        const future = () => { const timestamp = BigInt(Math.floor(new Date(value(f, 'deadline')).getTime() / 1000)); if (timestamp <= data.timestamp) throw Error('La fecha debe ser futura respecto del bloque de Anvil.'); return timestamp; };
-        switch (action) {
-          case 'proposeAllocateBudget': case 'proposeReleaseBudget': args = [value(f, 'category'), m()]; break;
-          case 'proposeReallocateBudget': args = [value(f, 'category'), value(f, 'destination'), m()]; break;
-          case 'proposeRecognizeSurplus': args = [m()]; break;
-          case 'proposeGrantDelegate': args = [a('account'), value(f, 'category'), m(), future()]; break;
-          case 'proposeRevokeDelegate': args = [a('account'), value(f, 'category')]; break;
-          case 'proposeSetTreasuryPaused': case 'proposeSetProjectsPaused': args = [value(f, 'paused') === 'true']; break;
-          case 'proposeCreateProject': args = [a('account'), m(), future()]; break;
-          case 'proposeReplaceCouncil': args = [a('account'), a('replacement')]; break;
-          case 'proposeSetThreshold': args = [Number(value(f, 'threshold'))]; break;
-          case 'proposeCreateCategory': args = [keccak256(toBytes(value(f, 'name')))]; break;
-          default: args = [a('account')];
-        }
-        await send('ClubGovernance', action, args);
-      }}>
-        {['proposeAllocateBudget', 'proposeReleaseBudget', 'proposeReallocateBudget', 'proposeGrantDelegate', 'proposeRevokeDelegate'].includes(action) && categorySelect('category', 'Categoría de la acción')}
-        {action === 'proposeReallocateBudget' && categorySelect('destination', 'Categoría destino')}
-        {['proposeAddMember', 'proposeRemoveMember', 'proposeReplaceCouncil', 'proposeGrantDelegate', 'proposeRevokeDelegate', 'proposeCreateProject'].includes(action) && <Field name="account" label={action === 'proposeCreateProject' ? 'Beneficiario fijo' : 'Cuenta de la acción'} placeholder="0x…" />}
-        {action === 'proposeReplaceCouncil' && <Field name="replacement" label="Nuevo consejero" placeholder="0x…" />}
-        {['proposeAllocateBudget', 'proposeReleaseBudget', 'proposeReallocateBudget', 'proposeRecognizeSurplus', 'proposeGrantDelegate', 'proposeCreateProject'].includes(action) && <Field name="amount" label={action === 'proposeGrantDelegate' ? 'Límite por operación' : action === 'proposeCreateProject' ? 'Meta exacta' : 'Importe de la acción'} />}
-        {['proposeGrantDelegate', 'proposeCreateProject'].includes(action) && <><Field name="deadline" label="Vencimiento (hora local)" type="datetime-local" /><small>Reloj actual de Anvil: {date(data.timestamp)}. Los scripts de demo avanzan este reloj.</small></>}
-        {['proposeSetTreasuryPaused', 'proposeSetProjectsPaused'].includes(action) && <label>Estado solicitado<select aria-label="Estado solicitado" name="paused"><option value="true">Pausar</option><option value="false">Reanudar</option></select></label>}
-        {action === 'proposeSetThreshold' && <label>Umbral solicitado<select aria-label="Umbral solicitado" name="threshold"><option value="2">2 de 3</option><option value="3">3 de 3</option></select></label>}
-        {action === 'proposeCreateCategory' && <Field name="name" label="Etiqueta genérica de categoría" />}
-      </ActionForm></TaskPanel>
+      <TaskPanel open={query.has('accion')} title="Preparar propuesta del consejo">
+        <CouncilProposalForm data={data} send={send} disabled={disabled || !proposalCapability.allowed} />
+      </TaskPanel>
     </div>}
     {verificationError && <p role="alert">Contenido no verificable: {verificationError}</p>}
-    {!creationOnly && <>{!detailId && <><h3>Acciones propuestas e historial</h3><p>Primero acciones vigentes por aprobar y con umbral. El historial incluye ejecutadas, vencidas e invalidadas.</p><ListControls list={list} options={[["vigentes", "Vigentes"], ["todos", "Todas"], ["aprobar", "Por aprobar por mi cuenta"], ["listas", "Umbral alcanzado"], ["historial", "Historial"]]} /></>}{proposals.length === 0 && <p>No hay acciones pendientes.</p>}{proposals.map(op => {
+    {!detailId && <><h3>Acciones propuestas e historial</h3><p>Primero acciones vigentes por aprobar y con umbral. El historial incluye ejecutadas, vencidas e invalidadas.</p><ListControls list={list} options={[["vigentes", "Vigentes"], ["todos", "Todas"], ["aprobar", "Por aprobar por mi cuenta"], ["listas", "Umbral alcanzado"], ["historial", "Historial"]]} /></>}{proposals.length === 0 && <p>No hay acciones pendientes.</p>}{proposals.map(op => {
       const approval = approve(context, op);
       const execution = execute(context, op);
       return <article className="operation card" key={op.id} data-testid="operation"><h3>{names[op.action]}</h3><p>{operationEffect(op, data.decimals)}</p><code title={op.id}>{op.id}</code><p>{op.approvals}/{data.threshold} aprobaciones{op.effectiveApprovals !== undefined && op.effectiveApprovals !== op.approvals ? ` · ${op.effectiveApprovals} con cuota vigente` : ''} · vence {date(op.expiresAt)} · {operationCauses(data, op)}</p><p>Tu aprobación: {enabled ? op.approved ? 'registrada' : 'sin registrar' : 'conectá una cuenta para consultarla'}.</p>
@@ -125,6 +83,6 @@ export function Membership({ data, send, enabled, busy, detailId, creationOnly =
         <button disabled={disabled || !execution.allowed} onClick={() => void act(op, 'execute')}>Ejecutar acción aprobada</button>
       </article>;
     })}
-    <p className="note">El umbral autoriza el efecto descrito; la ejecución revalida fondos, membresía y permisos. Puede revertir aunque ya reúna aprobaciones.</p></>}</>
+    <p className="note">El umbral autoriza el efecto descrito; la ejecución revalida fondos, membresía y permisos. Puede revertir aunque ya reúna aprobaciones.</p></>
   </section>;
 }

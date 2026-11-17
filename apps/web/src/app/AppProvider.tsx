@@ -1,5 +1,6 @@
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ProposalEntry } from '../features/voting/proposal';
+import type { BindingDraft } from '../features/binding/bindingDraft';
 import type { Address } from 'viem';
 import { InvalidSnapshotError, RefreshQueue } from '../lib/snapshotStore';
 import { client, loadSnapshot, manifest, type Snapshot } from '../lib/chain';
@@ -8,9 +9,11 @@ import { transact, txError, type Provider, type Send, type TxState } from '../li
 export interface FlowDraft { amount: string; recipient?: string; category?: string; reviewed?: boolean; allowance?: bigint; review?: { block: bigint; balance?: bigint; remaining?: bigint; limit?: bigint; expiresAt?: bigint }; done?: boolean }
 interface AppState {
   proposalEntries: ProposalEntry[]; rememberProposal: (entry: ProposalEntry) => void;
+  bindingDrafts: Record<string, BindingDraft>; setBindingDraft: (key: string, draft: BindingDraft) => void;
   flows: Record<string, FlowDraft>; setFlow: (id: string, draft: FlowDraft) => void; identity: number; isCurrent: (id: number) => boolean;
   lastRead?: number; data?: Snapshot; account?: Address; network?: number; error: string; walletError: string;
   tx: TxState; refreshing: boolean; busy: boolean; enabled: boolean;
+  reconcileTx: (previous: TxState, result: TxState) => void;
   refresh: (replace?: boolean) => Promise<void>; connect: () => void; send: Send;
   switchNetwork: () => Promise<void>; switchingNetwork: boolean;
 }
@@ -24,6 +27,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [proposalEntries, setProposalEntries] = useState<ProposalEntry[]>([]);
   const rememberProposal = useCallback((entry: ProposalEntry) => setProposalEntries(old => old.some(e => e.hash === entry.hash && e.consultationId === entry.consultationId) ? old : [...old, entry]), []);
   const [flows, setFlows] = useState<Record<string, FlowDraft>>({});
+  const [bindingDrafts, setBindingDrafts] = useState<Record<string, BindingDraft>>({});
+  const setBindingDraft = useCallback((key: string, draft: BindingDraft) => setBindingDrafts(current => ({ ...current, [key]: draft })), []);
+  const bindingInFlight = Object.values(bindingDrafts).some(({ submission }) =>
+    !!submission && (!!submission.tx.uncertain || ['validating', 'signing', 'pending'].includes(submission.tx.status)));
+  useEffect(() => {
+    if (!bindingInFlight) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [bindingInFlight]);
   const identityRef = useRef(0);
   const [identity, setIdentity] = useState(0);
   const invalidateFlows = (clear = true) => { setFlows(current => clear ? {} : Object.fromEntries(Object.entries(current).map(([id, draft]) => [id, { ...draft, reviewed: false, allowance: undefined }]))); setIdentity(++identityRef.current); };
@@ -39,6 +52,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [switchingNetwork, setSwitchingNetwork] = useState(false);
   const switching = useRef(false);
   const [tx, setTx] = useState<TxState>({ status: 'idle', message: '' });
+  const reconcileTx = useCallback((previous: TxState, result: TxState) =>
+    setTx(current => current === previous ? { ...current, ...result } : current), []);
   const [refreshing, setRefreshing] = useState(false);
   const [settling, setSettling] = useState(false);
   const generation = useRef(0);
@@ -103,7 +118,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const enabled = !!account && network === client.chain.id && !!data && !error;
   const refreshLatest = useRef(refresh);
   refreshLatest.current = refresh;
-  const send: Send = async (name, fn, args = [], task = `${name} · ${fn}`) => {
+  const send: Send = async (name, fn, args = [], task = `${name} · ${fn}`, observe) => {
     if (!window.ethereum || !account || sending.current) return false;
     if (identity !== identityRef.current) {
       setTx({ status: 'error', task, account, message: 'La identidad de esta preparación cambió. Revisá nuevamente la acción con la cuenta y lectura actuales.' });
@@ -121,7 +136,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setTx({ status: 'error', task, account, message: 'La cuenta, red o lectura cambió durante la preparación. Actualizá el estado y revisá nuevamente la acción.' });
         return false;
       }
-      const success = await transact(window.ethereum, account, name, fn, args, state => setTx({ ...state, task, account })); await refreshLatest.current(true); return success; }
+      const success = await transact(window.ethereum, account, name, fn, args, state => {
+        const next = { ...state, task, account };
+        setTx(next);
+        observe?.(next);
+      });
+      await refreshLatest.current(true);
+      return success;
+    }
     finally { sending.current = false; setSettling(false); }
   };
   const connect = () => window.ethereum ? void syncWallet(window.ethereum, true) : setWalletError('No se detectó wallet EIP-1193. Instalá una wallet y configurá el RPC local.');
@@ -161,5 +183,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setSwitchingNetwork(false);
     }
   };
-  return <Context value={{ proposalEntries, rememberProposal, flows, setFlow: (id, draft) => { if (identity === identityRef.current) setFlows(current => ({ ...current, [id]: draft })); }, isCurrent: id => id === identityRef.current, identity, lastRead: dataWallet === walletKey ? lastRead : undefined, data, account, network, error, walletError, tx, refreshing, busy, enabled, refresh, connect, switchNetwork, switchingNetwork, send }}>{children}</Context>;
+  return <Context value={{ proposalEntries, rememberProposal, bindingDrafts, setBindingDraft, flows, setFlow: (id, draft) => { if (identity === identityRef.current) setFlows(current => ({ ...current, [id]: draft })); }, isCurrent: id => id === identityRef.current, identity, lastRead: dataWallet === walletKey ? lastRead : undefined, data, account, network, error, walletError, tx, reconcileTx, refreshing, busy, enabled, refresh, connect, switchNetwork, switchingNetwork, send }}>{children}</Context>;
 }

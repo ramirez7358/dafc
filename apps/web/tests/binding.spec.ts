@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { createPublicClient, http, type Hex } from 'viem';
 import manifest from '../../../deployments/localhost.json' with { type: 'json' };
 import { contracts, type ContractName } from '../src/lib/chain';
@@ -12,6 +13,177 @@ const read = <T>(name: ContractName, fn: string, args: unknown[] = []) => {
   return client.readContract({ address: c.address, abi: c.abi, functionName: fn, args }) as Promise<T>;
 };
 const revision = (id: bigint) => read<{ state: number; digest: Hex; councilClosesAt: bigint; membersClosesAt: bigint; quorum: bigint; electorate: bigint }>('ClubBindingProposals', 'getRevision', [id]);
+const nextRevision = () => read<bigint>('ClubBindingProposals', 'nextRevisionId');
+
+test('Asistente de gasto: permisos, edición, bytes exactos, confirmación y resultado móvil', async ({ page }) => {
+  const snapshot = await rpc('evm_snapshot');
+  try {
+    const next = await nextRevision();
+    let writes = 0;
+    page.on('request', request => { if (request.postData()?.includes('eth_sendTransaction')) writes++; });
+    const btn = (name: string) => page.getByRole('button', { name, exact: true });
+    const accept = page.getByRole('checkbox', { name: /Confirmo que revisé/ });
+    const title = page.getByLabel('Título', { exact: true });
+    const amount = page.getByLabel(/Importe \(MOCK\)/);
+    const recipient = page.getByLabel('Destinatario del pago', { exact: true });
+    const recipientText = manifest.accounts.beneficiario.toLowerCase();
+    const progress = page.getByRole('list', { name: 'Progreso de la propuesta' });
+    await page.setViewportSize({ width: 320, height: 844 });
+    await wallet(page);
+    await page.goto('/decisiones/nueva/vinculante');
+    await expect(btn('Siguiente')).toBeDisabled();
+    await expect(page.getByRole('radio')).toHaveCount(0);
+    await choose(page, 0);
+    await go(page, '/decisiones');
+    await btn('Nueva decisión').click();
+    const dialog = page.getByRole('dialog', { name: 'Nueva decisión' });
+    await dialog.getByRole('radio', { name: /Propuesta vinculante de gasto/ }).check();
+    await dialog.getByRole('button', { name: 'Continuar' }).click();
+    await expect(progress.locator('[aria-current=step]')).toHaveText('1Tipo de propuesta');
+    await expect(page.getByRole('radio', { name: /^Gasto/ })).toBeChecked();
+    await btn('Siguiente').click();
+    await btn('Siguiente').click();
+    await expect(title).toHaveAttribute('aria-invalid', 'true');
+    await expect(title).toBeFocused();
+    await title.fill('Redes y fijaciones');
+    await page.getByLabel('Categoría presupuestaria').selectOption(manifest.categories.Cancha);
+    await recipient.fill('0x123');
+    await amount.fill('1.0000001');
+    await page.getByLabel('Motivación', { exact: true }).fill('Primer párrafo.\n\n  Segundo párrafo.');
+    await page.getByLabel('Destino de los fondos', { exact: true }).fill('Redes para la cancha.');
+    await page.getByLabel('Resultado esperado', { exact: true }).fill('Cancha equipada.');
+    await btn('Siguiente').click();
+    await expect(recipient).toHaveAttribute('aria-invalid', 'true');
+    await expect(amount).toHaveAttribute('aria-invalid', 'true');
+    await recipient.fill(recipientText);
+    await amount.fill('9007199254.740993');
+    await btn('Anterior').click();
+    await expect(page.getByRole('radio', { name: /^Gasto/ })).toBeChecked();
+    await btn('Siguiente').click();
+    await expect(amount).toHaveValue('9007199254.740993');
+    await page.getByRole('link', { name: 'Volver a decisiones' }).click();
+    await page.goBack();
+    await expect(title).toHaveValue('Redes y fijaciones');
+    await btn('Siguiente').click();
+    const review = page.getByRole('region', { name: 'Revisión del borrador' });
+    await expect(review).toContainText('9.007.199.254,740993 MOCK');
+    await expect(review).toContainText('9007199254740993 unidades mínimas');
+    await expect(review).toContainText(recipientText);
+    await expect(review.getByRole('button', { name: `Copiar dirección ${recipientText}` })).toBeVisible();
+    await review.getByText('Detalle técnico (bytes y hash)', { exact: true }).click();
+    const technical = page.locator('.binding-technical');
+    const firstHash = await technical.getByText(/^0x[\da-f]{64}$/).first().textContent();
+    await btn('Editar').click();
+    await expect(amount).toHaveValue('9007199254.740993');
+    await title.fill('Redes y fijaciones — revisión final');
+    await expect(btn('Abrir propuesta')).toHaveCount(0);
+    await btn('Siguiente').click();
+    await review.getByText('Detalle técnico (bytes y hash)', { exact: true }).click();
+    const downloaded = page.waitForEvent('download');
+    await btn('Descargar bytes revisados').click();
+    const bytes = await readFile((await (await downloaded).path())!);
+    expect(bytes.toString()).toBe('# Redes y fijaciones — revisión final\n\n## Motivación\nPrimer párrafo.\n\n  Segundo párrafo.\n\n## Destino de los fondos\nRedes para la cancha.\n\n## Resultado esperado\nCancha equipada.\n');
+    const digest = '0x' + createHash('sha256').update(bytes).digest('hex');
+    await expect(technical).toContainText(digest);
+    expect(digest).not.toBe(firstHash);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await btn('Siguiente').click();
+    await expect(btn('Abrir propuesta')).toBeDisabled();
+    expect(writes).toBe(0);
+    await accept.check();
+    await page.evaluate(() => (window as unknown as { walletTest: { reject(): void } }).walletTest.reject());
+    await btn('Abrir propuesta').click();
+    await expect(page.locator('.binding-surface [role=alert]')).toContainText('Transacción rechazada');
+    await expect(accept).not.toBeChecked();
+    expect(await nextRevision()).toBe(next);
+
+    await accept.check();
+    await page.evaluate(() => (window as unknown as { walletTest: { lowGas(): void } }).walletTest.lowGas());
+    await btn('Abrir propuesta').click();
+    await expect(page.locator('.binding-surface [role=alert]')).toContainText('Transacción revertida en Anvil');
+    expect(await nextRevision()).toBe(next);
+
+    await rpc('evm_setAutomine', [false]);
+    await accept.check();
+    await btn('Abrir propuesta').click();
+    await expect(page.locator('.binding-surface [role=status]')).toContainText('pendiente de confirmación');
+    await expect(btn('Anterior')).toBeDisabled();
+    await expect(btn('Abrir propuesta')).toBeDisabled();
+    await expect(page.getByRole('heading', { name: '¡Propuesta creada!' })).toHaveCount(0);
+    await rpc('evm_mine');
+    await expect(page.getByRole('heading', { name: '¡Propuesta creada!' })).toBeVisible();
+    await expect(page.getByText('Consejo', { exact: true }).last()).toBeVisible();
+    const receiptRevision = await read<{ digest: Hex; proposalId: bigint; payment: { amount: bigint; recipient: string } }>('ClubBindingProposals', 'getRevision', [next]);
+    expect(receiptRevision.digest).toBe(digest);
+    expect(receiptRevision.payment.amount).toBe(9007199254740993n);
+    expect(receiptRevision.payment.recipient.toLowerCase()).toBe(recipientText);
+    expect(await nextRevision()).toBe(next + 1n);
+    expect(writes).toBe(2);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: 'test-results/binding-wizard-mobile.png', fullPage: true });
+    await page.getByRole('link', { name: 'Ver propuesta', exact: true }).click();
+    await expect(page).toHaveURL(`/propuestas/${receiptRevision.proposalId}`);
+    await expect(page.getByTestId('binding-state')).toHaveText('Consejo');
+  } finally {
+    await rpc('evm_setAutomine', [true]);
+    await rpc('evm_revert', [snapshot]);
+  }
+});
+
+test('Una respuesta perdida de la wallet se reconcilia antes de permitir otra apertura', async ({ page }) => {
+  const snapshot = await rpc('evm_snapshot');
+  try {
+    const id = await nextRevision();
+    const btn = (name: string) => page.getByRole('button', { name, exact: true });
+    const accept = page.getByRole('checkbox', { name: /Confirmo que revisé/ });
+    await wallet(page);
+    await page.goto('/decisiones/nueva/vinculante?tipo=gasto');
+    await choose(page, 0);
+    async function prepare(title: string) {
+      await btn('Siguiente').click();
+      await page.getByLabel('Título', { exact: true }).fill(title);
+      await page.getByLabel('Categoría presupuestaria').selectOption(manifest.categories.Cancha);
+      await page.getByLabel('Destinatario del pago').fill(manifest.accounts.beneficiario);
+      await page.getByLabel(/Importe \(MOCK\)/).fill('1');
+      for (const label of ['Motivación', 'Destino de los fondos', 'Resultado esperado']) await page.getByLabel(label, { exact: true }).fill('Texto público.');
+      await btn('Siguiente').click();
+      await btn('Siguiente').click();
+      await accept.check();
+    }
+    await prepare('Primera revisión');
+    await rpc('evm_setAutomine', [false]);
+    await page.evaluate(() => (window as unknown as { walletTest: { loseSendResponse(): void } }).walletTest.loseSendResponse());
+    await btn('Abrir propuesta').click();
+    await expect(page.locator('.binding-surface [role=alert]')).toContainText('La apertura queda bloqueada');
+    await expect(btn('Abrir propuesta')).toBeDisabled();
+    await expect(accept).toBeDisabled();
+    await page.getByRole('link', { name: 'Volver a decisiones' }).click();
+    await page.goBack();
+    await expect(btn('Abrir propuesta')).toBeDisabled();
+    await rpc('evm_setAutomine', [true]);
+    await rpc('evm_mine');
+    await btn('Verificar resultado').click();
+    await expect(page.getByRole('heading', { name: '¡Propuesta creada!' })).toBeVisible();
+    expect(await nextRevision()).toBe(id + 1n);
+    await page.getByRole('link', { name: 'Ver propuesta', exact: true }).click();
+    await expect(page.getByTestId('transaction')).toContainText('Apertura verificada en Anvil.');
+    await expect(page.getByRole('link', { name: 'Preparar nueva revisión' })).toHaveCount(0);
+    await btn('Cancelar revisión').click();
+    await confirmed(page);
+    await page.getByRole('link', { name: 'Preparar nueva revisión' }).click();
+    await prepare('Segunda revisión');
+    await btn('Abrir propuesta').click();
+    await expect(page.getByRole('heading', { name: '¡Revisión creada!' })).toBeVisible();
+    const initial = await read<{ proposalId: bigint; state: number }>('ClubBindingProposals', 'getRevision', [id]);
+    const after = await read<{ proposalId: bigint; state: number }>('ClubBindingProposals', 'getRevision', [id + 1n]);
+    expect(after.proposalId).toBe(initial.proposalId);
+    expect(initial.state).toBe(5);
+    expect(after.state).toBe(1);
+  } finally {
+    await rpc('evm_setAutomine', [true]);
+    await rpc('evm_revert', [snapshot]);
+  }
+});
 
 test('Propuestas vinculantes: bytes exactos, aprobación, pago y mayoría sin quórum', async ({ page }) => {
   const snapshot = await rpc('evm_snapshot');
@@ -39,17 +211,30 @@ test('Propuestas vinculantes: bytes exactos, aprobación, pago y mayoría sin qu
     await choose(page, 0);
     for (const id of [1n, 2n]) {
       await go(page, '/propuestas');
-      await page.getByLabel('Markdown del borrador').fill(markdown);
-      await page.getByLabel('Categoría del pago').selectOption(category);
+      await page.getByRole('link', { name: 'Nueva propuesta vinculante' }).click();
+      if (id === 2n) {
+        await page.getByRole('link', { name: 'Crear otra propuesta' }).click();
+      }
+      await page.getByRole('radio', { name: /^Gasto/ }).check();
+      await button('Siguiente').click();
+      await page.getByLabel('Título', { exact: true }).fill('Redes para cancha');
+      await page.getByLabel('Categoría presupuestaria').selectOption(category);
       await page.getByLabel('Destinatario del pago').fill(recipient);
-      await page.getByLabel('Importe mock').fill('1');
-      await button('Revisar bytes y pago').click();
+      await page.getByLabel(/Importe \(MOCK\)/).fill('1');
+      await page.getByLabel('Motivación', { exact: true }).fill('Reemplazar redes.');
+      await page.getByLabel('Destino de los fondos', { exact: true }).fill('Una red mock.');
+      await page.getByLabel('Resultado esperado', { exact: true }).fill('Cancha equipada.');
+      await button('Siguiente').click();
       const review = page.getByRole('region', { name: 'Revisión del borrador' });
       await expect(review).toContainText('1000000 unidades mínimas');
       await expect(review).toContainText(recipient);
       expect((await revision(id)).state).toBe(0);
-      await send('Congelar y abrir consejo');
-      await page.getByRole('link', { name: `Propuesta #${id}`, exact: true }).click();
+      await button('Siguiente').click();
+      await page.getByRole('checkbox', { name: /Confirmo que revisé/ }).check();
+      await button('Abrir propuesta').click();
+      await expect(page.getByRole('heading', { name: '¡Propuesta creada!' })).toBeVisible();
+      await page.getByRole('link', { name: 'Ver propuesta', exact: true }).click();
+      await expect(page).toHaveURL(`/propuestas/${id}`);
       if (id === 1n) {
         await go(page, '/');
         await expect(page.getByTestId('personal-tasks').locator('a[href="/propuestas/1"]')).toContainText('Revisar y votar');

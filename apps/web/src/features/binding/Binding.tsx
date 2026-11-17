@@ -3,16 +3,15 @@ import { toHex } from 'viem';
 import { bindingDraft, bindingVote } from '../../lib/capabilities';
 import { useApp } from '../../app/AppProvider';
 import { Link } from '../../app/router';
-import { address, amount, date, format } from '../../lib/amounts';
+import { date, format } from '../../lib/amounts';
 import { contracts, manifest, same, validateDeployment, type BindingRevision, type Snapshot } from '../../lib/chain';
 import { checkWallet } from '../../lib/transactions';
-import { ActionForm, Field, value } from '../../lib/ui';
 import { publicationWindow } from '../voting/markdown';
 import { MarkdownSheet } from '../voting/ProposalSheet';
-import { bindingBytes, bindingMarkdown, bindingPublicationMessage, bindingPublishPath, fetchBindingContent, rawCid, verifyBindingBytes } from './bindingContent';
+import { bindingBytes, bindingPublicationMessage, bindingPublishPath, fetchBindingContent, rawCid, verifyBindingBytes } from './bindingContent';
 
-const states = ['Desconocida', 'Consejo', 'Publicación', 'Votación de socios', 'Rechazada', 'Cancelada', 'Sin quórum', 'Aprobada', 'Ejecutada', 'Vencida'];
-const template = '# Título\n\n## Motivación\n\n## Destino de los fondos\n\n## Resultado esperado\n';
+import { bindingStates as states, canReviseBinding } from './bindingDraft';
+
 type Content = Awaited<ReturnType<typeof bindingBytes>>;
 type Payment = BindingRevision['payment'];
 
@@ -23,72 +22,6 @@ function PaymentSummary({ data, payment }: { data: Snapshot; payment: Payment })
     <p>Destinatario <code>{payment.recipient}</code></p>
     <p>Importe {format(payment.amount, data.decimals)} {data.tokenSymbol} ({String(payment.amount)} unidades mínimas)</p>
   </>;
-}
-
-function Draft({ data, proposalId = 0n }: { data: Snapshot; proposalId?: bigint }) {
-  const app = useApp();
-  const [review, setReview] = useState<{ content: Content; payment: Payment }>();
-  const [finished, setFinished] = useState<Content>();
-  const [working, setWorking] = useState(false);
-  const preparing = useRef(false);
-  const current = data.members.filter(m => m.council && (m.status === 1 || m.status === 2));
-  const allowed = app.enabled && !working && bindingDraft(app).allowed;
-  function download(content: Content) {
-    const url = URL.createObjectURL(new Blob([content.bytes], { type: 'text/markdown' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `dafc-${content.digest.slice(2)}.md`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-  return <div className="card">
-    {finished && <p role="status">Revisión congelada. Conservá la copia exacta para compartirla y publicarla tras el consejo. <button type="button" onClick={() => download(finished)}>Descargar bytes congelados</button></p>}
-    {!current.some(m => same(m.address, app.account)) ? <p>El borrador se prepara con una wallet de consejero al día o en gracia.</p> : <>
-      {current.length < 2 && <p>Hacen falta dos consejeros habilitados para congelar una revisión.</p>}
-      <div hidden={!!review}>
-        <ActionForm title={proposalId ? 'Preparar nueva revisión' : 'Preparar propuesta vinculante'} submit="Revisar bytes y pago" disabled={!allowed}
-          onSubmit={async form => {
-            const markdown = value(form, 'markdown');
-            if (!/^# \S/m.test(markdown)) throw Error('Incluí un título Markdown con #.');
-            const recipient = address(value(form, 'recipient'));
-            if (same(recipient, contracts.ClubTreasury.address)) throw Error('Elegí un destinatario distinto de Tesorería.');
-            const category = data.treasury.budgets.find(b => b.id === value(form, 'category'));
-            if (!category) throw Error('Elegí una categoría existente.');
-            const payment = { category: category.id, recipient, amount: amount(value(form, 'amount'), data.decimals) };
-            if (preparing.current) return;
-            preparing.current = true;
-            setWorking(true);
-            try { setReview({ content: await bindingMarkdown(markdown), payment }); }
-            finally { preparing.current = false; setWorking(false); }
-          }}>
-          <p>Usá contenido publicable, sin datos personales, sensibles ni de menores. El borrador dura mientras esta pantalla siga abierta.</p>
-          <label>Markdown del borrador<textarea name="markdown" required rows={10} defaultValue={template} /></label>
-          <label>Categoría del pago<select name="category" required>{data.treasury.budgets.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-          <Field name="recipient" label="Destinatario del pago" />
-          <Field name="amount" label="Importe mock" />
-        </ActionForm>
-      </div>
-      {review && <section aria-label="Revisión del borrador">
-        <h3>Revisión del borrador</h3>
-        <PaymentSummary data={data} payment={review.payment} />
-        <p>{review.content.bytes.length} bytes UTF-8 · SHA-256 <code>{review.content.digest}</code></p>
-        <MarkdownSheet text={review.content.markdown} />
-        <details><summary>Ver Markdown exacto</summary><pre>{review.content.markdown}</pre></details>
-        <button type="button" className="secondary" onClick={() => download(review.content)}>Descargar bytes revisados</button>
-        <button type="button" className="secondary" disabled={working || app.busy} onClick={() => setReview(undefined)}>Volver a editar</button>
-        <button type="button" disabled={!allowed} onClick={async () => {
-          setWorking(true);
-          try {
-            if (await app.send('ClubBindingProposals', 'openCouncil', [proposalId, review.content.digest, review.payment], 'Congelar revisión')) {
-              download(review.content);
-              setFinished(review.content);
-              setReview(undefined);
-            }
-          } finally { setWorking(false); }
-        }}>Congelar y abrir consejo</button>
-      </section>}
-    </>}
-  </div>;
 }
 
 function Revision({ r, data, windowSeconds }: { r: BindingRevision; data: Snapshot; windowSeconds: bigint }) {
@@ -211,10 +144,11 @@ function Revision({ r, data, windowSeconds }: { r: BindingRevision; data: Snapsh
   </article>;
 }
 
-export function Binding({ data, proposalId, creationOnly = false }: { data: Snapshot; proposalId?: bigint; creationOnly?: boolean }) {
+export function Binding({ data, proposalId }: { data: Snapshot; proposalId?: bigint }) {
+  const app = useApp();
+  const capability = bindingDraft({ ...app, busy: false });
   const binding = data.binding;
   if (!binding) return <p>Las propuestas vinculantes requieren un despliegue con manifiesto 5.</p>;
-  if (creationOnly) return <div className="binding-proposals"><Draft data={data} /></div>;
   if (proposalId) {
     const revisions = binding.revisions.filter(r => r.proposalId === proposalId).reverse();
     if (!revisions.length) return <><Link href="/propuestas">Volver a propuestas</Link><p>Propuesta inexistente en esta instancia.</p></>;
@@ -222,14 +156,16 @@ export function Binding({ data, proposalId, creationOnly = false }: { data: Snap
       <Link href="/propuestas">Volver a propuestas</Link>
       <h2>Propuesta #{String(proposalId)}</h2>
       {revisions.map(r => <Revision key={String(r.id)} r={r} data={data} windowSeconds={binding.window} />)}
-      {[4, 5, 6, 8, 9].includes(revisions[0].state) && <Draft data={data} proposalId={proposalId} />}
+      {canReviseBinding(revisions[0]) && capability.allowed && <Link className="binding-action" href={`/propuestas/${proposalId}/nueva-revision?desde=${revisions[0].id}`}>Preparar nueva revisión</Link>}
     </div>;
   }
   const proposals = [...new Map(binding.revisions.map(r => [r.proposalId, r])).values()].reverse();
   return <div className="binding-proposals">
     <h2>Propuestas vinculantes</h2>
     <p>El consejo revisa primero. Después, el padrón de socios vota con quórum. Una aprobación habilita un único pago mock explícito. Las consultas siguen siendo orientativas.</p>
-    <Draft data={data} />
+    {capability.allowed
+      ? <Link className="binding-action primary" href="/decisiones/nueva/vinculante">Nueva propuesta vinculante</Link>
+      : <p className="note">{capability.reason}</p>}
     <section className="card"><h2>Propuestas de esta instancia</h2>
       {proposals.length ? <ul>{proposals.map(r => <li key={String(r.proposalId)}>
         <Link href={`/propuestas/${r.proposalId}`}>Propuesta #{String(r.proposalId)}</Link> · revisión #{String(r.id)} · {states[r.state]}

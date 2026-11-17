@@ -51,13 +51,67 @@ test('Modal por teclado, flujos específicos y permisos al cambiar wallet o red'
   await expect(page.getByRole('button', { name: 'Proponer acción', exact: true })).toBeDisabled();
   await page.goto('/decisiones/nueva/vinculante');
   await choose(page, 0);
-  await expect(page.getByRole('button', { name: 'Revisar bytes y pago', exact: true })).toBeEnabled();
+  await page.getByRole('radio', { name: /^Gasto/ }).check();
+  await expect(page.getByRole('button', { name: 'Siguiente', exact: true })).toBeEnabled();
   await page.evaluate(() => (window as unknown as { walletTest: { chain(value: string): void } }).walletTest.chain('0x1'));
-  await expect(page.getByRole('button', { name: 'Revisar bytes y pago', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Siguiente', exact: true })).toBeDisabled();
   await page.goto('/decisiones/nueva/consulta');
   await choose(page, 0);
   await expect(page.getByRole('button', { name: 'Publicar ficha en IPFS', exact: true })).toBeEnabled();
   await expect(page.getByTestId('consultation-summary')).toHaveCount(0);
+});
+
+test('La propuesta administrativa muestra solo los campos de cada acción', async ({ page }) => {
+  await wallet(page);
+  await page.goto('/decisiones/nueva/administrativa?accion=proposeReallocateBudget');
+  await choose(page, 0);
+  const action = page.getByRole('combobox', { name: 'Acción a proponer' });
+  await expect(action).toHaveValue('proposeReallocateBudget');
+  const approval = page.getByRole('complementary', { name: 'Aprobación del consejo' });
+  await expect(approval).toContainText(/2 de 3\s+aprobaciones requeridas/);
+  await expect(page.getByText('Presentar una propuesta cuenta como 0 aprobaciones.')).toBeVisible();
+
+  const examples = [
+    ['proposeAllocateBudget', 'Asignar presupuesto', 'Presupuestos', ['Categoría', 'Importe']],
+    ['proposeReleaseBudget', 'Liberar presupuesto', 'Presupuestos', ['Categoría', 'Importe']],
+    ['proposeReallocateBudget', 'Reasignar presupuesto', 'Presupuestos', ['Categoría de origen', 'Categoría destino', 'Importe']],
+    ['proposeRecognizeSurplus', 'Reconocer excedente', 'Presupuestos', ['Importe']],
+    ['proposeCreateCategory', 'Crear categoría', 'Presupuestos', ['Etiqueta genérica de categoría']],
+    ['proposeRevokeDelegate', 'Revocar delegación', 'Permisos', ['Categoría', 'Cuenta delegada']],
+    ['proposeGrantDelegate', 'Otorgar delegación', 'Permisos', ['Categoría', 'Cuenta delegada', 'Límite por operación', 'Vencimiento (hora local)']],
+    ['proposeRemoveMember', 'Dar de baja socio', 'Membresía y consejo', ['Cuenta de la acción']],
+    ['proposeReplaceCouncil', 'Reemplazar consejero', 'Membresía y consejo', ['Cuenta del consejero actual', 'Cuenta del nuevo consejero']],
+    ['proposeSetThreshold', 'Cambiar umbral', 'Membresía y consejo', ['Umbral solicitado']],
+    ['proposeCreateProject', 'Crear campaña', 'Campañas', ['Beneficiario fijo', 'Meta exacta', 'Vencimiento (hora local)']],
+    ['proposeSetTreasuryPaused', 'Pausa de tesorería', 'Pausas', ['Estado solicitado']],
+    ['proposeSetProjectsPaused', 'Pausa de campañas', 'Pausas', ['Estado solicitado']],
+  ] as const;
+  for (const [method, name, group, labels] of examples) {
+    await action.selectOption(method);
+    const form = page.getByRole('form', { name, exact: true });
+    await expect(page.locator('.proposal-card-heading')).toContainText(group);
+    await expect(form.locator('input, select')).toHaveCount(labels.length);
+    for (const label of labels) await expect(form.getByLabel(label, { exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Proponer acción' })).toBeEnabled();
+  }
+
+  await action.selectOption('proposeReallocateBudget');
+  await page.setViewportSize({ width: 1920, height: 947 });
+  const grid = page.locator('.administrative-proposal');
+  const edges = await grid.evaluate(element => {
+    const main = element.closest('main')!.getBoundingClientRect();
+    const form = element.firstElementChild!.getBoundingClientRect();
+    const approval = element.lastElementChild!.getBoundingClientRect();
+    return { left: form.left - main.left, right: main.right - approval.right, top: form.top - approval.top };
+  });
+  expect(edges.left).toBeCloseTo(0);
+  expect(edges.right).toBeCloseTo(0);
+  expect(edges.top).toBeCloseTo(0);
+  await page.screenshot({ path: 'test-results/administrative-proposal-desktop.png', fullPage: true });
+  await action.selectOption('proposeCreateProject');
+  await page.setViewportSize({ width: 320, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/administrative-proposal-mobile.png', fullPage: true });
 });
 
 test('Móvil sin desborde, ayuda secundaria y pago delegado en Tesorería', async ({ page }) => {

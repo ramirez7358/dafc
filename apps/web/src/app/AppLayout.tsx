@@ -8,6 +8,7 @@ import { useApp } from './AppProvider';
 import { Link, resolveRoute, screens, useRouter } from './router';
 import { navigation } from '../lib/navigation';
 import { RoutePage } from '../pages/RoutePage';
+import { bindingOpenTask } from '../features/binding/bindingDraft';
 
 const screenIcons = {
   '/': House,
@@ -34,9 +35,12 @@ export function AppLayout() {
   const [detail, setDetail] = useState<typeof tx>();
   const [dismissed, setDismissed] = useState<typeof tx>();
   const statusTarget = route.path === '/tesoreria' ? depositStatusTarget : null;
+  const bindingCreation = route.kind === 'bindingRevision'
+    || (route.kind === 'creation' && route.creationType === 'vinculante')
+    || (route.path === '/decisiones' && new URL(url, window.location.origin).searchParams.get('tipo') === 'vinculante');
   useEffect(() => {
     const id = 'transaction';
-    if (tx.status === 'idle' || dismissed === tx) {
+    if (tx.status === 'idle' || dismissed === tx || (bindingCreation && tx.task === bindingOpenTask)) {
       toast.dismiss(id);
       return;
     }
@@ -61,7 +65,7 @@ export function AppLayout() {
         },
       } : undefined,
     });
-  }, [tx, busy, dismissed, statusTarget]);
+  }, [tx, busy, dismissed, statusTarget, bindingCreation]);
   const transactionStatus = <Toaster className="transaction-toast" position="bottom-right" richColors visibleToasts={1}
     style={{ '--width': '400px' } as CSSProperties}
     containerAriaLabel="Avisos de transacciones" toastOptions={{ closeButtonAriaLabel: 'Cerrar aviso' }} />;
@@ -100,7 +104,7 @@ export function AppLayout() {
         <div className="navigation-links">{nav.transparency.map(navigationLink)}</div>
       </details>}
     </nav><main id="contenido" className="route-main" tabIndex={-1}>
-      <h1 ref={title} tabIndex={-1} className={route.kind === 'screen' || route.kind === 'creation' ? 'route-title-hidden' : 'route-title'}>{route.title}</h1>
+      <h1 ref={title} tabIndex={-1} className={route.kind === 'screen' || route.kind === 'creation' || route.kind === 'bindingRevision' ? 'route-title-hidden' : 'route-title'}>{route.title}</h1>
       {walletError && <p role="alert" className="error">{walletError}</p>}
       {!isGuide && account && network !== client.chain.id && <div className="error">
         <p role="alert">Red incorrecta: {network ?? 'desconocida'}. La plataforma usa {client.chain.name} (chainId {client.chain.id}, RPC {manifest.rpcUrl}). La lectura pública continúa; operaciones deshabilitadas.</p>

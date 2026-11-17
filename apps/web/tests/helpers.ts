@@ -9,6 +9,7 @@ export async function wallet(page: Page) {
     let chain = '0x7a69';
     let reject = false;
     let lowGas = false;
+    let loseSendResponse = false;
     let walletReads = 0;
     const listeners: Record<string, ((...args: unknown[]) => void)[]> = {};
     const emit = (name: string, value: unknown) => (listeners[name] ?? []).forEach(fn => fn(value));
@@ -26,6 +27,10 @@ export async function wallet(page: Page) {
         const response = await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
         const body = await response.json();
         if (body.error) throw Object.assign(new Error(body.error.message), body.error);
+        if (method === 'eth_sendTransaction' && loseSendResponse) {
+          loseSendResponse = false;
+          throw Error('Respuesta RPC perdida tras enviar');
+        }
         return body.result;
       },
     };
@@ -33,6 +38,7 @@ export async function wallet(page: Page) {
       account(index: number) { selected = accounts[index]; emit('accountsChanged', [selected]); },
       chain(value: string) { chain = value; emit('chainChanged', chain); },
       reject() { reject = true; }, lowGas() { lowGas = true; },
+      loseSendResponse() { loseSendResponse = true; },
       lifecycle() { return { walletReads, listeners: Object.fromEntries(Object.entries(listeners).map(([name, callbacks]) => [name, callbacks.length])) }; },
     } });
   }, { rpc, accounts });

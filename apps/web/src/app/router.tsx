@@ -45,7 +45,13 @@ export function resolveRoute(url: string) {
   const screen = screens.find(([href]) => href === path);
   if (screen) return { path, title: screen[1], parent: path, kind: 'screen' as const };
   const creation = path.match(/^\/decisiones\/nueva\/(administrativa|consulta|vinculante)$/);
-  if (creation) return { path, title: 'Nueva decisión', parent: '/decisiones', kind: 'creation' as const, creationType: creation[1] };
+  if (creation) return { path, title: creation[1] === 'vinculante' ? 'Nueva propuesta vinculante' : 'Nueva decisión', parent: '/decisiones', kind: 'creation' as const, creationType: creation[1] };
+  const bindingRevision = path.match(/^\/propuestas\/([^/]+)\/nueva-revision$/);
+  if (bindingRevision) {
+    const [, id] = bindingRevision;
+    const valid = /^[1-9]\d{0,77}$/.test(id) && BigInt(id) < 2n ** 256n;
+    return { path, title: valid ? 'Nueva revisión vinculante' : 'Identificador inválido', parent: '/propuestas', kind: valid ? 'bindingRevision' as const : 'invalid' as const, id };
+  }
   const detail = path.match(/^\/(campanas|consultas|propuestas)\/([^/]+)$/) ?? path.match(/^\/(consejo)\/operaciones\/([^/]+)$/);
   if (detail) {
     const [, family, id] = detail;
