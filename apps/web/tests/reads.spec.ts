@@ -69,8 +69,9 @@ test('Incremental equivale a reconstrucción: bloque común, logs acotados y fal
   expect(incremental.events.length).toBe(before.events.length + 1);
   const keys = incremental.events.map((e: { blockNumber: string; transactionHash: string; logIndex: number }) => `${e.blockNumber}:${e.transactionHash}:${e.logIndex}`);
   expect(new Set(keys).size).toBe(keys.length);
-  const logs = used.filter(r => r.method === 'eth_getLogs').map(r => r.params[0] as { fromBlock: string; toBlock: string });
-  expect(logs).toHaveLength(2 * Object.keys(manifest.contracts).length); // Two ranges for 2049 new blocks.
+  const logs = used.filter(r => r.method === 'eth_getLogs').map(r => r.params[0] as { address: string[]; fromBlock: string; toBlock: string });
+  expect(logs).toHaveLength(2); // One multi-contract query per range for 2049 new blocks.
+  for (const range of logs) expect(range.address).toHaveLength(Object.keys(manifest.contracts).length);
   for (const range of logs) { expect(BigInt(range.fromBlock)).toBeGreaterThan(BigInt(before.block)); expect(BigInt(range.toBlock) - BigInt(range.fromBlock)).toBeLessThan(2000n); }
   for (const r of used.filter(r => r.method === 'eth_call' || r.method === 'eth_getCode')) expect(BigInt(r.params[1] as string)).toBe(BigInt(incremental.block));
   await writeFile(`${evidence}snapshot-report.json`, JSON.stringify({ block: incremental.block, events: keys.length, logRanges: logs, commonStateBlock: true, partialFailureRetriedSameRange: true, equalsFullRebuild: true }, null, 2));
@@ -176,6 +177,44 @@ test('Caché deduplica y aísla claves; scheduler agrupa solicitudes y conserva 
     return { deduplicated: first.events.length, other: other.events.length, seen, shared };
   });
   expect(result).toEqual({ deduplicated: 1, other: 0, seen: ['one', 'latest'], shared: true });
+});
+
+test('Lectura Sepolia reintenta encabezados transitorios y propaga fallas persistentes', async ({ page }) => {
+  test.skip(!!process.env.DAFC_READS_BASELINE);
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    // @ts-expect-error Vite source module.
+    const { retryTransientHeaderRead } = await import('/src/lib/snapshotStore.ts');
+    let attempts = 0;
+    const waits: number[] = [];
+    const recovered = await retryTransientHeaderRead(async () => {
+      attempts++;
+      if (attempts === 1) throw Error('RPC error: header not found');
+      return 'snapshot';
+    }, async (milliseconds: number) => { waits.push(milliseconds); });
+    let persistentAttempts = 0;
+    let persistentFailure = false;
+    try {
+      await retryTransientHeaderRead(async () => {
+        persistentAttempts++;
+        throw Error('RPC error: header not found');
+      }, async () => {});
+    } catch (error) {
+      persistentFailure = error instanceof Error && /header not found/i.test(error.message);
+    }
+    let permanentAttempts = 0;
+    try {
+      await retryTransientHeaderRead(async () => {
+        permanentAttempts++;
+        throw Error('Invalid contract configuration');
+      }, async () => {});
+    } catch {}
+    return { recovered, attempts, waits, persistentAttempts, persistentFailure, permanentAttempts };
+  });
+  expect(result).toEqual({
+    recovered: 'snapshot', attempts: 2, waits: [500],
+    persistentAttempts: 3, persistentFailure: true, permanentAttempts: 1,
+  });
 });
 
 test('Lectura tardía de cuenta anterior no se publica; cambios rápidos comparten un solo refresco', async ({ page }) => {

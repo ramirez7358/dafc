@@ -8,6 +8,7 @@ import { membershipFee, pay, propose } from '../../lib/capabilities';
 import { label, same, short, type Snapshot } from '../../lib/chain';
 import { CopyAddress } from './CopyAddress';
 import { MembershipCard } from './MembershipCard';
+import { MockTokenDisplay, MockTokenFaucet } from './MockTokenFaucet';
 import { MemberDirectory } from './MemberDirectory';
 import { currentMember, feeDate, feeState, shortDate, stateTone } from './presentation';
 
@@ -20,6 +21,7 @@ export function MembersPage({ data }: { data: Snapshot }) {
   const app = useApp();
   const member = data.members.find(m => same(m.address, app.account));
   const state = feeState(data, member);
+  const hasCurrentCard = !!(member?.active && member.card?.valid);
   const fee = membershipFee(app);
   const canCreate = !data.monthly && propose(app).allowed;
   const covered = member?.active && member.paidUntil === data.monthly?.end;
@@ -29,6 +31,11 @@ export function MembersPage({ data }: { data: Snapshot }) {
   return <div id="socios" className="members-page">
     <div className="section-head members-heading"><div><p className="eyebrow">Comunidad del club</p><h2>Socios</h2><p>Gestioná las membresías del club, su estado y participación.</p></div><div className="member-heading-actions"><a className="member-link secondary" href="#reglas-membresia" onClick={() => { const panel = document.querySelector<HTMLDetailsElement>('#reglas-membresia details'); if (panel) panel.open = true; }}><BookOpen size={17} aria-hidden="true" />Ver reglas de membresía</a>{canCreate && <Link className="member-link primary" href="/consejo?accion=proposeAddMember">+ Nueva membresía</Link>}</div></div>
     {app.error && <p className="notice" role="status">Datos desactualizados. Las acciones están bloqueadas hasta recuperar la lectura.</p>}
+    {hasCurrentCard && <MembershipCard member={member} data={data} />}
+    <div className="mock-token-tools">
+      <MockTokenFaucet key={app.identity} data={data} />
+      <MockTokenDisplay data={data} />
+    </div>
     <div className="members-metrics" aria-label="Resumen de membresías">
       <div><Users aria-hidden="true" size={22} /><span><strong>{registered.filter(m => currentMember(data, m)).length}</strong><small>Socios activos{data.monthly ? ' · al día o en gracia' : ''}</small></span></div>
       <div><ShieldCheck aria-hidden="true" size={22} /><span><strong>{registered.filter(m => m.council && currentMember(data, m)).length}</strong><small>Consejeros vigentes{data.monthly ? ' · cuota vigente' : ''}</small></span></div>
@@ -41,7 +48,7 @@ export function MembersPage({ data }: { data: Snapshot }) {
           {data.monthly && <dl className="personal-facts"><div><dt>Cuota del mes</dt><dd>{unitFee} <small>· {covered ? 'Cubierta' : 'Pendiente'}</small></dd></div><div><dt>Período actual · UTC</dt><dd>{shortDate(data.monthly.start)} – {shortDate(data.monthly.end - 1n)}</dd></div><div><dt>{member?.active && member.paidUntil ? 'Vencimiento de tu cuota · UTC' : 'Fin del período actual · UTC'}</dt><dd>{shortDate(member?.active && member.paidUntil ? member.paidUntil : data.monthly.end)}</dd></div><div><dt>Días de gracia</dt><dd>{data.monthly.graceDays} días después del vencimiento</dd></div></dl>}
         </div>
         <div className="personal-actions">{data.monthly && <div className={`membership-payment ${covered ? 'covered' : ''}`}><TaskPanel title={covered ? 'Ver cuota cubierta' : member?.active ? 'Pagar cuota' : 'Registrar mi membresía'}><TokenFlow key={`${app.identity}-monthly`} monthly /></TaskPanel>{!covered && !fee.allowed && <p className="note">{fee.reason}</p>}</div>}<CopyAddress address={app.account} /></div>
-        <MembershipCard member={member} data={data} pending={app.tx.status === 'pending' && same(app.tx.account, app.account) && app.tx.task?.startsWith('Pagar cuota mensual')} />
+        {!hasCurrentCard && <MembershipCard member={member} data={data} pending={app.tx.status === 'pending' && same(app.tx.account, app.account) && app.tx.task?.startsWith('Pagar cuota mensual')} />}
         <TaskPanel title="Ver detalle de mi membresía"><dl><dt>Dirección asociada</dt><dd><code>{app.account}</code></dd>{member?.active && member.paidUntil !== undefined && data.monthly && <><dt>Período pagado hasta</dt><dd>{feeDate(member.paidUntil)}</dd><dt>Mora desde</dt><dd>{feeDate(member.paidUntil + BigInt(data.monthly.graceDays) * 86400n)}</dd></>}<dt>Participación y permisos</dt><dd>{member?.council ? propose(app).reason : pay(app).reason}</dd><dt>Registro</dt><dd>Generación {String(member?.generation ?? 0n)} · bloque {String(data.block)}. Baja y reingreso no reactivan permisos anteriores.</dd></dl><Link href="/actividad">Consultar actividad y pagos</Link></TaskPanel>
       </>}
     </article>

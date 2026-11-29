@@ -25,6 +25,67 @@ let snapshot: unknown;
 test.beforeEach(async () => { snapshot = await rpc('evm_snapshot'); });
 test.afterEach(async () => { await rpc('evm_revert', [snapshot]); });
 
+test('Faucet de MOCK obtiene la cantidad indicada en la wallet conectada; MetaMask puede importar el token', async ({ page }) => {
+  const before = await read<bigint>('MockToken', 'balanceOf', [accounts[9]]);
+  await wallet(page); await page.goto('/socios'); await choose(page, 9);
+  const faucet = page.getByTestId('mock-token-faucet');
+  await expect(faucet).not.toHaveAttribute('open', '');
+  await faucet.locator('summary').click();
+  const form = page.getByRole('form', { name: 'Obtener MOCK', exact: true });
+  await expect(faucet).toContainText('no te convierte en socio');
+  await form.getByLabel('Cantidad de MOCK').fill('12.5');
+  const obtainButton = form.getByRole('button', { name: 'Obtener 12.5 MOCK' });
+  await expect(obtainButton).toBeVisible();
+  await obtainButton.click(); await confirmed(page);
+  expect(await read<bigint>('MockToken', 'balanceOf', [accounts[9]])).toBe(before + 12500000n);
+  const display = page.getByTestId('mock-token-display');
+  await display.locator('summary').click();
+  await display.getByRole('button', { name: 'Agregar MOCK a MetaMask' }).click();
+  await expect(display.getByRole('status')).toContainText('MOCK agregado a la wallet');
+  const watchedAssets = await page.evaluate(() =>
+    (window as unknown as { walletTest: { watchedAssets(): { type: string; options: { address: string; symbol: string; decimals: number } }[] } })
+      .walletTest.watchedAssets());
+  expect(watchedAssets).toEqual([{
+    type: 'ERC20', options: { address: manifest.contracts.MockToken.address, symbol: 'MOCK', decimals: 6 },
+  }]);
+});
+
+test('Faucet rechaza cantidades inválidas antes de solicitar una transacción', async ({ page }) => {
+  await wallet(page); await page.goto('/socios'); await choose(page, 9);
+  const faucet = page.getByTestId('mock-token-faucet');
+  await faucet.locator('summary').click();
+  const form = page.getByRole('form', { name: 'Obtener MOCK', exact: true });
+  await form.getByLabel('Cantidad de MOCK').fill('1.0000001');
+  await form.getByRole('button', { name: 'Obtener 1.0000001 MOCK' }).click();
+  await expect(faucet.getByRole('alert')).toContainText('hasta 6 decimales');
+});
+
+test('Faucet usa como destino la wallet conectada al momento de obtener MOCK', async ({ page }) => {
+  const before = await read<bigint>('MockToken', 'balanceOf', [accounts[8]]);
+  await wallet(page); await page.goto('/socios'); await choose(page, 9);
+  const faucet = page.getByTestId('mock-token-faucet');
+  await page.evaluate(() => (window as unknown as { walletTest: { account(index: number): void } }).walletTest.account(8));
+  await expect(page.locator('.account-state')).toHaveAttribute('data-account', accounts[8]);
+  await expect(faucet).toContainText(accounts[8]);
+  await faucet.locator('summary').click();
+  const form = page.getByRole('form', { name: 'Obtener MOCK', exact: true });
+  await form.getByLabel('Cantidad de MOCK').fill('2');
+  await form.getByRole('button', { name: 'Obtener 2 MOCK' }).click(); await confirmed(page);
+  expect(await read<bigint>('MockToken', 'balanceOf', [accounts[8]])).toBe(before + 2000000n);
+});
+
+test('Faucet ofrece importación manual si la wallet no admite wallet_watchAsset', async ({ page }) => {
+  await wallet(page); await page.goto('/socios'); await choose(page, 9);
+  const display = page.getByTestId('mock-token-display');
+  await page.evaluate(() => (window as unknown as { walletTest: { watchAssetUnsupported(): void } }).walletTest.watchAssetUnsupported());
+  await display.locator('summary').click();
+  await display.getByRole('button', { name: 'Agregar MOCK a MetaMask' }).click();
+  await expect(display.getByRole('status')).toContainText('Usá las instrucciones manuales');
+  await display.getByText('Importar token manualmente').click();
+  await expect(display).toContainText(manifest.contracts.MockToken.address);
+  await expect(display).toContainText('decimales: 6');
+});
+
 test('Cuota: ingreso propio sin consejo, autorización exacta y contabilidad única', async ({ page }) => {
   const before = await read<bigint>('ClubTreasury', 'accountedFunds');
   const reserved = await read<bigint>('ClubTreasury', 'totalReserved');
@@ -186,9 +247,13 @@ test('Carnet Soulbound: alta atómica, mora, baja y reingreso sin duplicar ident
   const personal = page.getByTestId('monthly-membership');
   await expect(personal).toContainText('Carnet NFT todavía no emitido');
   await payMembership(page);
-  const card = personal.getByTestId('membership-card');
+  const card = page.getByTestId('membership-card');
   await expect(card).toContainText('Carnet NFT emitido');
   await expect(card).toContainText('Habilitado para integrar nuevos padrones');
+  expect(await card.evaluate(element => {
+    const obtain = document.querySelector('[data-testid="mock-token-faucet"]');
+    return !!obtain && !!(element.compareDocumentPosition(obtain) & Node.DOCUMENT_POSITION_FOLLOWING);
+  })).toBe(true);
   const id = await read<bigint>('ClubMembership', 'memberIdOf', [accounts[6]]);
   const tokenId = await read<bigint>('ClubMembership', 'tokenOf', [id]);
   await expect(card).toContainText(String(tokenId));
@@ -241,7 +306,7 @@ test('Carnet: reversión minada, emisión pendiente y cambio de wallet antes de 
     await rpc('evm_mine'); await rpc('evm_setAutomine', [true]); await confirmed(page);
     await expect(personal.getByTestId('membership-card')).toHaveCount(0);
     await choose(page, 6);
-    await expect(personal.getByTestId('membership-card')).toContainText('Carnet NFT emitido');
+    await expect(page.getByTestId('membership-card')).toContainText('Carnet NFT emitido');
     expect(await read<bigint>('ClubMembership', 'balanceOf', [accounts[6]])).toBe(1n);
   } finally {
     await rpc('evm_setAutomine', [true]); await rpc('evm_mine');

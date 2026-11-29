@@ -1749,3 +1749,114 @@ Pasaron `npm run typecheck`, `npm run build`,
 y simulan la subida y el gateway. Por separado, la subida y descarga con
 Pinata real verificaron el CID y los bytes de dos fixtures públicos de 10
 y 16.384 bytes. [Transporte y límites](11-propuestas-vinculantes.md#publicación-vigente-con-pinata).
+
+## Interfaz contra Sepolia desplegada con Remix
+
+Este modo permite probar el dashboard con contratos de prueba ya desplegados.
+No requiere Foundry, Anvil ni una nueva transacción de despliegue. La
+configuración es independiente del modo local: `npm run dev` sigue usando
+Anvil; `npm run dev:sepolia` selecciona chainId 11155111.
+
+### Preparar Windows
+
+Desde PowerShell en la raíz del repositorio, usando la instalación Node/npm que
+ya tengas:
+
+```powershell
+npm ci --engine-strict=false
+if (-not (Test-Path apps\web\.env.sepolia.local)) { Copy-Item apps\web\.env.sepolia.example apps\web\.env.sepolia.local }
+notepad apps\web\.env.sepolia.local
+npm run dev:sepolia
+```
+
+El proyecto fija Node 24.19.0 y npm 11.17.0 para un entorno reproducible. Si
+usás Node 26 u otra versión fuera de ese pin, `--engine-strict=false` permite
+instalar dependencias, pero no cambia el requisito de compatibilidad. Typecheck
+y build de esta configuración también deben pasar antes de usarla. No hace
+falta WSL ni Foundry para este flujo. Conservá el proceso de Vite abierto y
+visitá `http://127.0.0.1:5173`.
+
+### Direcciones y bloque
+
+Completá las variables vacías en `apps/web/.env.sepolia.local` con direcciones
+de Sepolia:
+
+- `VITE_DAFC_GOVERNANCE`: contrato ClubGovernance de Remix.
+- `VITE_DAFC_REGISTRY`, `VITE_DAFC_MEMBERSHIP` y
+  `VITE_DAFC_ELIGIBILITY`: valores de `registry()`, `membership()` y
+  `eligibility()` en los contratos correspondientes.
+- `VITE_DAFC_TREASURY`, `VITE_DAFC_PROJECTS`, `VITE_DAFC_TOKEN` y
+  `VITE_DAFC_VOTING`: direcciones de sus despliegues en Remix.
+- `VITE_DAFC_BINDING_PROPOSALS`: valor de `bindingProposals()` en Treasury.
+- `VITE_DAFC_DEPLOYMENT_BLOCK`: número del bloque que contiene la transacción
+  de despliegue de Governance; no es el número de transacción.
+- `VITE_DAFC_DEPLOYMENT_BLOCK_HASH`: hash de ese bloque.
+- `VITE_DAFC_RPC_URL` es opcional; por defecto usa Tenderly Sepolia. La
+  aplicación consulta logs históricos en tramos de hasta 2.000 bloques, así que
+  el RPC debe conservar esa historia y aceptar ese tamaño de rango. `1rpc.io`
+  limita `eth_getLogs` a 50 bloques y no es compatible con esta configuración.
+  Una URL con credenciales/API key se expone al navegador: no pongas secretos
+  ni claves privadas en variables `VITE_`.
+
+En Remix, copiá las direcciones de los contratos desplegados y consultá los
+getters indicados para los módulos que Governance/Treasury crearon internamente.
+Para el bloque de Governance, abrí en Sepolia Etherscan la transacción de
+despliegue, copiá el número del bloque y el hash del bloque, no el hash de la
+transacción. La interfaz detiene las lecturas si faltan datos, si el RPC no es
+Sepolia o si no hay bytecode/referencias válidas en las direcciones indicadas.
+Si el RPC informa «pruned history unavailable», esa instancia no tiene los logs
+necesarios para reconstruir la actividad; usá otro RPC con historial completo.
+Se comprobó el rango de logs que falló contra Tenderly Sepolia antes de elegirlo
+como opción predeterminada. No se muestran snapshots parciales como completos.
+Si el RPC devuelve «header not found» durante una lectura, la web vuelve a
+intentar la captura completa hasta dos veces (a los 500 ms y 1 s), tomando de
+nuevo el bloque objetivo. Si el error persiste, se muestra explícitamente y las
+escrituras siguen bloqueadas; no se reintentan transacciones ni cambia el modo
+local de Anvil.
+En Sepolia, cada rango de logs agrupa las direcciones de los contratos en una
+sola solicitud, el refresco automático es cada 30 segundos y viem reintenta
+errores HTTP 429 hasta tres veces con espera exponencial (respetando
+`Retry-After` cuando el RPC lo informa). Si el límite continúa, el error queda
+visible para no presentar datos como actuales. El refresco local de Anvil sigue
+siendo cada 10 segundos.
+
+La interfaz usa el ABI y metadatos de esquema 6 incluidos en el repositorio.
+Los contratos de Remix deben corresponder al mismo código/API; si se recompiló
+con cambios, hacé coincidir las versiones antes de probar. El despliegue debe
+tener enlazados Voting, Treasury y CommunityProjects, y las cuotas mensuales
+deben estar habilitadas en Registry para que la validación del dashboard pase.
+Si aún no se hizo, habilitalas mediante Governance con el umbral de aprobación
+requerido y el importe de prueba acordado (`10000000` unidades mínimas del token
+mock, equivalente a 10 tokens de seis decimales).
+
+Después conectá una wallet con Sepolia seleccionada. Cambiar a otra red desactiva
+las operaciones; los tokens del faucet/MockToken y Sepolia ETH son únicamente
+de prueba, no fondos reales. La escritura de contenido a IPFS es opcional y
+requiere configurar `PINATA_JWT` como se describe en la sección de inicio local.
+No uses mainnet ni introduzcas datos personales.
+
+### Obtener MOCK
+
+En la pantalla **Socios**, el carnet vigente aparece primero. Debajo, abrí
+**¿No tenés suficientes MOCK? Obtener más** para desplegar el formulario. Conectá la
+wallet destinataria, escribí la cantidad y pulsá **Obtener N MOCK**. La wallet
+conectada aparece como destino; confirmá la transacción en MetaMask. Por ejemplo,
+`10` equivale a diez MOCK; la wallet necesita ETH de Sepolia para el gas.
+Obtener MOCK no da de alta como socio, no paga la cuota mensual y no concede
+voto ni permisos.
+
+### Mostrar MOCK en MetaMask
+
+Esta opción es independiente de obtener tokens y solo agrega MOCK a la lista
+visible de MetaMask. El botón **Agregar MOCK a MetaMask** usa `wallet_watchAsset`
+(EIP-747); MetaMask puede pedir confirmación. Si la wallet no admite el método o
+se cancela, abrí **Importar token manualmente** y, con Sepolia seleccionada,
+importá la dirección mostrada en la app; el símbolo es `MOCK` y los decimales
+son `6`. Agregar el token solo hace visible el saldo; no genera ni transfiere
+tokens.
+
+El contrato no limita `mint`: cualquier cuenta puede llamar la función para
+asignar cualquier cantidad a cualquier dirección. La UI dirige la operación
+solo a la wallet conectada, pero esa regla no es una garantía contractual.
+MOCK solo sirve para esta demostración didáctica; no es dinero ni un token de
+gobernanza.

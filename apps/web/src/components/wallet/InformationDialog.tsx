@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useApp } from '../../app/AppProvider';
 import { format } from '../../lib/amounts';
+import { manifest } from '../../lib/chain';
 import { ConnectionStatus } from './ConnectionStatus';
 
 export function InformationDialog() {
@@ -17,15 +18,15 @@ export function InformationDialog() {
       </div>
       <section aria-labelledby="connection-title">
         <h3 id="connection-title">Red y wallet</h3>
-        <p>Entorno: Anvil 31337 · mock</p>
+        <p>Entorno: {manifest.networkName} ({manifest.chainId}) · token mock</p>
         <ConnectionStatus />
         {data && <p>Consejo: umbral {data.threshold} de 3.</p>}
-        {data && <p className="account-state" data-account={account ?? 'public'}>{account ? `Wallet: ${format(data.walletBalance, data.decimals)} mock · ${data.council ? 'Consejero' : data.member ? 'Socio' : 'Cuenta externa'} · ${network === 31337 ? 'Anvil' : 'red incorrecta'}` : 'Modo auditor público · no requiere wallet ni membresía'}</p>}
+        {data && <p className="account-state" data-account={account ?? 'public'}>{account ? `Wallet: ${format(data.walletBalance, data.decimals)} mock · ${data.council ? 'Consejero' : data.member ? 'Socio' : 'Cuenta externa'} · ${network === manifest.chainId ? manifest.networkName : 'red incorrecta'}` : 'Modo auditor público · no requiere wallet ni membresía'}</p>}
       </section>
       <section aria-labelledby="scope-title">
         <h3 id="scope-title">Alcance y límites del prototipo</h3>
-        <div className="notice">Prototipo local · tokens mock sin valor monetario. No ingresar datos personales.</div>
-        <p>Solo Anvil 31337. No automatiza pagos bancarios ni cumplimiento legal. Las wallets y los votos son públicos.</p>
+        <div className="notice">Prototipo académico · token mock sin valor monetario. No ingresar datos personales.</div>
+        <p>Red: {manifest.networkName} ({manifest.chainId}). No automatiza pagos bancarios ni cumplimiento legal. Las wallets y los votos son públicos.</p>
         <p>Los hashes acreditan integridad de bytes, sin probar veracidad, identidad única ni entrega de bienes. Las consultas y respuestas no autorizan gastos.</p>
         <p className="note">DAFC · Investigación académica · Los contratos verifican cada operación. Sin garantías de identidad única ni entrega de bienes.</p>
       </section>

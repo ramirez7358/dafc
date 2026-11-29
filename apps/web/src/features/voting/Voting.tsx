@@ -6,7 +6,7 @@ import { decisionLabels } from './response';
 import { useApp } from '../../app/AppProvider';
 import { vote, propose } from '../../lib/capabilities';
 import { useEffect, useRef, useState } from 'react';
-import { inspectProposal, proposalContext, contracts, type Snapshot } from '../../lib/chain';
+import { inspectProposal, proposalContext, contracts, manifest, type Snapshot } from '../../lib/chain';
 import { date } from '../../lib/amounts';
 import { ActionForm, Field, value, type Actions } from '../../lib/ui';
 import { downloadMetadata, openingParameters, validateMetadata, MAX_CONTENT_BYTES } from './metadata';
@@ -79,7 +79,7 @@ export function Voting({ data, send, enabled, busy, detailId, creationOnly = fal
           return <article className="card" key={String(item.id)} data-testid="consultation-summary"><h3>#{String(item.id)} · {item.title}</h3><p>{item.state === 0 ? 'Abierta' : 'Cerrada'} · cierre {date(item.closesAt)}</p><p>Participación: {String(item.yes + item.no + item.abstain)}/{String(item.electorate)} · tu voto: {enabled ? choices[item.vote] : 'cuenta no conectada'}</p><p>Respuesta institucional: {!data.responsesAvailable ? 'registro no disponible' : response ? decisionLabels[response.parameters.decision] : 'ausente'}. Justificación pendiente de verificación en detalle.</p><Link href={`/consultas/${item.id}${new URL(url, window.location.origin).search}`}>Ver detalle de consulta #{String(item.id)}</Link></article>;
         })}</div></>}
         {c && <article className="card consultation" data-testid="consultation"><h3>#{String(c.id)} · {c.title}</h3>
-          <p className="note">Referencia: 31337 / <code>{contracts.ClubVoting.address}</code> / {String(c.id)} · lectura al bloque {String(data.block)}</p>
+          <p className="note">Referencia: {manifest.chainId} / <code>{contracts.ClubVoting.address}</code> / {String(c.id)} · lectura al bloque {String(data.block)}</p>
           <p><strong>{c.state === 0 ? 'Abierta' : 'Cerrada'} · {results[c.result]}</strong></p>
           <p>Abrió {date(c.openedAt)} · cierre {date(c.closesAt)} · reloj del bloque {date(data.timestamp)}</p>
           <p>Padrón histórico: <strong>{String(c.electorate)}</strong> wallets · revisión {String(c.revision)}. Altas posteriores no participan; bajas posteriores conservan su voto único, incluso tras reingresar.</p>
@@ -87,7 +87,7 @@ export function Voting({ data, send, enabled, busy, detailId, creationOnly = fal
           <p data-testid="participation">Participación: {String(c.yes + c.no + c.abstain)}/{String(c.electorate)} ({String((c.yes + c.no + c.abstain) * 10000n / c.electorate / 100n)} %) · quórum requerido: {String((c.electorate + 1n) / 2n)} · {c.yes + c.no + c.abstain >= (c.electorate + 1n) / 2n ? 'alcanzado' : 'no alcanzado'}. Las abstenciones cuentan para quórum; los conteos exactos determinan el resultado.</p>
           <h3>Resumen y ficha · contenido público</h3><Content key={`${c.id}:${c.contentHash}`} consultation={c} data={data} entries={entries} remember={remember} />
           <h3>Decisión institucional y evidencia</h3><Responses key={String(c.id)} c={c} data={data} send={send} enabled={enabled} busy={busy} />
-          <p data-testid="voting-eligibility">{!enabled ? 'Conectá una wallet en Anvil para consultar tu elegibilidad y votar.' : c.eligible ? 'Elegible según el padrón histórico.' : 'Cuenta inelegible en esta consulta: externa o alta posterior.'} {enabled && `Tu voto: ${choices[c.vote]}.`}</p>
+          <p data-testid="voting-eligibility">{!enabled ? `Conectá una wallet en ${manifest.networkName} para consultar tu elegibilidad y votar.` : c.eligible ? 'Elegible según el padrón histórico.' : 'Cuenta inelegible en esta consulta: externa o alta posterior.'} {enabled && `Tu voto: ${choices[c.vote]}.`}</p>
           <p className="note">Voto público e inmutable. No puede cambiarse ni repetirse. Antes del cierre todos los conteos son parciales; no hay cierre anticipado.</p>
           <p>{vote(context, c).reason}</p><div className="vote-actions">{choices.slice(1).map((name, i) => <button key={name} disabled={disabled || !vote(context, c).allowed} onClick={e => { voteTrigger.current = e.currentTarget; setChoice(i + 1); setReviewIdentity(context.identity); }}>Votar {name}</button>)}</div>
           {choice && reviewIdentity === context.identity && <div ref={review} tabIndex={-1} className="flow-review" role="region" aria-label="Revisión de voto" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); cancelReview(); } }}><h4>Revisar voto: {choices[choice]}</h4><p>Consulta #{String(c.id)} · {c.title} · cuenta <code>{context.account}</code></p><p>Tu voto será público e inmutable. No puede cambiarse ni repetirse. Los metadatos pueden estar ausentes o ser inválidos; podés continuar con los datos on-chain sin certificarlos.</p><button disabled={disabled || !vote(context, c).allowed} onClick={async () => { await send('ClubVoting', 'vote', [c.id, choice], `Consulta #${c.id} · voto ${choices[choice]} público e inmutable`); setChoice(undefined); }}>Confirmar voto {choices[choice]}</button><button className="secondary" onClick={cancelReview}>Cancelar revisión del voto</button></div>}

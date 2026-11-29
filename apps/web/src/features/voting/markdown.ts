@@ -28,6 +28,6 @@ export function validCid(cid: unknown): cid is string {
   return typeof cid === 'string' && /^(?:b[a-z2-7]{20,120}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/.test(cid);
 }
 
-export function publicationMessage(origin: string, deploymentHash: string, hash: string, issuedAt: number, nonce: string) {
-  return `DAFC · Publicar ficha en IPFS público\nOrigen: ${origin}\nDespliegue: ${deploymentHash}\nFicha keccak256: ${hash}\nEmitida: ${issuedAt}\nNonce: ${nonce}`;
+export function publicationMessage(origin: string, deploymentHash: string, hash: string, issuedAt: number, nonce: string, chainId: number) {
+  return `DAFC · Publicar ficha en IPFS público\nOrigen: ${origin}\nRed: ${chainId}\nDespliegue: ${deploymentHash}\nFicha keccak256: ${hash}\nEmitida: ${issuedAt}\nNonce: ${nonce}`;
 }

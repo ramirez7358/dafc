@@ -367,3 +367,16 @@ los módulos nuevos participan sin un segundo caché ni backend. La transacción
 existente de cuota emite el carnet; no existe una segunda firma para mintearlo.
 Los builds históricos 4/5 quedan fijados en legacyMembershipBuild.ts, y esquema
 6 valida además Membership/Eligibility y sus enlaces. No hay migración de votos.
+
+### Faucet de MOCK en la interfaz — 2026-11-29
+
+En las instancias de prueba Anvil/Sepolia, Socios puede llamar `MockToken.mint`
+para la cuenta conectada, ingresando la cantidad en el formulario. La operación
+usa el flujo transaccional común, validación de instancia, simulación y firma en
+la wallet; no crea membresía, voto, rol ni permiso. La pantalla prioriza el
+carnet vigente; debajo presenta la obtención de MOCK y su visualización en
+MetaMask como opciones plegables separadas. `wallet_watchAsset` solicita que
+MetaMask muestre el ERC-20 y se ofrecen instrucciones manuales si no está
+disponible. No se modifica el contrato: su `mint` sigue siendo público e
+ilimitado, por lo que la UI no es una barrera de seguridad ni es apto para
+activos reales. No habilitar en mainnet.

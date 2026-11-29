@@ -60,8 +60,8 @@ export function pinataPublication(jwt: string | undefined, gateway?: string): Pl
       const expires = issuedAt + publicationWindow;
       if (issuedAt > now + 5000 || expires <= now) throw new RequestError(400, 'Firma vencida. Volvé a publicar.');
       const message = content
-        ? bindingPublicationMessage(origin, manifest.deploymentBlockHash, module!, revision as string, content.digest, expires, nonce)
-        : publicationMessage(origin, manifest.deploymentBlockHash, sheet!.hash, issuedAt, nonce);
+        ? bindingPublicationMessage(origin, manifest.deploymentBlockHash, module!, revision as string, content.digest, expires, nonce, manifest.chainId)
+        : publicationMessage(origin, manifest.deploymentBlockHash, sheet!.hash, issuedAt, nonce, manifest.chainId);
       let account;
       try { account = await recoverMessageAddress({ message, signature }); }
       catch { throw new RequestError(403, 'Firma inválida.'); }
@@ -114,7 +114,7 @@ export function pinataPublication(jwt: string | undefined, gateway?: string): Pl
       }
     } catch (e) {
       if (e instanceof RequestError) respond(res, e.status, { error: e.message });
-      else respond(res, 503, { error: 'No se pudo verificar el despliegue local para publicar.' });
+      else respond(res, 503, { error: `No se pudo verificar el despliegue de ${manifest.networkName} para publicar.` });
     } finally { if (locked) pending = false; }
   }
   return {

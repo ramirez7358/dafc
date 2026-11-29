@@ -10,6 +10,8 @@ export async function wallet(page: Page) {
     let reject = false;
     let lowGas = false;
     let loseSendResponse = false;
+    let watchAssetUnsupported = false;
+    const watchedAssets: unknown[] = [];
     let walletReads = 0;
     const listeners: Record<string, ((...args: unknown[]) => void)[]> = {};
     const emit = (name: string, value: unknown) => (listeners[name] ?? []).forEach(fn => fn(value));
@@ -20,6 +22,11 @@ export async function wallet(page: Page) {
         if (['eth_accounts', 'eth_requestAccounts', 'eth_chainId'].includes(method)) walletReads++;
         if (method === 'eth_accounts' || method === 'eth_requestAccounts') return selected ? [selected] : [];
         if (method === 'eth_chainId') return chain;
+        if (method === 'wallet_watchAsset') {
+          if (watchAssetUnsupported) throw Object.assign(new Error('Unsupported method'), { code: 4200 });
+          watchedAssets.push(params);
+          return true;
+        }
         if (method === 'eth_sendTransaction') {
           if (reject) { reject = false; throw Object.assign(new Error('User rejected request'), { code: 4001 }); }
           if (lowGas) { lowGas = false; (params[0] as Record<string, unknown>).gas = '0xc350'; }
@@ -39,6 +46,8 @@ export async function wallet(page: Page) {
       chain(value: string) { chain = value; emit('chainChanged', chain); },
       reject() { reject = true; }, lowGas() { lowGas = true; },
       loseSendResponse() { loseSendResponse = true; },
+      watchAssetUnsupported() { watchAssetUnsupported = true; },
+      watchedAssets() { return watchedAssets; },
       lifecycle() { return { walletReads, listeners: Object.fromEntries(Object.entries(listeners).map(([name, callbacks]) => [name, callbacks.length])) }; },
     } });
   }, { rpc, accounts });

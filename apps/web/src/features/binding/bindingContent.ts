@@ -64,7 +64,7 @@ export async function fetchBindingContent(digest: string, cid: string) {
 
 export function bindingPublicationMessage(
   origin: string, deploymentHash: string, module: string, revision: string,
-  digest: string, expiresAt: number, nonce: string,
+  digest: string, expiresAt: number, nonce: string, chainId: number,
 ) {
-  return `DAFC · Publicar revisión vinculante en IPFS\nOrigen: ${origin}\nRed: 31337\nDespliegue: ${deploymentHash}\nMódulo: ${module}\nRevisión: ${revision}\nSHA-256: ${digest}\nVence: ${expiresAt}\nNonce: ${nonce}`;
+  return `DAFC · Publicar revisión vinculante en IPFS\nOrigen: ${origin}\nRed: ${chainId}\nDespliegue: ${deploymentHash}\nMódulo: ${module}\nRevisión: ${revision}\nSHA-256: ${digest}\nVence: ${expiresAt}\nNonce: ${nonce}`;
 }

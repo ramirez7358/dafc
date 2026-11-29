@@ -8,7 +8,7 @@ import { AdministrativeProposal } from '../features/membership/CouncilProposalFo
 import { Voting } from '../features/voting/Voting';
 import { bindingDraft, propose } from '../lib/capabilities';
 import { date } from '../lib/amounts';
-import type { Snapshot } from '../lib/chain';
+import { manifest, type Snapshot } from '../lib/chain';
 import { decisionLabels, decisionRecords, type DecisionRecord } from '../lib/decisions';
 
 const types = [
@@ -104,7 +104,7 @@ export function DecisionsPage({ data, creationType }: { data: Snapshot; creation
       <div className="decision-list">{list.items.map(record => <DecisionRow key={record.key} record={record} timestamp={data.timestamp} />)}</div>
       {!list.total && <div className="decision-empty"><Gavel size={30} aria-hidden="true" /><h3>{!records.length ? 'Todavía no hay decisiones' : search || pending || type !== 'todas' ? 'No hay decisiones que coincidan' : list.filter === 'historial' ? 'Todavía no hay decisiones finalizadas' : 'No hay decisiones en curso'}</h3><p>{!records.length ? 'Las decisiones del consejo, consultas y propuestas de gasto aparecerán acá.' : 'Podés consultar todas las decisiones o ajustar la búsqueda y los filtros.'}</p>{!!records.length && <button className="secondary" onClick={() => navigate('/decisiones?estado=todos')}>Ver todas las decisiones</button>}</div>}
       <div className="decision-pagination"><p role="status">{list.total} registros · página {list.page} de {list.pages}</p><div><button className="secondary" disabled={list.page <= 1} onClick={() => list.update(list.filter, list.page - 1)}>Página anterior</button><button className="secondary" disabled={list.page >= list.pages} onClick={() => list.update(list.filter, list.page + 1)}>Página siguiente</button></div></div>
-      <p className="note">Las etapas comienzan al autorizarse: esta instancia no tiene decisiones con inicio programado. Fechas según el bloque de Anvil · {date(data.timestamp)}.</p>
+      <p className="note">Las etapas comienzan al autorizarse: esta instancia no tiene decisiones con inicio programado. Fechas según el bloque de {manifest.networkName} · {date(data.timestamp)}.</p>
     </section>
     <div className="decision-help"><BookOpen size={23} aria-hidden="true" /><div><h3>Cada decisión tiene su recorrido</h3><p>Conocé quién aprueba y qué efecto tiene cada tipo.</p></div><Link href="/como-funciona#decisiones">Ver tipos de decisión <ArrowRight size={16} aria-hidden="true" /></Link><Link href="/tesoreria">Pagos delegados en Tesorería</Link></div>
     {(!data.votingAvailable || !data.binding) && <p className="note">{!data.votingAvailable && 'El módulo de consultas no está disponible. '}{!data.binding && 'Las propuestas vinculantes requieren un despliegue con manifiesto 5.'}</p>}

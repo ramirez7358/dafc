@@ -293,6 +293,24 @@ la autorización explícita espera estado vigente, produce approve exacto y no
 transfiere fondos. El cambio de cuenta/red o una falla mantienen el bloqueo;
 no se convierte la espera en una firma automática de una segunda acción.
 
+## Faucet de MOCK en UI — 2026-11-29
+
+- Solo se presenta para el ERC-20 `MOCK` de seis decimales en Anvil/Sepolia.
+- El carnet vigente se prioriza en Socios; obtener MOCK y mostrarlo en MetaMask
+  son secciones plegables separadas. La guía manual pertenece a «Mostrar MOCK
+  en MetaMask», no a la obtención.
+- Requiere wallet y lectura vigentes; el botón muestra la cantidad ingresada y
+  la wallet confirma la transacción. Entrada inválida no produce una transacción.
+- La operación emite exclusivamente al `account` conectado al enviarla; cambios
+  de identidad/red durante la preparación se rechazan. El receipt y balance
+  actualizado siguen el flujo de transacciones y snapshot existente.
+- La UI explica que obtener MOCK no otorga membresía, voto ni permisos y que el
+  faucet es de test. Añadir a MetaMask con `wallet_watchAsset` es opcional; ante
+  rechazo/soporte ausente se muestran dirección, símbolo, decimales e
+  instrucciones de importación manual.
+- El contrato conserva `mint` público ilimitado. El control de destino de la UI
+  no es seguridad contractual; no usar con activos reales ni habilitar mainnet.
+
 ## Cuotas mensuales — aceptación 2026-11-03
 
 - Alta propia sin consejo, rechazo de doble cuota del mes, falta de allowance,

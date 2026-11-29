@@ -1494,3 +1494,34 @@ un segundo ciclo de refresco o firma.
   sigue después de la aprobación del consejo, y el voto de socios tiene su
   propia apertura. La ejecución del pago sigue siendo una acción posterior.
   El asistente usa el contrato y las rutas de publicación existentes.
+
+## Interfaz optativa para Sepolia — 2026-11-25
+
+- Se agrega `vite --mode sepolia` mediante `npm run dev:sepolia` para conectar el
+  dashboard a una instancia Sepolia desplegada manualmente, por ejemplo con
+  Remix. El modo predeterminado `npm run dev` sigue siendo Anvil 31337; no se
+  reemplaza la ruta reproducible local.
+- Las direcciones se suministran por `apps/web/.env.sepolia.local`, ignorado por
+  Git. Solo contiene direcciones y configuración RPC pública; nunca claves de
+  wallet. El modo verifica chainId, hash del bloque de despliegue, bytecode,
+  versiones/ABI esperados y referencias entre módulos antes de habilitar lecturas
+  y operaciones.
+- Se reutilizan ABI y metadatos de esquema 6 existentes. No cambian Solidity,
+  contratos, autoridad, token, despliegue automático ni el alcance académico.
+  Sepolia y MockToken son solo de prueba; mainnet y dinero real quedan fuera.
+
+## Faucet MOCK desde Socios — 2026-11-29
+
+- Se expone en la interfaz de Socios la función `MockToken.mint` ya existente,
+  solo para chainId Anvil 31337/Sepolia 11155111 y un token validado como MOCK
+  de seis decimales. La cuenta conectada es el único destinatario permitido por
+  la UI; el botón muestra la cantidad y la wallet confirma la transacción. En
+  Socios, el carnet vigente aparece primero y las opciones de obtener MOCK y
+  mostrarlo en MetaMask quedan separadas y plegables.
+- Obtener MOCK no cambia membresía, padrón, voto, cargos, autoridad ni permisos.
+  MetaMask puede registrar el ERC-20 mediante `wallet_watchAsset`; el flujo
+  «Mostrar MOCK en MetaMask» incluye instrucciones manuales si se rechaza o no
+  se soporta el método.
+- No se cambia Solidity: `mint` sigue abierto y sin límite en el contrato. La
+  restricción de destinatario es solo UX, no una garantía de seguridad. Uso
+  exclusivamente educativo en redes de prueba; nunca mainnet/activos reales.

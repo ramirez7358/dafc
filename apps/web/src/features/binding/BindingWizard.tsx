@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, CircleCheck, CodeXml, Coins, Eye, FileChe
 import { useApp } from '../../app/AppProvider';
 import { Link } from '../../app/router';
 import { bindingDraft } from '../../lib/capabilities';
-import { client, same, validateDeployment, type Snapshot } from '../../lib/chain';
+import { client, manifest, same, validateDeployment, type Snapshot } from '../../lib/chain';
 import type { TxState } from '../../lib/transactions';
 import { CopyAddress } from '../membership/CopyAddress';
 import { bindingMarkdown } from './bindingContent';
@@ -166,7 +166,7 @@ function Wizard({ data, proposalId, previousRevision, preselected, draftKey }: {
 
   useEffect(() => {
     if (!result || !submission?.tx.uncertain) return;
-    const resolved: TxState = { ...submission.tx, status: 'confirmed', hash: result.hash, message: 'Apertura verificada en Anvil.', uncertain: false, detail: undefined };
+    const resolved: TxState = { ...submission.tx, status: 'confirmed', hash: result.hash, message: `Apertura verificada en ${manifest.networkName}.`, uncertain: false, detail: undefined };
     app.reconcileTx(submission.tx, resolved);
     app.setBindingDraft(draftKey, { ...draft, submission: { ...submission, tx: resolved } });
   }, [app.reconcileTx, app.setBindingDraft, draft, draftKey, result, submission]);
@@ -229,7 +229,7 @@ function Wizard({ data, proposalId, previousRevision, preselected, draftKey }: {
           const success = receipt.status === 'success';
           const resolved: TxState = { ...tx, status: success ? 'confirmed' : 'reverted', hash: receipt.transactionHash,
             receiptBlock: receipt.blockNumber, uncertain: false, detail: undefined,
-            message: success ? 'Transacción confirmada.' : 'Transacción revertida en Anvil.' };
+            message: success ? 'Transacción confirmada.' : `Transacción revertida en ${manifest.networkName}.` };
           app.reconcileTx(tx, resolved);
           patch({ submission: { ...submission, tx: resolved } });
         }
@@ -304,7 +304,7 @@ function Wizard({ data, proposalId, previousRevision, preselected, draftKey }: {
             <h4><LockKeyhole size={19} aria-hidden="true" />¿Qué va a pasar al confirmar?</h4>
             <ul>{[
               'El contenido quedará congelado. Cualquier cambio requerirá una nueva revisión.',
-              'El hash y los datos del pago quedarán registrados en Anvil.',
+              `El hash y los datos del pago quedarán registrados en ${manifest.networkName}.`,
               'Se abrirá la votación del consejo. Si el consejo aprueba, podrá publicarse el documento y abrirse la votación de socios.',
               'El pago requerirá la aprobación de los socios y una ejecución posterior.',
             ].map(text => <li key={text}><Check size={17} aria-hidden="true" />{text}</li>)}</ul>

@@ -68,7 +68,7 @@ function Revision({ r, data, windowSeconds }: { r: BindingRevision; data: Snapsh
     const nonce = crypto.randomUUID();
     const revision = String(r.id);
     const message = bindingPublicationMessage(location.origin, manifest.deploymentBlockHash,
-      contracts.ClubBindingProposals.address, revision, r.digest, issuedAt + publicationWindow, nonce);
+      contracts.ClubBindingProposals.address, revision, r.digest, issuedAt + publicationWindow, nonce, manifest.chainId);
     const signature = await wallet.request({ method: 'personal_sign', params: [toHex(message), app.account] });
     if (!app.isCurrent(app.identity)) throw Error('La cuenta o red cambió.');
     const response = await fetch(bindingPublishPath, {

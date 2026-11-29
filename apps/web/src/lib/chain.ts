@@ -1,6 +1,6 @@
 import { EventStore, InvalidSnapshotError } from './snapshotStore';
 import { BlockNotFoundError, createPublicClient, http, keccak256, parseEventLogs, toBytes, type Abi, type Address, type Hex } from 'viem';
-import { foundry } from 'viem/chains';
+import { foundry, sepolia } from 'viem/chains';
 import { legacyResponseAbiHash, legacyResponseBuildHash } from './legacyResponseBuild';
 import { schema4ResponseBuildHash, schema4TreasuryBuild } from './schema4Build';
 import { legacyMembershipBuilds, schema5ResponseBuildHash } from './legacyMembershipBuild';
@@ -12,13 +12,71 @@ import { assertContext, type Proposal, type ProposalContext } from '../features/
 
 export type ContractName = 'ClubGovernance' | 'ClubRegistry' | 'ClubTreasury' | 'CommunityProjects' | 'MockToken' | 'ClubVoting' | 'ClubBindingProposals' | 'ClubMembership' | 'ClubEligibility';
 interface Deployment {
+  chainId: number;
+  networkName: string;
   capabilities?: { soulboundMembership?: { membershipBuildHash: string; eligibilityBuildHash: string }; bindingProposals?: { buildHash: string }; monthlyMembership?: { fee: string; graceDays: number; registryBuildHash: string }; councilResponses?: { action: number; abiHash: string; buildHash: string } };
   schemaVersion?: number; rpcUrl: string; status: string; deploymentBlock: string; deploymentBlockHash: string;
   accounts: Record<string, string>; categories?: Record<string, string>;
-  contracts: Record<ContractName, { address: string; abi: Abi; codeHash: string; buildHash?: string }>;
+  contracts: Record<ContractName, { address: string; abi: Abi; codeHash?: string; buildHash?: string }>;
 }
 // The export may temporarily be 'deployed' while seed is running. Never infer its lifecycle from a historical JSON shape.
-const raw = exported as unknown as Deployment;
+const runtimeEnv = typeof process === 'undefined' ? undefined : process.env;
+const viteEnv = import.meta.env ?? {
+  MODE: runtimeEnv?.DAFC_VITE_MODE ?? 'development',
+  ...Object.fromEntries(Object.entries(runtimeEnv ?? {}).filter(([key]) => key.startsWith('VITE_DAFC_'))),
+} as ImportMetaEnv;
+const sepoliaMode = viteEnv.MODE === 'sepolia';
+const sepoliaAddressVars: Record<ContractName, string> = {
+  ClubGovernance: 'VITE_DAFC_GOVERNANCE',
+  ClubRegistry: 'VITE_DAFC_REGISTRY',
+  ClubTreasury: 'VITE_DAFC_TREASURY',
+  CommunityProjects: 'VITE_DAFC_PROJECTS',
+  MockToken: 'VITE_DAFC_TOKEN',
+  ClubVoting: 'VITE_DAFC_VOTING',
+  ClubBindingProposals: 'VITE_DAFC_BINDING_PROPOSALS',
+  ClubMembership: 'VITE_DAFC_MEMBERSHIP',
+  ClubEligibility: 'VITE_DAFC_ELIGIBILITY',
+};
+const configuredSepoliaAddresses: Record<ContractName, string> = {
+  ClubGovernance: viteEnv.VITE_DAFC_GOVERNANCE ?? '',
+  ClubRegistry: viteEnv.VITE_DAFC_REGISTRY ?? '',
+  ClubTreasury: viteEnv.VITE_DAFC_TREASURY ?? '',
+  CommunityProjects: viteEnv.VITE_DAFC_PROJECTS ?? '',
+  MockToken: viteEnv.VITE_DAFC_TOKEN ?? '',
+  ClubVoting: viteEnv.VITE_DAFC_VOTING ?? '',
+  ClubBindingProposals: viteEnv.VITE_DAFC_BINDING_PROPOSALS ?? '',
+  ClubMembership: viteEnv.VITE_DAFC_MEMBERSHIP ?? '',
+  ClubEligibility: viteEnv.VITE_DAFC_ELIGIBILITY ?? '',
+};
+const sepoliaRpcUrl = viteEnv.VITE_DAFC_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com';
+const zeroHash = `0x${'0'.repeat(64)}`;
+const sepoliaConfigProblems = sepoliaMode ? [
+  ...Object.entries(configuredSepoliaAddresses)
+    .filter(([, address]) => !/^0x[\da-fA-F]{40}$/.test(address) || /^0x0{40}$/i.test(address))
+    .map(([name]) => `${sepoliaAddressVars[name as ContractName]} debe ser una dirección no nula.`),
+  !/^\d+$/.test(viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK ?? '') ? 'VITE_DAFC_DEPLOYMENT_BLOCK debe ser el bloque de despliegue de Governance.' : '',
+  !/^0x[\da-fA-F]{64}$/.test(viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK_HASH ?? '') || /^0x0{64}$/i.test(viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK_HASH ?? '') ? 'VITE_DAFC_DEPLOYMENT_BLOCK_HASH debe ser el hash de ese bloque.' : '',
+  (() => { try { return new URL(sepoliaRpcUrl).protocol !== 'https:' ? 'VITE_DAFC_RPC_URL debe usar HTTPS.' : ''; } catch { return 'VITE_DAFC_RPC_URL no es una URL válida.'; } })(),
+].filter(Boolean).join(' ') : '';
+const localDeployment = exported as unknown as Deployment;
+const raw: Deployment = sepoliaMode ? {
+  ...localDeployment,
+  chainId: 11155111,
+  networkName: 'Sepolia',
+  rpcUrl: sepoliaRpcUrl,
+  status: 'ready',
+  deploymentBlock: viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK ?? '0',
+  deploymentBlockHash: viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK_HASH ?? zeroHash,
+  accounts: {},
+  contracts: Object.fromEntries(Object.entries(configuredSepoliaAddresses).map(([name, address]) => {
+    const contractName = name as ContractName;
+    return [contractName, {
+      address,
+      abi: localDeployment.contracts[contractName].abi,
+      buildHash: localDeployment.contracts[contractName].buildHash,
+    }];
+  })) as Deployment['contracts'],
+} : { ...localDeployment, chainId: 31337, networkName: 'Anvil' };
 export const manifest = raw;
 export const soulboundMembership = raw.schemaVersion === 6;
 export const monthlyMembership = raw.schemaVersion === 4 || raw.schemaVersion === 5 || soulboundMembership;
@@ -26,15 +84,18 @@ const bindingProposals = raw.schemaVersion === 5 || soulboundMembership;
 export const votingAvailable = (raw.schemaVersion === 2 || raw.schemaVersion === 3 || monthlyMembership) && !!raw.contracts.ClubVoting;
 export const responsesAvailable = (raw.schemaVersion === 3 || monthlyMembership) && raw.capabilities?.councilResponses?.action === 18;
 export const contracts = Object.fromEntries(Object.entries(raw.contracts).filter(([name]) => name !== 'ClubVoting' || votingAvailable).map(([name, c]) =>
-  [name, { address: c.address as Address, abi: c.abi as Abi, codeHash: c.codeHash }])) as Record<ContractName, { address: Address; abi: Abi; codeHash: string; buildHash?: string }>;
+  [name, { address: c.address as Address, abi: c.abi as Abi, codeHash: c.codeHash ?? '' }])) as Record<ContractName, { address: Address; abi: Abi; codeHash: string; buildHash?: string }>;
 const url = new URL(raw.rpcUrl);
-if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
-  || url.pathname !== '/' || url.username || url.password || url.search || url.hash) throw Error('RPC local inválido');
-export const client = createPublicClient({ cacheTime: 0, chain: foundry, transport: http(url.href, { retryCount: 0, fetchOptions: { redirect: 'error' } }) });
+if (sepoliaMode ? url.protocol !== 'https:' : url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+  || (!sepoliaMode && (url.pathname !== '/' || url.username || url.password || url.search || url.hash))) throw Error('RPC configurado para la red inválido.');
+export const chainConfig = sepoliaMode ? sepolia : foundry;
+export const client = createPublicClient({ cacheTime: 0, chain: chainConfig, transport: http(url.href, {
+  retryCount: sepoliaMode ? 3 : 0, retryDelay: sepoliaMode ? 1000 : 150, fetchOptions: { redirect: 'error' },
+}) });
 export const same = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 export function proposalContext(): ProposalContext {
   if (!votingAvailable) throw Error('Voting no disponible en esta instancia.');
-  return { chainId: '31337', governance: contracts.ClubGovernance.address, voting: contracts.ClubVoting.address,
+  return { chainId: String(raw.chainId), governance: contracts.ClubGovernance.address, voting: contracts.ClubVoting.address,
     deploymentBlock: raw.deploymentBlock, deploymentBlockHash: raw.deploymentBlockHash };
 }
 export interface BudgetCheck { identity: boolean; historical: string; current: string }
@@ -69,15 +130,20 @@ export const short = (s: string) => `${s.slice(0, 8)}…${s.slice(-6)}`;
 export const categories = Object.entries(raw.categories ?? {}).map(([name, id]) => ({ name, id: id as Hex }));
 export const categoryLabel = (id: string) => categories.find(c => same(c.id, id))?.name ?? short(id);
 export async function validateDeployment(blockNumber?: bigint) {
-  if (raw.status !== 'ready') throw new InvalidSnapshotError('Demo incompleta. Ejecutá npm run demo:local desde Anvil nuevo.');
-  if (await client.getChainId() !== 31337 || !/anvil/i.test(await client.request({ method: 'web3_clientVersion' }))) throw new InvalidSnapshotError('Se requiere Anvil, chainId 31337');
+  if (sepoliaConfigProblems) throw new InvalidSnapshotError(`Configuración Sepolia incompleta: ${sepoliaConfigProblems}`);
+  if (!sepoliaMode && raw.status !== 'ready') throw new InvalidSnapshotError('Demo incompleta. Ejecutá npm run demo:local desde Anvil nuevo.');
+  if (await client.getChainId() !== raw.chainId) throw new InvalidSnapshotError(`La RPC no corresponde a ${raw.networkName} (chainId ${raw.chainId}).`);
+  if (!sepoliaMode && !/anvil/i.test(await client.request({ method: 'web3_clientVersion' }))) throw new InvalidSnapshotError('Se requiere Anvil, chainId 31337');
   const block = await client.getBlock({ blockNumber: BigInt(raw.deploymentBlock) });
-  if (block.hash !== raw.deploymentBlockHash) throw new InvalidSnapshotError('Despliegue obsoleto: regenerá demo y recargá la web.');
+  if (!same(block.hash, raw.deploymentBlockHash)) throw new InvalidSnapshotError(`El bloque de despliegue de ${raw.networkName} no coincide con la configuración.`);
   if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2 && raw.schemaVersion !== 3 && !monthlyMembership) throw new InvalidSnapshotError('Esquema de despliegue desconocido');
   if ((raw.schemaVersion === 2 || raw.schemaVersion === 3 || monthlyMembership) && !votingAvailable) throw new InvalidSnapshotError('Esquema 2 incompleto: falta Voting');
   await Promise.all(Object.values(contracts).map(async c => {
     const code = await client.getCode({ address: c.address, blockNumber });
-    if (!code || keccak256(code) !== c.codeHash) throw new InvalidSnapshotError('Código distinto del despliegue. Regenerá demo y recargá la web.');
+    if (!code) throw new InvalidSnapshotError(`No hay bytecode en ${c.address} sobre ${raw.networkName}. Verificá las direcciones Remix.`);
+    const codeHash = keccak256(code);
+    if (c.codeHash && codeHash !== c.codeHash) throw new InvalidSnapshotError('Código distinto del despliegue. Regenerá demo y recargá la web.');
+    if (sepoliaMode) c.codeHash = codeHash;
   }));
   if (raw.schemaVersion === 3 || monthlyMembership) {
     const capability = raw.capabilities?.councilResponses;
@@ -151,14 +217,17 @@ export async function read<T>(name: ContractName, functionName: string, args: re
 export type ActivityEvent = { contract: ContractName; eventName: string; args: Record<string, unknown>; blockNumber: bigint; blockHash?: Hex; transactionIndex?: number; logIndex: number; transactionHash: Hex };
 export async function eventsThrough(toBlock: bigint, startBlock = BigInt(raw.deploymentBlock)): Promise<ActivityEvent[]> {
   const events: ActivityEvent[] = [];
-  // Every RPC log query is limited to 2,000 blocks, including the initial registry logs.
+  const contractEntries = Object.entries(contracts);
+  const addresses = contractEntries.map(([, contract]) => contract.address);
+  // Batch contract addresses to avoid bursts; cap each query at 2,000 blocks.
   for (let fromBlock = startBlock; fromBlock <= toBlock; fromBlock += 2000n) {
     const end = fromBlock + 1999n < toBlock ? fromBlock + 1999n : toBlock;
-    const batches = await Promise.all(Object.entries(contracts).map(async ([name, c]) => {
-      const logs = await client.getLogs({ address: c.address, fromBlock, toBlock: end });
-      return parseEventLogs({ abi: c.abi, logs }).map(log => ({ ...log, contract: name as ContractName })) as ActivityEvent[];
-    }));
-    events.push(...batches.flat());
+    const logs = await client.getLogs({ address: addresses, fromBlock, toBlock: end });
+    for (const [name, contract] of contractEntries) {
+      const contractLogs = logs.filter(log => same(log.address, contract.address));
+      events.push(...parseEventLogs({ abi: contract.abi, logs: contractLogs })
+        .map(log => ({ ...log, contract: name as ContractName })) as ActivityEvent[]);
+    }
   }
   return events.sort((a, b) => a.blockNumber === b.blockNumber ? a.logIndex - b.logIndex : a.blockNumber < b.blockNumber ? -1 : 1);
 }

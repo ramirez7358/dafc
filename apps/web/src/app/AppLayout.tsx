@@ -112,7 +112,7 @@ export function AppLayout() {
           {switchingNetwork ? 'Esperando confirmación en la wallet…' : 'Cambiar a la red de la plataforma'}
         </button>
       </div>}
-      {!isGuide && error && <div role="alert" className="error"><p>No se pudo validar o leer el despliegue. Verificá Anvil y volvé a intentar con Actualizar estado.</p><details><summary>Detalle de lectura y recuperación</summary><pre>{error}</pre><p>Si el despliegue cambió, ejecutá npm run demo:export. Tras regenerar artefactos, reiniciá Vite y recargá esta página.</p></details></div>}
+      {!isGuide && error && <div role="alert" className="error"><p>No se pudo validar o leer el despliegue. Verificá la conexión a {manifest.networkName} y volvé a intentar con Actualizar estado.</p><details><summary>Detalle de lectura y recuperación</summary><pre>{error}</pre><p>Si cambió la instancia, verificá el archivo de entorno de Vite, reiniciá el servidor y recargá esta página.</p></details></div>}
       {statusTarget ? createPortal(transactionStatus, statusTarget) : transactionStatus}
       <RoutePage route={route} setDepositStatusTarget={setDepositStatusTarget} />
     </main></div>

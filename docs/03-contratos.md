@@ -101,7 +101,7 @@ No hay decisiones pendientes para esta fase. Siguiente entrega: [prompt 05 — t
 
 ## Implementación de fase 2A — custodia y reservas
 
-`MockToken` es un ERC-20 de seis decimales, con `mint` público exclusivamente para pruebas locales. No representa dinero ni derechos de gobierno. `ClubTreasury` recibe referencias inmutables a Governance y al token, ambas con código. Governance enlaza Treasury una sola vez, mediante dos aprobaciones iniciales, comprobando su referencia a gobernanza y el token esperado incluido en la propuesta. Estas comprobaciones de referencias no certifican código arbitrario: la demo debe usar los contratos mock de este repositorio.
+`MockToken` es un ERC-20 de seis decimales, con `mint` público e ilimitado para pruebas académicas locales o en testnet. No representa dinero ni concede derechos de gobierno. La interfaz limita el destino del faucet a la wallet conectada, pero cualquier cuenta puede llamar al contrato directamente; esto no es una barrera de seguridad ni debe usarse con activos reales. `ClubTreasury` recibe referencias inmutables a Governance y al token, ambas con código. Governance enlaza Treasury una sola vez, mediante dos aprobaciones iniciales, comprobando su referencia a gobernanza y el token esperado incluido en la propuesta. Estas comprobaciones de referencias no certifican código arbitrario: la demo debe usar los contratos mock de este repositorio.
 
 Las categorías son identificadores `bytes32` no nulos, creados explícitamente por gobernanza; las etiquetas genéricas se resolverán fuera de cadena. No hay eliminación, renombrado ni enumeración en transacciones. Se rechazan duplicados y operaciones sobre categorías inexistentes. Importes expresados en unidades mínimas (1 token = 1_000_000 unidades).
 

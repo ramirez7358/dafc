@@ -2,7 +2,7 @@ import { createContext, useContext, useCallback, useEffect, useRef, useState, ty
 import type { ProposalEntry } from '../features/voting/proposal';
 import type { BindingDraft } from '../features/binding/bindingDraft';
 import type { Address } from 'viem';
-import { InvalidSnapshotError, RefreshQueue } from '../lib/snapshotStore';
+import { InvalidSnapshotError, RefreshQueue, retryTransientHeaderRead } from '../lib/snapshotStore';
 import { client, loadSnapshot, manifest, type Snapshot } from '../lib/chain';
 import { transact, txError, type Provider, type Send, type TxState } from '../lib/transactions';
 
@@ -72,7 +72,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (request !== generation.current) return;
       readingBlocked.current = true; setRefreshing(true);
       try {
-        const next = await loadSnapshot(wallet.account);
+        const next = await retryTransientHeaderRead(() => loadSnapshot(wallet.account));
         if (request === generation.current) {
           const previous = lastSnapshot.current;
           if (previous && (previous.instance !== next.instance || previous.lineage !== next.lineage)) { invalidateFlows(); setProposalEntries([]); }
@@ -94,7 +94,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => { ++generation.current; readingBlocked.current = true; };
   }, [account, network, refresh]);
   useEffect(() => {
-    const timer = setInterval(() => void refresh(), 10000);
+    const interval = manifest.chainId === 11155111 ? 30000 : 10000;
+    const timer = setInterval(() => void refresh(), interval);
     return () => { clearInterval(timer); ++generation.current; };
   }, [refresh]);
   const syncWallet = useCallback(async (provider: Provider, request = false) => {
@@ -146,7 +147,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     finally { sending.current = false; setSettling(false); }
   };
-  const connect = () => window.ethereum ? void syncWallet(window.ethereum, true) : setWalletError('No se detectó wallet EIP-1193. Instalá una wallet y configurá el RPC local.');
+  const connect = () => window.ethereum ? void syncWallet(window.ethereum, true) : setWalletError(`No se detectó wallet EIP-1193. Instalá una wallet y configurá ${manifest.networkName}.`);
   const switchNetwork = async () => {
     const provider = window.ethereum;
     if (!provider || switching.current || sending.current || busy) return;

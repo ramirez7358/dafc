@@ -2,6 +2,20 @@
 export class InvalidSnapshotError extends Error {}
 export interface ChainPoint { number: bigint; hash: string }
 interface IndexedEvent { blockNumber: bigint; logIndex: number; transactionHash: string }
+export async function retryTransientHeaderRead<T>(
+  read: () => Promise<T>,
+  wait: (milliseconds: number) => Promise<void> = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)),
+): Promise<T> {
+  for (const delay of [500, 1000]) {
+    try { return await read(); }
+    catch (error) {
+      if (!(error instanceof Error) || !/header not found/i.test(error.message)) throw error;
+      await wait(delay);
+    }
+  }
+  return read();
+}
+
 export class EventStore<T extends IndexedEvent> {
   private current?: { key: string; point: ChainPoint; events: T[] };
   private revision = 0;

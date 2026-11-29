@@ -14,9 +14,10 @@ test('Importes exactos: rechaza redondeos, exponentes y cero', () => {
   expect(amount('1', 0)).toBe(1n);
   expect(() => amount('1.0', 0)).toThrow();
   expect(amount(String(2n ** 256n - 1n), 0)).toBe(2n ** 256n - 1n);
-  expect(() => amount(String(2n ** 256n), 0)).toThrow();
+  expect(() => amount(String(2n ** 256n), 0)).toThrow('El importe debe ser menor que 2²⁵⁶.');
   expect(amount('9007199254740993.123456', 6)).toBe(9007199254740993123456n);
   expect(format(9007199254740993123456n, 6)).toBe('9007199254740993.123456');
+  expect(() => amount('0', 6)).toThrow('El importe debe ser mayor que cero.');
   for (const input of ['1.0000001', '1e3', '-1', '0', '1,25', 'Infinity', ' 1']) expect(() => amount(input, 6)).toThrow();
 });
 test('Lectura pública sin proveedor; capturas desktop y móvil', async ({ page }) => {

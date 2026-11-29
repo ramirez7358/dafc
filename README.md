@@ -74,6 +74,19 @@ Anvil usa 127.0.0.1:8545 y chainId 31337; web en http://127.0.0.1:5173. `forge t
 
 La demo exige Anvil nuevo (bloque 0). Tras reiniciar, regenerar con `npm run demo:local`; validar artefactos con `npm run demo:export`. ABI, direcciones y evidencia en `deployments/`. Receta y cuentas públicas en [demo local](docs/10-desarrollo-local.md#demo-local--fase-4a). El frontend importa estos artefactos y valida el despliegue antes de leer u operar; recargar la web tras regenerarlos.
 
+### Interfaz con contratos de Sepolia desplegados desde Remix
+
+Para probar la interfaz contra tus contratos de Sepolia no hace falta instalar
+Foundry, iniciar Anvil ni redesplegar. Copiá la plantilla
+[`apps/web/.env.sepolia.example`](apps/web/.env.sepolia.example) a
+`apps/web/.env.sepolia.local`, completá las direcciones Remix y ejecutá
+`npm run dev:sepolia`. La guía con los pasos para obtenerlas y validar el
+despliegue está en [desarrollo local](docs/10-desarrollo-local.md#interfaz-contra-sepolia-desplegada-con-remix).
+En **Socios**, el carnet vigente aparece primero. Debajo hay opciones plegables
+separadas para obtener MOCK y mostrarlo en MetaMask; obtenerlo no crea
+membresía ni derechos de voto.
+Usá únicamente Sepolia y el token mock; no es dinero real.
+
 ## Extensión de votación — especificación aprobada
 
 El prompt 11 quedó completado y el usuario aprobó V1–V8 el 2026-11-01.

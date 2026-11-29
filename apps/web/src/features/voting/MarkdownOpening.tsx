@@ -32,7 +32,7 @@ export function MarkdownOpening({ send, enabled, busy }: Actions) {
         const { title, hash } = markdownSheet(markdown);
         const issuedAt = Date.now();
         const nonce = crypto.randomUUID();
-        const message = publicationMessage(location.origin, manifest.deploymentBlockHash, hash, issuedAt, nonce);
+        const message = publicationMessage(location.origin, manifest.deploymentBlockHash, hash, issuedAt, nonce, manifest.chainId);
         const signature = await wallet.request({ method: 'personal_sign', params: [toHex(message), account] });
         if (!context.isCurrent(identity)) throw Error('La cuenta o red cambió. Volvé a revisar la ficha.');
         const response = await fetch(pinataPath, {

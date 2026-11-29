@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Copy, X } from 'lucide-react';
 import { Link } from '../../app/router';
-import { contracts, type ActivityEvent, type Snapshot } from '../../lib/chain';
+import { contracts, manifest, type ActivityEvent, type Snapshot } from '../../lib/chain';
 import { describeEvent, exactJSON } from './describeEvent';
 import { activityModules, blockDate, eventKey, eventModule } from './activityModel';
 
@@ -41,7 +41,9 @@ export function EventDetail({ event, data, timestamp, related, onSelect, onClose
     </dl>
     <h3>Parámetros emitidos</h3><dl className="activity-parameters">{Object.entries(event.args).map(([key, value]) => <div key={key}><dt>{key}</dt><dd><pre>{typeof value === 'object' && value !== null ? exactJSON(value) : String(value)}</pre></dd></div>)}</dl>
     <details><summary>Parámetros exactos · enteros en unidades originales</summary><pre>{exactJSON(event.args)}</pre></details>
-    <p className="note">Anvil local no tiene un explorador configurado. La evidencia completa está disponible aquí.</p>
+    <p className="note">{manifest.chainId === 11155111
+      ? <a href={`https://sepolia.etherscan.io/tx/${event.transactionHash}`} target="_blank" rel="noreferrer">Ver transacción en Sepolia Etherscan</a>
+      : 'Anvil local no tiene un explorador configurado.'} La evidencia completa está disponible aquí.</p>
     {related.length > 1 && <div className="activity-related"><h3>Eventos de la misma transacción · {related.length}</h3>{related.map(e => <button className="secondary" key={eventKey(e)} disabled={eventKey(e) === eventKey(event)} onClick={() => { onSelect(e); dialog.current?.scrollTo({ top: 0 }); }}>Log {e.logIndex} · {describeEvent(e, data).title}</button>)}</div>}
   </dialog>;
 }
