@@ -1494,3 +1494,57 @@ un segundo ciclo de refresco o firma.
   sigue después de la aprobación del consejo, y el voto de socios tiene su
   propia apertura. La ejecución del pago sigue siendo una acción posterior.
   El asistente usa el contrato y las rutas de publicación existentes.
+
+## Alta de socios con aprobación de Secretaría
+
+El esquema 7 exige solicitud, decisión y primer pago desde la wallet
+solicitante. Secretaría es el segundo asiento del Consejo. La facultad de
+aprobar y rechazar pasa al reemplazo de ese asiento. Las altas aprobadas
+siguen vigentes después de un cambio de cargo. Las renovaciones usan el
+circuito de cuotas existente. Una baja exige volver a solicitar el ingreso.
+
+El formulario requiere nombre, apellido, fecha de nacimiento y email.
+Los campos se guardan sin publicar en la base SQLite del servicio local,
+`~/.dafc/admissions/admissions.sqlite`. El servidor permite una solicitud
+por generación de cada wallet. Secretaría lee las pendientes y el
+solicitante consulta su estado. El rechazo es privado y termina la solicitud
+para esa generación. Esos registros permanecen en la base local tras la
+resolución. La aprobación efectiva se lee de Anvil y prevalece si la wallet
+de Secretaría firma una aprobación por fuera de la bandeja.
+
+Para abrir la bandeja o consultar una solicitud se firma un desafío de uso
+único, vinculado a la wallet, al origen y al despliegue. La sesión vence una
+hora después de la firma. La pestaña conserva el token y su vencimiento en
+`sessionStorage` para la misma wallet y despliegue. Al recargar, el navegador
+vuelve a consultar el servidor antes de mostrar la solicitud o la bandeja.
+Reiniciar Vite invalida las sesiones en memoria. El servidor consulta el cargo vigente en Anvil para
+cada acceso de Secretaría. El proceso local y el usuario del sistema que
+custodia la base tienen acceso a sus datos. Usar solamente datos ficticios:
+el esquema de demo utiliza claves públicas de Anvil, carece de verificación
+de correo o identidad civil y su base local no está cifrada.
+
+La aprobación en Registry registra la wallet solicitante y la de Secretaría.
+El primer pago la consume y activa o reactiva la membresía y su carnet en la
+misma transacción. Los datos del formulario, sus hashes y la decisión de
+rechazo quedan fuera de cadena. Los fundadores se registran al desplegar y
+el script de demo autoriza las cuentas ficticias con la wallet de Secretaría.
+Los esquemas anteriores siguen disponibles con sus reglas originales.
+
+Inicio y Decisiones muestran un acceso a la bandeja para Secretaría. Con una
+sesión privada vigente, el servidor devuelve solo el total de solicitudes
+pendientes para sumarlo a las acciones de la cuenta. Los datos personales
+se consultan en la bandeja de Socios.
+
+## Red configurable de la web
+
+`VITE_CHAIN_ID` y `VITE_RPC_URL` configuran la misma red para Vite y el
+navegador. Si se omiten, se toman del manifiesto. `VITE_CHAIN_NAME` define
+el nombre que se muestra al solicitar el cambio de red. La app contrasta
+el ID del manifiesto, el ID del RPC y el hash del bloque de despliegue.
+También conserva las comprobaciones del código desplegado y los bloques
+reportados por la wallet al enviar transacciones. Para verificar una cuenta
+en Solicitudes, la wallet firma un desafío de acceso. El servidor lo vincula
+a la cuenta y al despliegue que verificó mediante el RPC configurado.
+El RPC puede ser HTTPS o HTTP de loopback.
+Los scripts de demo usan Anvil de loopback, tokens mock y un ID de prueba
+seleccionado con `DAFC_CHAIN_ID`.

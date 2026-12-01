@@ -5,7 +5,7 @@ import { client, load, read, root } from './common.mjs';
 const m = await load();
 if (m.status !== 'ready') throw Error('Complete demo:local first');
 const block = await client.getBlock();
-const context = { chainId: '31337', governance: m.contracts.ClubGovernance.address, voting: m.contracts.ClubVoting.address,
+const context = { chainId: String(m.chainId), governance: m.contracts.ClubGovernance.address, voting: m.contracts.ClubVoting.address,
   deploymentBlock: m.deploymentBlock, deploymentBlockHash: m.deploymentBlockHash };
 const directory = `proposals/published/${m.deploymentBlockHash.slice(2)}/${block.hash.slice(2, 18)}`;
 await mkdir(`${root}deployments/content/${directory}`, { recursive: true });

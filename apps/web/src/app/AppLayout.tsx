@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { FileCheck, Flag, History, House, Landmark, Network, Users, Vote, Wallet } from 'lucide-react';
 import { InformationDialog } from '../components/wallet/InformationDialog';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { client, label, manifest, short } from '../lib/chain';
+import { client, label, short } from '../lib/chain';
 import { useApp } from './AppProvider';
 import { Link, resolveRoute, screens, useRouter } from './router';
 import { navigation } from '../lib/navigation';
@@ -93,7 +93,7 @@ export function AppLayout() {
     </dialog>
     <a className="skip-link" href="#contenido">Ir al contenido</a>
     <header className="app-header"><Link className="wordmark" href="/">DAFC<span>Club comunitario</span></Link>
-      <div className="header-actions">{!isGuide && <button className="secondary" disabled={refreshing || busy} onClick={() => void refresh()}>{refreshing ? 'Actualizando…' : 'Actualizar estado'}</button>}<InformationDialog /><div className="wallet"><button onClick={connect} disabled={busy}>{account ? `${label(account)} · ${short(account)}` : 'Conectar wallet'}</button></div></div>
+      <div className="header-actions">{!isGuide && <button className="secondary" disabled={refreshing || busy} onClick={() => void refresh()}>{refreshing ? 'Actualizando…' : 'Actualizar estado'}</button>}<InformationDialog /><div className="wallet"><button onClick={connect} disabled={busy || switchingNetwork}>{account ? `${label(account)} · ${short(account)}` : 'Conectar wallet'}</button></div></div>
       <button className="menu-toggle" ref={menuButton} aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>Menú de navegación</button>
     </header>
     <div className="app-body"><nav id="navigation" className={`sidebar ${menu ? 'is-open' : ''}`} aria-label="Pantallas" onKeyDown={event => { if (event.key === 'Escape') { setMenu(false); menuButton.current?.focus(); } }}>
@@ -107,12 +107,12 @@ export function AppLayout() {
       <h1 ref={title} tabIndex={-1} className={route.kind === 'screen' || route.kind === 'creation' || route.kind === 'bindingRevision' ? 'route-title-hidden' : 'route-title'}>{route.title}</h1>
       {walletError && <p role="alert" className="error">{walletError}</p>}
       {!isGuide && account && network !== client.chain.id && <div className="error">
-        <p role="alert">Red incorrecta: {network ?? 'desconocida'}. La plataforma usa {client.chain.name} (chainId {client.chain.id}, RPC {manifest.rpcUrl}). La lectura pública continúa; operaciones deshabilitadas.</p>
+        <p role="alert">Red incorrecta: {network ?? 'desconocida'}. La plataforma usa {client.chain.name} (chainId {client.chain.id}, RPC {client.chain.rpcUrls.default.http[0]}). La lectura pública continúa; operaciones deshabilitadas.</p>
         <button type="button" disabled={busy || switchingNetwork} onClick={() => void switchNetwork()}>
           {switchingNetwork ? 'Esperando confirmación en la wallet…' : 'Cambiar a la red de la plataforma'}
         </button>
       </div>}
-      {!isGuide && error && <div role="alert" className="error"><p>No se pudo validar o leer el despliegue. Verificá Anvil y volvé a intentar con Actualizar estado.</p><details><summary>Detalle de lectura y recuperación</summary><pre>{error}</pre><p>Si el despliegue cambió, ejecutá npm run demo:export. Tras regenerar artefactos, reiniciá Vite y recargá esta página.</p></details></div>}
+      {!isGuide && error && <div role="alert" className="error"><p>No se pudo validar o leer el despliegue. Verificá el RPC y volvé a intentar con Actualizar estado.</p><details><summary>Detalle de lectura y recuperación</summary><pre>{error}</pre><p>Si el despliegue cambió, actualizá el manifiesto y reiniciá Vite.</p></details></div>}
       {statusTarget ? createPortal(transactionStatus, statusTarget) : transactionStatus}
       <RoutePage route={route} setDepositStatusTarget={setDepositStatusTarget} />
     </main></div>

@@ -1,5 +1,4 @@
 import { BaseError, ContractFunctionRevertedError, createPublicClient, createWalletClient, custom, type Address, type EIP1193Provider, type Hex } from 'viem';
-import { foundry } from 'viem/chains';
 import { client, contracts, manifest, same, validateDeployment, type ContractName } from './chain';
 export type Provider = EIP1193Provider;
 declare global { interface Window { ethereum?: Provider } }
@@ -12,22 +11,36 @@ export function txError(error: unknown): TxState {
   const revert = error instanceof BaseError ? error.walk(e => e instanceof ContractFunctionRevertedError) : chain;
   if (revert instanceof ContractFunctionRevertedError) {
     const name = revert.data?.errorName ?? revert.shortMessage;
-    const explanation: Record<string, string> = { Soulbound: 'El carnet no permite transferencias ni aprobaciones.', InvalidMembership: 'La membresía institucional no admite esta operación.', MembershipOverdue: 'La cuota está en mora; regularizá para continuar.', PeriodAlreadyPaid: 'La cuota de este mes ya fue pagada.', MonthlyFeesRequired: 'El alta requiere el pago de la cuota desde la wallet del socio.', LimitExceeded: 'El importe supera el límite por pago.', InsufficientBudget: 'El presupuesto restante o los fondos de Tesorería no alcanzan.', InvalidDelegate: 'El permiso ya no está vigente.', EnforcedPause: 'El módulo está en pausa.', TreasuryPaused: 'Tesorería está en pausa.', UnexpectedTokenBalance: 'El saldo mock no coincide con el movimiento esperado.', ERC20InsufficientAllowance: 'La autorización de tokens no alcanza.', ERC20InsufficientBalance: 'El saldo mock no alcanza.' };
+    const explanation: Record<string, string> = { AdmissionApprovalRequired: 'Secretaría debe aprobar tu solicitud antes del pago.', OnlySecretary: 'Solo Secretaría puede aprobar solicitudes.', AdmissionAlreadyApproved: 'La wallet ya tiene una aprobación vigente.', Soulbound: 'El carnet no permite transferencias ni aprobaciones.', InvalidMembership: 'La membresía institucional no admite esta operación.', MembershipOverdue: 'La cuota está en mora; regularizá para continuar.', PeriodAlreadyPaid: 'La cuota de este mes ya fue pagada.', MonthlyFeesRequired: 'El alta requiere el pago de la cuota desde la wallet del socio.', LimitExceeded: 'El importe supera el límite por pago.', InsufficientBudget: 'El presupuesto restante o los fondos de Tesorería no alcanzan.', InvalidDelegate: 'El permiso ya no está vigente.', EnforcedPause: 'El módulo está en pausa.', TreasuryPaused: 'Tesorería está en pausa.', UnexpectedTokenBalance: 'El saldo mock no coincide con el movimiento esperado.', ERC20InsufficientAllowance: 'La autorización de tokens no alcanza.', ERC20InsufficientBalance: 'El saldo mock no alcanza.' };
     return { status: 'reverted', message: `Transacción revertida: ${explanation[name] ?? 'Las condiciones actuales del contrato impiden esta operación.'} (${name})` };
   }
   return { status: 'error', message: error instanceof BaseError ? error.shortMessage : error instanceof Error ? error.message : String(error) };
 }
-export async function checkWallet(provider: Provider, account: Address) {
-  const wallet = createWalletClient({ chain: foundry, transport: custom(provider) });
-  if (await wallet.getChainId() !== 31337) throw Error('Red incorrecta. Cambiá la wallet a Anvil (31337).');
+export async function checkWalletAccount(provider: Provider, account: Address) {
+  const wallet = createWalletClient({ chain: client.chain, transport: custom(provider) });
+  if (await wallet.getChainId() !== client.chain.id) throw Error(`Red incorrecta. Cambiá la wallet a ${client.chain.name} (ID ${client.chain.id}).`);
   if (!same((await wallet.getAddresses())[0], account)) throw Error('La cuenta cambió. Revisá la operación y reintentá.');
-  // A wallet can cache a numbered block from before an Anvil restart.
-  const walletBlock = await createPublicClient({ transport: custom(provider) }).getBlock({ blockTag: 'latest' });
-  const mismatch = 'No se pudo verificar que la wallet esté en el Anvil actual.';
-  if (walletBlock.number < BigInt(manifest.deploymentBlock)
-    || walletBlock.number > await client.getBlockNumber({ cacheTime: 0 })) throw Error(mismatch);
-  const publicBlock = await client.getBlock({ blockNumber: walletBlock.number });
-  if (!same(walletBlock.hash, publicBlock.hash)) throw Error(mismatch);
+}
+export async function checkWallet(provider: Provider, account: Address) {
+  await checkWalletAccount(provider, account);
+  const walletRpc = createPublicClient({ cacheTime: 0, transport: custom(provider) });
+  const deploymentBlock = BigInt(manifest.deploymentBlock);
+  const matches = async (height: bigint, hash: Hex) => {
+    if (height < deploymentBlock) return false;
+    const block = await client.getBlock({ blockNumber: height }).catch(() => null);
+    return block?.number === height && same(hash, block.hash);
+  };
+
+  const latest = await walletRpc.getBlock({ blockTag: 'latest' }).catch(() => null);
+  if (latest && await matches(latest.number, latest.hash)) return;
+
+  // Some wallet providers cache the "latest" response independently of numbered blocks.
+  const height = await walletRpc.getBlockNumber({ cacheTime: 0 }).catch(() => null);
+  if (height !== null && height >= deploymentBlock) {
+    const block = await walletRpc.getBlock({ blockNumber: height }).catch(() => null);
+    if (block?.number === height && await matches(height, block.hash)) return;
+  }
+  throw Error(`La wallet no devolvió un bloque que coincida con la red de la app. Revisá que la wallet use ${client.chain.rpcUrls.default.http[0]} con ID de cadena ${client.chain.id}.`);
 }
 export async function transact(provider: Provider, account: Address, name: ContractName, fn: string, args: readonly unknown[], update: (state: TxState) => void) {
   update({ status: 'validating', message: 'Validando despliegue, cuenta y simulación…' });
@@ -35,7 +48,7 @@ export async function transact(provider: Provider, account: Address, name: Contr
   let requestedSignature = false;
   try {
     await validateDeployment();
-    const wallet = createWalletClient({ chain: foundry, transport: custom(provider) });
+    const wallet = createWalletClient({ chain: client.chain, transport: custom(provider) });
     await checkWallet(provider, account);
     const contract = contracts[name];
     const abi = name === 'ClubBindingProposals' && fn === 'execute'
@@ -50,7 +63,7 @@ export async function transact(provider: Provider, account: Address, name: Contr
     update({ status: 'pending', message: 'Transacción pendiente de confirmación…', hash });
     const receipt = await client.waitForTransactionReceipt({ hash });
     const success = receipt.status === 'success';
-    update({ status: success ? 'confirmed' : 'reverted', message: success ? 'Transacción confirmada.' : 'Transacción revertida en Anvil.', hash: receipt.transactionHash, receiptBlock: receipt.blockNumber });
+    update({ status: success ? 'confirmed' : 'reverted', message: success ? 'Transacción confirmada.' : 'Transacción revertida en la red.', hash: receipt.transactionHash, receiptBlock: receipt.blockNumber });
     return success;
   } catch (error) {
     const state = txError(error);

@@ -1,4 +1,4 @@
-import type { Operation, Snapshot } from '../../lib/chain';
+import { client, type Operation, type Snapshot } from '../../lib/chain';
 import { object, uint, hex, type ProposalContext } from './proposal';
 
 export interface OperationReference {
@@ -45,7 +45,7 @@ export function parseReference(value: unknown): OperationReference {
 export function operationState(op: Operation, data: Pick<Snapshot, 'timestamp' | 'version' | 'threshold'>): string {
   if (op.executed) return 'Ejecutada';
   const expired = data.timestamp >= op.expiresAt;
-  if (op.chainId !== 31337n || op.version !== data.version) return `Invalidada${expired ? ' · también expirada' : ''}`;
+  if (op.chainId !== BigInt(client.chain.id) || op.version !== data.version) return `Invalidada${expired ? ' · también expirada' : ''}`;
   if (expired) return 'Expirada';
   if (op.effectiveApprovals !== undefined && op.approvals >= data.threshold && op.effectiveApprovals < data.threshold) return 'Pendiente de cuotas de consejeros';
   return op.approvals < data.threshold ? 'Pendiente de aprobaciones' : 'Lista para ejecutar (requiere simulación)';

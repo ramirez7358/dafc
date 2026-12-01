@@ -1,10 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { createPublicClient, createWalletClient, http, parseEventLogs, keccak256, toBytes, type Address, type Abi, type Hex } from 'viem';
 import { foundry } from 'viem/chains';
 import manifest from '../../../deployments/localhost.json' with { type: 'json' };
-import { wallet, choose, confirmed, go, payMembership } from './helpers';
+import { wallet, choose, confirmed, go, payMembership, approveTestAdmission } from './helpers';
 const client = createPublicClient({ transport: http('http://127.0.0.1:18545') });
-const signer = createWalletClient({ chain: foundry, transport: http('http://127.0.0.1:18545') });
+const signer = createWalletClient({ chain: { ...foundry, id: manifest.chainId }, transport: http('http://127.0.0.1:18545') });
 const accounts = Object.values(manifest.accounts) as Address[];
 const rpc = (method: string, params: unknown[] = []) => client.request({ method: method as never, params: params as never });
 const read = <T>(name: keyof typeof manifest.contracts | 'ClubMembership', fn: string, args: unknown[] = []) => {
@@ -25,18 +25,125 @@ let snapshot: unknown;
 test.beforeEach(async () => { snapshot = await rpc('evm_snapshot'); });
 test.afterEach(async () => { await rpc('evm_revert', [snapshot]); });
 
-test('Cuota: ingreso propio sin consejo, autorización exacta y contabilidad única', async ({ page }) => {
+async function submitAdmission(page: Page, firstName: string, email: string) {
+  await page.getByRole('button', { name: 'Verificar mi wallet' }).click();
+  const application = page.getByRole('form', { name: 'Solicitud de ingreso' });
+  await application.getByLabel('Nombre', { exact: true }).fill(firstName);
+  await application.getByLabel('Apellido', { exact: true }).fill('Ejemplo');
+  await application.getByLabel('Fecha de nacimiento').fill('1995-05-12');
+  await application.getByLabel('Email').fill(email);
+  await application.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Pendiente de revisión' })).toBeVisible();
+}
+
+async function mockWalletBlocks(page: Page) {
+  await page.evaluate(() => {
+    const provider = window.ethereum as unknown as {
+      request(args: { method: string; params?: unknown[] }): Promise<unknown>;
+    };
+    const request = provider.request.bind(provider);
+    provider.request = async args => {
+      const result = await request(args);
+      if (args.method === 'eth_getBlockByNumber' && result && typeof result === 'object'
+        && (args.params?.[0] === 'latest' || sessionStorage.getItem('test-other-anvil') === 'yes')) {
+        return { ...result, hash: `0x${'0'.repeat(64)}` };
+      }
+      return result;
+    };
+    sessionStorage.setItem('test-other-anvil', 'yes');
+  });
+}
+
+test('Cuota: solicitud privada, aprobación de Secretaría y primer pago', async ({ page }) => {
   const before = await read<bigint>('ClubTreasury', 'accountedFunds');
   const reserved = await read<bigint>('ClubTreasury', 'totalReserved');
   await wallet(page); await page.goto('/socios'); await choose(page, 6);
   const section = page.getByTestId('monthly-membership');
   await expect(section).toContainText('Sin membresía');
   await expect(section).toContainText('10 días después del vencimiento');
-  await page.getByText('Registrar mi membresía', { exact: true }).click();
+  await expect(page.getByRole('form', { name: 'Pagar cuota mensual' })).toHaveCount(0);
+  await submitAdmission(page, 'Lucía', 'lucia@example.test');
+  await page.reload();
+  await choose(page, 6);
+  await expect(page.getByRole('status').filter({ hasText: 'Pendiente de revisión' })).toBeVisible();
+  await page.getByRole('button', { name: 'Consultar estado de solicitud' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Estado consultado a las' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Pendiente de revisión' })).toBeVisible();
+  await expect(section).toContainText('Pago no habilitado');
+  await page.setViewportSize({ width: 320, height: 850 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/admission-pending-mobile.png' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  expect(await read<boolean>('ClubRegistry', 'admissionApproved', [accounts[6]])).toBe(false);
+  await choose(page, 0);
+  await expect(page.getByRole('button', { name: 'Abrir bandeja de solicitudes' })).toHaveCount(0);
+  await expect(page.getByText('lucia@example.test')).toHaveCount(0);
+  const headers = { Origin: 'http://127.0.0.1:15173' };
+  const challengeResponse = await page.request.post('/api/admissions/challenge', { headers, data: { account: accounts[0] } });
+  expect(challengeResponse.ok()).toBe(true);
+  const { challenge, message } = await challengeResponse.json();
+  const signature = await signer.signMessage({ account: accounts[0], message });
+  const credentials = { headers, data: { challenge, signature } };
+  const session = await page.request.post('/api/admissions/session', credentials);
+  expect(session.ok()).toBe(true);
+  const { token } = await session.json();
+  const denied = await page.request.post('/api/admissions/pending', { headers: { ...headers, Authorization: `Bearer ${token}` }, data: {} });
+  expect(denied.status()).toBe(403);
+  expect(await denied.text()).not.toContain('lucia@example.test');
+  const deniedCount = await page.request.post('/api/admissions/pending-count', { headers: { ...headers, Authorization: `Bearer ${token}` }, data: {} });
+  expect(deniedCount.status()).toBe(403);
+  await go(page, '/decisiones');
+  await expect(page.getByRole('region', { name: 'Solicitudes de ingreso' })).toHaveCount(0);
+  expect((await page.request.post('/api/admissions/session', credentials)).status()).toBe(401);
+  await choose(page, 1);
+  const admissionsDecision = page.getByRole('region', { name: 'Solicitudes de ingreso' });
+  await expect(admissionsDecision).toContainText('bandeja privada de Secretaría');
+  await admissionsDecision.getByRole('link', { name: 'Ir a la bandeja' }).click();
+  await expect(page).toHaveURL(/\/socios#solicitudes-de-ingreso$/);
+  const inbox = page.getByRole('region', { name: 'Solicitudes de ingreso' });
+  await expect(inbox).toContainText('La firma demuestra que controlás la wallet de Secretaría');
+  await expect(inbox.getByText('lucia@example.test')).toHaveCount(0);
+  await inbox.getByRole('button', { name: 'Abrir bandeja de solicitudes' }).click();
+  await expect(inbox.getByText('1 pendiente', { exact: true })).toBeVisible();
+  await expect(inbox.getByText('lucia@example.test')).toBeVisible();
+  await expect(inbox.getByText('12/05/1995')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 850 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await inbox.screenshot({ path: 'test-results/secretary-inbox-mobile.png' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await go(page, '/');
+  await expect(page.getByTestId('personal-tasks')).toContainText('1 solicitud requiere tu revisión.');
+  await expect(page.getByText('lucia@example.test')).toHaveCount(0);
+  await go(page, '/decisiones');
+  await page.getByRole('button', { name: /Requieren mi acción/ }).click();
+  await expect(admissionsDecision).toContainText('1 solicitud requiere tu revisión.');
+  await expect(page.getByText('lucia@example.test')).toHaveCount(0);
+  await admissionsDecision.getByRole('link', { name: 'Ir a la bandeja' }).click();
+  await expect(inbox).toBeFocused();
+  await inbox.getByRole('button', { name: 'Actualizar solicitudes' }).click();
+  await expect(inbox.getByText('Bandeja actualizada.')).toBeVisible();
+  await inbox.getByRole('button', { name: 'Aprobar solicitud' }).click();
+  await confirmed(page);
+  await expect(inbox.getByText('No hay solicitudes pendientes.')).toBeVisible();
+  await go(page, '/decisiones');
+  await expect(page.getByRole('button', { name: /Requieren mi acción/ }).locator('strong')).toHaveText('0');
+  await expect(admissionsDecision).toHaveCount(0);
+  await go(page, '/socios');
+  expect(await read<boolean>('ClubRegistry', 'admissionApproved', [accounts[6]])).toBe(true);
+  expect(await read<boolean>('ClubRegistry', 'isMember', [accounts[6]])).toBe(false);
+  await choose(page, 6);
+  await expect(page.getByText('lucia@example.test')).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'Solicitud aprobada' })).toBeVisible();
+  await page.getByText('Pagar primera cuota', { exact: true }).click();
   const form = page.getByRole('form', { name: 'Pagar cuota mensual', exact: true });
   await expect(form.getByLabel('Importe de la cuota mensual')).toHaveValue('10');
   await form.getByRole('button', { name: 'Revisar cuota', exact: true }).click();
-  await form.getByRole('button', { name: 'Autorizar cuota', exact: true }).click(); await confirmed(page);
+  await mockWalletBlocks(page);
+  const authorize = form.getByRole('button', { name: 'Autorizar cuota', exact: true });
+  await authorize.click();
+  await expect(page.getByTestId('transaction')).toContainText('La wallet no devolvió un bloque que coincida');
+  await page.evaluate(() => sessionStorage.removeItem('test-other-anvil'));
+  await authorize.click(); await confirmed(page);
   expect(await read<boolean>('ClubRegistry', 'isMember', [accounts[6]])).toBe(false);
   expect(await read<bigint>('ClubTreasury', 'accountedFunds')).toBe(before);
   expect(await read<bigint>('MockToken', 'allowance', [accounts[6], manifest.contracts.ClubTreasury.address])).toBe(10000000n);
@@ -64,6 +171,104 @@ test('Cuota: ingreso propio sin consejo, autorización exacta y contabilidad ún
   await go(page, '/consejo'); await choose(page, 0);
   await page.getByText('Preparar propuesta del consejo', { exact: true }).click();
   await expect(page.getByLabel('Acción a proponer', { exact: true }).locator('option[value="proposeAddMember"]')).toHaveCount(0);
+});
+
+test('Conectar wallet solicita el cambio a la red configurada y permite reintentar si se cancela', async ({ page }) => {
+  await wallet(page); await page.goto('/socios');
+  await page.evaluate(() => {
+    const { ethereum, walletTest } = window as unknown as {
+      ethereum: { request(args: { method: string; params?: unknown[] }): Promise<unknown> };
+      walletTest: { account(index: number): void; chain(id: string): void };
+    };
+    const request = ethereum.request.bind(ethereum);
+    let cancelSwitch = true;
+    let networkAdded = false;
+    walletTest.chain('0x1');
+    ethereum.request = async args => {
+      if (args.method === 'eth_requestAccounts') walletTest.account(8);
+      if (args.method === 'wallet_switchEthereumChain') {
+        const { chainId } = args.params?.[0] as { chainId: string };
+        if (cancelSwitch) {
+          cancelSwitch = false;
+          throw Object.assign(Error('User rejected request'), { code: 4001 });
+        }
+        if (!networkAdded) throw Object.assign(Error('Unrecognized chain'), { code: 4902 });
+        walletTest.chain(chainId);
+        return null;
+      }
+      if (args.method === 'wallet_addEthereumChain') {
+        sessionStorage.setItem('test-added-anvil', JSON.stringify(args.params?.[0]));
+        networkAdded = true;
+        return null;
+      }
+      return request(args);
+    };
+  });
+  await page.getByRole('button', { name: 'Conectar wallet', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Cancelaste la solicitud en la wallet' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Red incorrecta' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Verificar mi wallet' })).toHaveCount(0);
+
+  await page.locator('.wallet button').click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Red incorrecta' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Verificar mi wallet' })).toBeEnabled();
+  const network = await page.evaluate(() => JSON.parse(sessionStorage.getItem('test-added-anvil') ?? 'null'));
+  expect(network).toMatchObject({
+    chainId: `0x${manifest.chainId.toString(16)}`,
+    rpcUrls: [new URL(process.env.VITE_RPC_URL || manifest.rpcUrl).href],
+  });
+  if (process.env.VITE_CHAIN_NAME) expect(network.chainName).toBe(process.env.VITE_CHAIN_NAME);
+});
+
+test('La sesión de solicitudes dura una hora y se recupera solo para la misma wallet', async ({ page }) => {
+  await wallet(page); await page.goto('/socios'); await choose(page, 8);
+  await mockWalletBlocks(page);
+  const verify = page.getByRole('button', { name: 'Verificar mi wallet' });
+  const issuedAfter = Date.now();
+  const response = page.waitForResponse(r => r.url().endsWith('/api/admissions/session') && r.ok());
+  await page.getByRole('button', { name: 'Verificar mi wallet' }).click();
+  const { expires } = await (await response).json();
+  expect(expires).toBeGreaterThanOrEqual(issuedAfter + 60 * 60_000);
+  expect(expires).toBeLessThanOrEqual(Date.now() + 60 * 60_000);
+  const form = page.getByRole('form', { name: 'Solicitud de ingreso' });
+  await expect(form).toBeVisible();
+
+  await page.reload(); await choose(page, 9);
+  await expect(verify).toBeVisible();
+  await expect(form).toHaveCount(0);
+  await choose(page, 8);
+  await expect(form).toBeVisible();
+
+  await page.clock.setFixedTime(new Date(expires + 1));
+  await page.reload(); await choose(page, 8);
+  await expect(verify).toBeVisible();
+  await expect(form).toHaveCount(0);
+});
+
+test('Solicitud rechazada queda privada y el primer pago sigue bloqueado', async ({ page, context }) => {
+  await wallet(page); await page.goto('/socios'); await choose(page, 7);
+  await submitAdmission(page, 'Bruno', 'bruno@example.test');
+  const secretaryPage = await context.newPage();
+  await wallet(secretaryPage); await secretaryPage.goto('/socios'); await choose(secretaryPage, 1);
+  await secretaryPage.getByRole('button', { name: 'Abrir bandeja de solicitudes' }).click();
+  const application = secretaryPage.getByRole('listitem').filter({ hasText: 'bruno@example.test' });
+  await expect(application).toBeVisible();
+  await secretaryPage.reload(); await choose(secretaryPage, 1);
+  await expect(application).toBeVisible();
+  await application.getByRole('button', { name: 'Rechazar solicitud' }).click();
+  await expect(secretaryPage.getByText('Solicitud rechazada.', { exact: true })).toBeVisible();
+  await secretaryPage.close();
+  await page.getByRole('button', { name: 'Consultar estado de solicitud' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Estado consultado a las' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Solicitud rechazada' })).toBeVisible();
+  await expect(page.getByRole('form', { name: 'Pagar cuota mensual' })).toHaveCount(0);
+  expect(await read<boolean>('ClubRegistry', 'admissionApproved', [accounts[7]])).toBe(false);
+  expect(await read<boolean>('ClubRegistry', 'isMember', [accounts[7]])).toBe(false);
+  const unauthenticated = await page.request.post('/api/admissions/pending', {
+    headers: { Origin: 'http://127.0.0.1:15173' }, data: {},
+  });
+  expect(unauthenticated.status()).toBe(401);
+  expect(await unauthenticated.text()).not.toContain('bruno@example.test');
 });
 
 test('Gracia, mora y regularización conservan el voto histórico y bloquean permisos', async ({ page }) => {
@@ -182,6 +387,7 @@ test('Socios: carga inicial, error sin datos y recuperación explícita', async 
 });
 
 test('Carnet Soulbound: alta atómica, mora, baja y reingreso sin duplicar identidad', async ({ page }) => {
+  await approveTestAdmission(6);
   await wallet(page); await page.goto('/socios'); await choose(page, 6);
   const personal = page.getByTestId('monthly-membership');
   await expect(personal).toContainText('Carnet NFT todavía no emitido');
@@ -198,6 +404,8 @@ test('Carnet Soulbound: alta atómica, mora, baja y reingreso sin duplicar ident
   await expect(card).toContainText('Dado de baja · carnet conservado');
   await expect(card).toContainText('Sin elegibilidad actual');
   expect(await read<string>('ClubMembership', 'ownerOf', [tokenId])).toBe(accounts[6]);
+  await approveTestAdmission(6);
+  await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
   await payMembership(page);
   await expect(card).toContainText('Habilitado para integrar nuevos padrones');
   expect(await read<bigint>('ClubMembership', 'memberIdOf', [accounts[6]])).toBe(id);
@@ -217,9 +425,10 @@ test('Carnet Soulbound: alta atómica, mora, baja y reingreso sin duplicar ident
 });
 
 test('Carnet: reversión minada, emisión pendiente y cambio de wallet antes de confirmar', async ({ page }) => {
+  await approveTestAdmission(6);
   await wallet(page); await page.goto('/socios'); await choose(page, 6);
   const personal = page.getByTestId('monthly-membership');
-  await page.getByText('Registrar mi membresía', { exact: true }).click();
+  await page.getByText('Pagar primera cuota', { exact: true }).click();
   const form = page.getByRole('form', { name: 'Pagar cuota mensual', exact: true });
   await form.getByRole('button', { name: 'Revisar cuota', exact: true }).click();
   await form.getByRole('button', { name: 'Autorizar cuota', exact: true }).click(); await confirmed(page);

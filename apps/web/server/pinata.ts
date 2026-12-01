@@ -55,12 +55,12 @@ export function pinataPublication(jwt: string | undefined, gateway?: string): Pl
       } catch (e) { throw new RequestError(400, (e as Error).message); }
       if (binding && (typeof revision !== 'string' || !/^[1-9][0-9]{0,77}$/.test(revision)
         || BigInt(revision) > maxUint256)) throw new RequestError(400, 'Revisión inválida.');
-      if (binding && ((manifest.schemaVersion !== 5 && manifest.schemaVersion !== 6) || !module)) throw new RequestError(409, 'Instancia sin propuestas vinculantes.');
+      if (binding && ((![5, 6, 7].includes(manifest.schemaVersion ?? 0)) || !module)) throw new RequestError(409, 'Instancia sin propuestas vinculantes.');
       const now = Date.now();
       const expires = issuedAt + publicationWindow;
       if (issuedAt > now + 5000 || expires <= now) throw new RequestError(400, 'Firma vencida. Volvé a publicar.');
       const message = content
-        ? bindingPublicationMessage(origin, manifest.deploymentBlockHash, module!, revision as string, content.digest, expires, nonce)
+        ? bindingPublicationMessage(origin, client.chain.id, manifest.deploymentBlockHash, module!, revision as string, content.digest, expires, nonce)
         : publicationMessage(origin, manifest.deploymentBlockHash, sheet!.hash, issuedAt, nonce);
       let account;
       try { account = await recoverMessageAddress({ message, signature }); }

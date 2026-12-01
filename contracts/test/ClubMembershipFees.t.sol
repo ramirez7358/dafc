@@ -50,7 +50,13 @@ contract MembershipFeesFixture is Test {
         g.execute(id);
     }
 
+    function approveAdmission(address who) internal {
+        vm.prank(address(2));
+        r.approveAdmission(who);
+    }
+
     function pay(address who) internal {
+        if (!r.isMember(who) && !r.admissionApproved(who)) approveAdmission(who);
         vm.prank(who);
         r.payMonthlyFee();
     }
@@ -63,7 +69,44 @@ contract MembershipFeesFixture is Test {
 }
 
 contract ClubMembershipFeesTest is MembershipFeesFixture {
-    function testAutomaticAdmissionAndAccounting() public {
+    function testOnlySecretaryCanApproveAdmissionAndPaymentConsumesIt() public {
+        vm.expectRevert(ClubRegistry.AdmissionApprovalRequired.selector);
+        vm.prank(ALICE);
+        r.payMonthlyFee();
+        for (uint256 i = 1; i <= 4; ++i) {
+            if (i == 2) continue;
+            vm.expectRevert(ClubRegistry.OnlySecretary.selector);
+            vm.prank(address(uint160(i)));
+            r.approveAdmission(ALICE);
+        }
+        approveAdmission(ALICE);
+        assertTrue(r.admissionApproved(ALICE));
+        assertFalse(r.isMember(ALICE));
+        assertEq(t.accountedFunds(), 0);
+        pay(ALICE);
+        assertFalse(r.admissionApproved(ALICE));
+
+        vm.prank(address(1));
+        enact(g.proposeRemoveMember(ALICE));
+        vm.expectRevert(ClubRegistry.AdmissionApprovalRequired.selector);
+        vm.prank(ALICE);
+        r.payMonthlyFee();
+    }
+
+    function testSecretaryAuthorityFollowsCouncilSeat() public {
+        pay(ALICE);
+        vm.prank(address(1));
+        enact(g.proposeReplaceCouncil(address(2), ALICE));
+        assertEq(r.secretary(), ALICE);
+        vm.expectRevert(ClubRegistry.OnlySecretary.selector);
+        vm.prank(address(2));
+        r.approveAdmission(address(5));
+        vm.prank(ALICE);
+        r.approveAdmission(address(5));
+        assertTrue(r.admissionApproved(address(5)));
+    }
+
+    function testApprovedAdmissionAndAccounting() public {
         pay(ALICE);
         assertTrue(r.isMember(ALICE));
         assertTrue(r.isCurrent(ALICE));
@@ -77,7 +120,8 @@ contract ClubMembershipFeesTest is MembershipFeesFixture {
         assertEq(t.externalSurplus(), 0);
         assertEq(r.eligibleCountAt(r.membershipRevision(), NOV), 4);
         vm.expectRevert(ClubRegistry.PeriodAlreadyPaid.selector);
-        pay(ALICE);
+        vm.prank(ALICE);
+        r.payMonthlyFee();
         vm.prank(address(1));
         vm.expectRevert(ClubRegistry.MonthlyFeesRequired.selector);
         g.proposeAddMember(address(5));
@@ -198,6 +242,7 @@ contract ClubMembershipFeesTest is MembershipFeesFixture {
     }
 
     function testTransferFailuresRollBackAllMembershipAndAccounting() public {
+        approveAdmission(ALICE);
         for (uint256 mode = 1; mode <= 4; ++mode) {
             token.setMode(mode);
             uint256 rev = r.membershipRevision();
@@ -206,6 +251,7 @@ contract ClubMembershipFeesTest is MembershipFeesFixture {
             r.payMonthlyFee();
             assertFalse(r.isMember(ALICE));
             assertEq(r.membershipRevision(), rev);
+            assertTrue(r.admissionApproved(ALICE));
             assertEq(r.membershipGeneration(ALICE), 0);
             assertEq(t.accountedFunds(), 0);
             assertEq(token.balanceOf(address(t)), 0);
@@ -214,6 +260,8 @@ contract ClubMembershipFeesTest is MembershipFeesFixture {
     }
 
     function testInsufficientAllowanceAndBalanceAndUnauthorizedCollection() public {
+        approveAdmission(ALICE);
+        approveAdmission(address(99));
         vm.prank(ALICE);
         token.approve(address(t), 0);
         vm.prank(ALICE);
@@ -284,6 +332,7 @@ contract ClubMembershipFeesTest is MembershipFeesFixture {
     }
 
     function testFeeCallbackCannotReenterAccounting() public {
+        approveAdmission(ALICE);
         vm.prank(address(1));
         bytes32 op = g.proposeRecognizeSurplus(1);
         vm.prank(address(1));

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { rm } from 'node:fs/promises';
 import { keccak256 } from 'viem';
-import { guard, client, wallet, addresses, artifacts, output, outputDir, save, receipt, read, govern, transactions } from './common.mjs';
+import { guard, chainId, client, wallet, addresses, artifacts, output, outputDir, save, receipt, read, govern, transactions } from './common.mjs';
 
 await guard();
 assert.equal(await client.getBlockNumber({ cacheTime: 0 }), 0n, 'Deploy requires a clean Anvil at block 0; stop and restart your local instance');
 // Invalidate old exports before the first mutation. A partial run must never look complete.
 await rm(output, { force: true });
 await rm(`${outputDir}/demo-report.json`, { force: true });
-const m = { schemaVersion: 6, chainId: 31337, rpcUrl: client.transport.url,
+const m = { schemaVersion: 7, chainId, rpcUrl: client.transport.url,
   accounts: addresses, contracts: {}, status: 'deployed' };
 async function deploy(name, args = []) {
   await guard();
@@ -36,6 +36,7 @@ await govern(m, 'proposeLinkTreasury', [m.contracts.ClubTreasury.address, m.cont
 await govern(m, 'proposeLinkProjects', [m.contracts.CommunityProjects.address, m.contracts.MockToken.address]);
 await govern(m, 'proposeEnableMonthlyFees', [10_000_000n]);
 assert.equal(await read(m, 'ClubRegistry', 'monthlyFeesEnabled'), true);
+assert.equal(await read(m, 'ClubRegistry', 'secretary'), addresses.secretario);
 assert.equal(await read(m, 'ClubGovernance', 'threshold'), 2);
 assert.equal(await read(m, 'ClubGovernance', 'isCouncil', [addresses.desplegador]), false);
 assert.equal(await read(m, 'ClubRegistry', 'isMember', [addresses.desplegador]), false);

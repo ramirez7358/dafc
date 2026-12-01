@@ -213,3 +213,19 @@ El mapping de votos usa identidad estable y no generación. La elegibilidad
 histórica ignora validez actual, sin reactivar derechos fuera del snapshot.
 Recuperación de wallet, verificación de persona única y protección frente a
 múltiples wallets siguen fuera de alcance; no hay setter privilegiado incompleto.
+
+## Solicitudes de ingreso — esquema 7
+
+Secretaría concentra la decisión de admisión. Una clave comprometida puede
+autorizar wallets y consultar las solicitudes pendientes, y la persona a
+cargo puede demorar o rechazar solicitudes. La sustitución del asiento por
+gobernanza cambia quién puede decidir y acceder a la bandeja. Las
+autorizaciones ya emitidas se conservan.
+
+La API comprueba el origen local, la firma de un desafío de uso único y el
+cargo al leer o rechazar. La base de datos se guarda fuera del contenido
+público de Vite, con permisos del usuario local. Los datos pueden ser vistos
+por quien controle el proceso o el archivo. Las claves de la demo son
+públicas, por lo que se usan exclusivamente perfiles ficticios. La aprobación
+on-chain relaciona una wallet con el club y la wallet de Secretaría. El
+formulario y el rechazo quedan fuera de cadena.

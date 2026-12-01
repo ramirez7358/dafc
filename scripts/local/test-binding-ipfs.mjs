@@ -41,7 +41,7 @@ export async function verifyIpfsPublication({ output, freePort, manifest, digest
       id = '1', issuedAt = Date.now() } = {}) {
       const nonce = randomUUID();
       const { digest } = await bindingMarkdown(text);
-      const message = bindingPublicationMessage(origin, deployment, module, id, digest, issuedAt + publicationWindow, nonce);
+      const message = bindingPublicationMessage(origin, manifest.chainId, deployment, module, id, digest, issuedAt + publicationWindow, nonce);
       return { markdown: text, nonce, signature: await account.signMessage({ message }), issuedAt, revision: id };
     }
     async function post(body, status, requestOrigin = origin, path = bindingPublishPath) {

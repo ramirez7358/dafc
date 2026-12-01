@@ -4,7 +4,7 @@
 - Contratos: Solidity ^0.8.24, OpenZeppelin, Foundry.
 - Desarrollo local: Anvil; ERC-20 mock con 6 decimales.
 - Frontend: React + TypeScript + Vite + viem; monorepo con npm workspaces.
-- Backend: no requerido en MVP. Si se añade indexador, tratarlo como caché no autoritativa.
+- Servicio local de solicitudes: middleware de Vite con Node y SQLite. Autentica wallets por firma y verifica en Anvil quién ocupa Secretaría.
 
 ## Módulos
 - `ClubRegistry`: registro por wallet, cuota mensual, gracia/mora y padrón histórico; bajas por gobernanza.
@@ -327,13 +327,13 @@ y no añade backend. Las vistas de todas las entidades y la paginación local
 siguen creciendo con el historial; no se promete escala ilimitada. Resultado y
 medición reproducible en [cierre UI-F](10-desarrollo-local.md#cierre-ui-f22--lecturas-y-verificación).
 
-## Actualización: cuotas mensuales — 2026-11-03
+## Cuotas mensuales — diseño histórico del 2026-11-03
 
 La membresía nueva se obtiene pagando la cuota del mes calendario UTC desde
 la propia wallet, sin admisión por consejo. Gracia de 10 días; mora restringe
 participación nueva y permisos operativos, conservando historia y voto ya
 incluido en un padrón. La wallet es la única identificación del prototipo.
-Las reglas vigentes y excepciones de bootstrap están en
+Las reglas originales y excepciones de bootstrap están en
 [decisiones](06-decisiones.md#membresía-mensual-por-wallet--2026-11-03);
 las secciones anteriores conservan el comportamiento histórico.
 
@@ -367,3 +367,21 @@ los módulos nuevos participan sin un segundo caché ni backend. La transacción
 existente de cuota emite el carnet; no existe una segunda firma para mintearlo.
 Los builds históricos 4/5 quedan fijados en legacyMembershipBuild.ts, y esquema
 6 valida además Membership/Eligibility y sus enlaces. No hay migración de votos.
+
+## Solicitudes de ingreso — esquema 7
+
+Vite recibe el formulario y guarda los datos en `~/.dafc/admissions/admissions.sqlite`,
+fuera del árbol público de la aplicación y con permisos del usuario local.
+El acceso usa un desafío firmado, de un solo uso y asociado a la instancia.
+El servidor verifica nuevamente la wallet de Secretaría para cada lectura de
+la bandeja o rechazo. La sesión vence una hora después de la firma. El
+servidor la mantiene en memoria y el navegador conserva su token y vencimiento
+en la pestaña para recuperarla tras una recarga con la misma wallet y despliegue.
+La solicitud se identifica por instancia, wallet y generación de membresía.
+
+Registry verifica la aprobación al cobrar el primer pago. El frontend lee la
+autorización y el asiento de Secretaría al mismo bloque que el resto de la
+membresía. El permiso y el estado de pago se toman de Anvil. Los datos de la
+solicitud y el rechazo se mantienen en SQLite. Vite sirve la API en desarrollo
+y en vista previa local, los archivos estáticos por sí solos no incluyen la API.
+[Decisión y límites](06-decisiones.md#alta-de-socios-con-aprobación-de-secretaría).

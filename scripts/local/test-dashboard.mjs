@@ -1,7 +1,9 @@
 // Own isolated processes only. Never reset or transact against an existing Anvil.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readFile, writeFile, copyFile, mkdir, rm } from 'node:fs/promises';
+import { readFile, writeFile, copyFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createPublicClient, http } from 'viem';
@@ -19,7 +21,8 @@ const bindingOnly = process.argv.includes('--binding-only');
 const dashboardOnly = process.argv.includes('--dashboard-only');
 const soulboundOnly = process.argv.includes('--soulbound-only');
 const membersUiOnly = soulboundOnly || process.argv.includes('--members-ui-only');
-const membersOnly = membersUiOnly || process.argv.includes('--members-redesign-only');
+const networkOnly = process.argv.includes('--network-only');
+const membersOnly = networkOnly || membersUiOnly || process.argv.includes('--members-redesign-only');
 const decisionsOnly = process.argv.includes('--decisions-only');
 const verifyBinding = bindingOnly || process.argv.length === 2;
 const evidencePath = process.env.DAFC_WEB_EVIDENCE ?? (soulboundOnly || dashboardOnly ? 'docs/evidencia/carnets/confirmacion/' : membersOnly ? 'docs/evidencia/ui/socios-redisenados/' : decisionsOnly ? 'docs/evidencia/ui/decisiones/' : bindingOnly ? 'docs/evidencia/vinculantes/web/' : `docs/evidencia/cuotas/dashboard/${process.argv.includes('--remaining') ? 'restantes/' : process.argv.includes('--activity-only') ? 'revision-final/' : process.argv.includes('--details-only') ? 'detalles-finales/' : ''}`);
@@ -27,6 +30,7 @@ const evidence = new URL(evidencePath, root);
 const responseIndex = new URL('deployments/content/responses/demo-index.json', root);
 const responseBackup = await readFile(responseIndex).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
 await mkdir(bindingOnly ? evidence : new URL('regresion/', evidence), { recursive: true });
+const privateDir = await mkdtemp(join(tmpdir(), 'dafc-browser-'));
 const children = [];
 let cleanupPromise;
 function cleanup() { return cleanupPromise ??= stopAndRestore(); }
@@ -41,6 +45,12 @@ async function run(cmd, args, env) {
   if (code !== 0) throw Error(`${cmd} ${args.join(' ')}: exit ${code}`);
 }
 const rpc = 'http://127.0.0.1:18545';
+const chainId = networkOnly ? 42069 : 31337;
+const webNetwork = {
+  VITE_CHAIN_ID: String(chainId),
+  VITE_RPC_URL: networkOnly ? 'http://localhost:18545/' : rpc,
+  VITE_CHAIN_NAME: networkOnly ? 'Red de prueba DAFC' : '',
+};
 try {
   try { await fetch(rpc); throw Error('Port 18545 occupied; refusing to touch that instance'); }
   catch (e) { if (!e.cause) throw e; }
@@ -48,15 +58,15 @@ try {
   catch (e) { if (!e.cause) throw e; }
   try { await fetch(`https://127.0.0.1:${process.env.DAFC_CONTENT_PORT}`); throw Error(`Content port ${process.env.DAFC_CONTENT_PORT} occupied`); }
   catch (e) { if (e.cause?.code !== 'ECONNREFUSED') throw e; }
-  const anvil = start('anvil', ['--host', '127.0.0.1', '--port', '18545', '--chain-id', '31337', '--timestamp', '1793491200', '--silent'], {}, true);
+  const anvil = start('anvil', ['--host', '127.0.0.1', '--port', '18545', '--chain-id', String(chainId), '--timestamp', '1793491200', '--silent'], {}, true);
   const client = createPublicClient({ transport: http(rpc, { retryCount: 0 }) });
   let ready = false;
   for (let i = 0; i < 100 && anvil.exitCode === null; i++) {
-    try { ready = await client.getChainId() === 31337; if (ready) break; } catch {}
+    try { ready = await client.getChainId() === chainId; if (ready) break; } catch {}
     await delay(100);
   }
   if (!ready) throw Error('Isolated Anvil failed to start');
-  await run('npm', ['run', 'demo:local'], { DAFC_RPC_URL: rpc });
+  await run('npm', ['run', 'demo:local'], { DAFC_RPC_URL: rpc, DAFC_CHAIN_ID: String(chainId) });
   const cleanBase = await client.request({ method: 'evm_snapshot' });
   if (!bindingOnly && !decisionsOnly && !membersOnly && !dashboardOnly) {
     await run('npm', ['run', 'demo:proposals'], { DAFC_RPC_URL: rpc });
@@ -67,14 +77,16 @@ try {
   }
   const fixture = verifyBinding ? ['--import', './scripts/local/pinata-fixture.mjs'] : [];
   const bindingEnv = verifyBinding ? { PINATA_JWT: 'test-jwt', PINATA_GATEWAY: 'https://gateway.pinata.cloud', DAFC_PINATA_FIXTURE: '1' } : {};
-  const vite = start(process.execPath, [...fixture, 'node_modules/vite/bin/vite.js', 'apps/web', '--host', '127.0.0.1', '--port', '15173', '--strictPort'], bindingEnv, true);
+  const vite = start(process.execPath, [...fixture, 'node_modules/vite/bin/vite.js', 'apps/web', '--host', '127.0.0.1', '--port', '15173', '--strictPort'], { ...bindingEnv, ...webNetwork, DAFC_PRIVATE_DIR: privateDir }, true);
   ready = false;
   for (let i = 0; i < 100 && vite.exitCode === null; i++) {
     try { if ((await fetch('http://127.0.0.1:15173')).ok) { ready = true; break; } } catch {}
     await delay(100);
   }
   if (!ready) throw Error('Isolated Vite failed to start');
-  if (membersOnly) {
+  if (networkOnly) {
+    await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts', '--grep', 'red configurada|solicitud privada|sesión de solicitudes'], webNetwork);
+  } else if (membersOnly) {
     await run('npm', ['exec', '--workspace', 'apps/web', '--', 'playwright', 'test', 'membership.spec.ts', ...(soulboundOnly ? ['--grep', 'Carnet'] : []), ...(membersUiOnly ? [] : ['navigation.spec.ts'])]);
     for (const name of (soulboundOnly ? ['soulbound-mobile.png'] : ['membership-desktop.png', 'membership-mobile.png', 'soulbound-mobile.png', 'members-directory-desktop.png', 'members-directory-mobile.png', 'members-overdue.png'])) {
       await copyFile(new URL(`apps/web/test-results/${name}`, root), new URL(name, evidence));
@@ -199,6 +211,7 @@ async function stopAndRestore() {
     if (child.exitCode === null) child.kill('SIGKILL');
   }
   await Promise.all(paths.map((p, i) => writeFile(new URL(p, root), backups[i])));
+  await rm(privateDir, { recursive: true, force: true });
   if (responseBackup) await writeFile(responseIndex, responseBackup); else await rm(responseIndex, { force: true });
   if (responseReportBackup) await writeFile(responseReport, responseReportBackup); else await rm(responseReport, { force: true });
   if (indexBackup) await writeFile(indexPath, indexBackup); else await rm(indexPath, { force: true });

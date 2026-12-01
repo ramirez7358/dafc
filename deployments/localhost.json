@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "chainId": 31337,
   "rpcUrl": "http://127.0.0.1:8545",
   "accounts": {
@@ -1870,9 +1870,9 @@
           "inputs": []
         }
       ],
-      "transactionHash": "0xa748c4f730ab616e859fe4935837a42a5070ed448dad2677536dbb38ac8279d2",
-      "codeHash": "0xb8f398983163a70879aa08e5b4ad94811ab313dba4c47cdc484817c5a768adca",
-      "buildHash": "0x3796b64f322996a7369565a08100e040f8f0bc96a67269a59f09b44f08114cbc"
+      "transactionHash": "0x57b39f48cca3937d746e65b24111b06d09072bf34e26c1e7dbfde185bca7faef",
+      "codeHash": "0x3b1d9be1aabfe8a51c6dd0f8deed373a7795816ab93a9dc944048a45a06d87ad",
+      "buildHash": "0x1f64708e73d523fe27f64a9de4226bc238579a6361e95b4de5fc4fb70aadc947"
     },
     "ClubRegistry": {
       "address": "0xA44B9f3F5Bb8C278c1ee85D8F32517c6EFa64B0D",
@@ -1904,6 +1904,38 @@
         {
           "type": "function",
           "name": "addMember",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "admissionApproved",
+          "inputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "function",
+          "name": "approveAdmission",
           "inputs": [
             {
               "name": "account",
@@ -2290,6 +2322,38 @@
           "stateMutability": "nonpayable"
         },
         {
+          "type": "function",
+          "name": "secretary",
+          "inputs": [],
+          "outputs": [
+            {
+              "name": "",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "stateMutability": "view"
+        },
+        {
+          "type": "event",
+          "name": "AdmissionApproved",
+          "inputs": [
+            {
+              "name": "account",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            },
+            {
+              "name": "secretary",
+              "type": "address",
+              "indexed": true,
+              "internalType": "address"
+            }
+          ],
+          "anonymous": false
+        },
+        {
           "type": "event",
           "name": "MemberAdded",
           "inputs": [
@@ -2391,6 +2455,16 @@
         },
         {
           "type": "error",
+          "name": "AdmissionAlreadyApproved",
+          "inputs": []
+        },
+        {
+          "type": "error",
+          "name": "AdmissionApprovalRequired",
+          "inputs": []
+        },
+        {
+          "type": "error",
           "name": "AlreadyMember",
           "inputs": [
             {
@@ -2438,6 +2512,11 @@
         },
         {
           "type": "error",
+          "name": "OnlySecretary",
+          "inputs": []
+        },
+        {
+          "type": "error",
           "name": "PeriodAlreadyPaid",
           "inputs": []
         },
@@ -2452,8 +2531,8 @@
           "inputs": []
         }
       ],
-      "codeHash": "0xddc784b97bb0edfd89ee87517dfc0f51c2618e6880026720f2cac82db3c19d7c",
-      "buildHash": "0xd55371cb2b107e94634247dfea7c526a381275ee5c0815c16ee8c26718d737ff"
+      "codeHash": "0xda42221e743f38b59944091a2daee55c33bdfaee918f3bba18f29a23f890dbfa",
+      "buildHash": "0x28a2b6e41574e1ad810d21495cced110b370926555dff22bacd7ee387048b674"
     },
     "ClubMembership": {
       "address": "0xd9251350D7fD00D57BF78B6C38B260Ec099370f8",
@@ -3173,7 +3252,7 @@
           "inputs": []
         }
       ],
-      "transactionHash": "0xa748c4f730ab616e859fe4935837a42a5070ed448dad2677536dbb38ac8279d2",
+      "transactionHash": "0x57b39f48cca3937d746e65b24111b06d09072bf34e26c1e7dbfde185bca7faef",
       "codeHash": "0x094bae066d9c9f324639d89c56ddebf3c69b99b65006c62c11b9478388ec4ff3",
       "buildHash": "0xe2a296faa167f4fec758f4695670b4cc6ec4f5451487a9790ba5738e01010c78"
     },
@@ -3392,7 +3471,7 @@
           "stateMutability": "view"
         }
       ],
-      "transactionHash": "0xa748c4f730ab616e859fe4935837a42a5070ed448dad2677536dbb38ac8279d2",
+      "transactionHash": "0x57b39f48cca3937d746e65b24111b06d09072bf34e26c1e7dbfde185bca7faef",
       "codeHash": "0x5d115b44bfadc1d4c7c2e45e7294d2f51b7e1f44f4fd31db4907816badb53a63",
       "buildHash": "0x7bafcad76e66d7cb7a61635e1c245b56c76d4b7c16e12911dbc54bad5abe3a8e"
     },
@@ -3731,7 +3810,7 @@
           ]
         }
       ],
-      "transactionHash": "0xdc83d1fe3e863faa3987ff79c1ea1958481c6ccb0ef0bfed2ea623a0bb044007",
+      "transactionHash": "0x9381afa4bc381530d2b1b98ce5dcb18c59d47090d94c832dacd6b58ad45f9d43",
       "codeHash": "0x74f60001fcd03c977638e2407e88de64ef24c64d9221e6e175c0d45e40055320",
       "buildHash": "0x9a0c192257e384bcd608eeabd38f084decb8a45a95d263f9b1d9403b03df4fa1"
     },
@@ -4583,9 +4662,9 @@
           "inputs": []
         }
       ],
-      "transactionHash": "0xfa700169cc2b8cefedb3464210b24ce9933dbe255f6d3e193a9f1d30a395e2a1",
-      "codeHash": "0xb20888c62c1844ff13ec83dbb4d24f8135befcef8bade7009ebdb9175f892f9e",
-      "buildHash": "0x5845e94ee031a62c5a6968adb0bbbf142bcad1c2488888fc183e7980e161ea60"
+      "transactionHash": "0xabf48ac39f7c892f8fdca1b696e298762cdf1f11eadd0a902c83808f661f4dee",
+      "codeHash": "0x05472f24411d39317f48ea8431419b73dfdf5cadd4323f9ca64023f444089814",
+      "buildHash": "0x7d862b549c565eba13b55f376bafde3c8a744d33b4caf6e9ec0e1a1a630eb2f8"
     },
     "ClubBindingProposals": {
       "address": "0x21dB43cDD6FbD4998FF67Af132F953747BFaCb97",
@@ -5372,9 +5451,9 @@
           "inputs": []
         }
       ],
-      "transactionHash": "0xfa700169cc2b8cefedb3464210b24ce9933dbe255f6d3e193a9f1d30a395e2a1",
-      "codeHash": "0x64a20edb78bff2c10c82975f314b334a475fefefc27c80747c15a6e3a7718225",
-      "buildHash": "0x06201cc5bd7b88d8aece0afbf3c82e82be3718574b7e6f65c5c69ae8b2ec78fd"
+      "transactionHash": "0xabf48ac39f7c892f8fdca1b696e298762cdf1f11eadd0a902c83808f661f4dee",
+      "codeHash": "0x895210e9f633ab340ec7067ccccd8560c2f9ee4e94e8c1d7d2b0e4e5a22e0d74",
+      "buildHash": "0x150b53558395fd511cc32c43a11a2f3f2f0e2899f965531bfb4a135fc55148c7"
     },
     "CommunityProjects": {
       "address": "0x8ce361602b935680e8dec218b820ff5056beb7af",
@@ -5900,7 +5979,7 @@
           "inputs": []
         }
       ],
-      "transactionHash": "0x88aa89535f132ec6ca7e8538bc7f526f5ce48944cb84e973f9d74d421a9c9f07",
+      "transactionHash": "0x54875a2c32e8133ddb7f201f064fddb0010644b05bb3fb3eb59b7f51dd74573e",
       "codeHash": "0x535a495a4562d3748c17395fcd5d61f8d11f28767b0ea1a15c20bc66edafc2a0",
       "buildHash": "0x2c0b3c1d156aa9bfda296823cbf1eb121df68c1481a0c4fb8a55363f454b1690"
     },
@@ -6341,27 +6420,27 @@
           "inputs": []
         }
       ],
-      "transactionHash": "0xb52b93e9debd48eb5508611a67c6d23f741a5f8a78e8f348ca73592361bfb1c2",
-      "codeHash": "0x13c5881198b947bfb50df3d78f20329f913b63e3d08bddd2959fd0dcefbc4034",
-      "buildHash": "0x56bd1a8dfdd3820370d229aaeb354dcd4ca58f1307318baae095e1303aeac097"
+      "transactionHash": "0x636d88a04961265ceacfea52a5cd75fbf1cdbdc55d38438d3c5d436e4a7c9c65",
+      "codeHash": "0xf63951da17be1cdfaedb9626272f4788799d3b42081338d35238a0d8db028450",
+      "buildHash": "0xd07ce002d66f5eda2fbf15fcd16cecd69894b545658910a63d5677b0ab78136f"
     }
   },
   "status": "ready",
   "deploymentBlock": "1",
-  "deploymentBlockHash": "0xb2e295ffbbfc87572c7f030cccc3759a3c4cc1041a317f47d162484bc96ed957",
+  "deploymentBlockHash": "0x5f607fa7653c3948d8f592c0131502237d7d77ac1622b9fb8734be481e7a5a43",
   "capabilities": {
     "councilResponses": {
       "action": 18,
       "abiHash": "0xf7c44c9b7d9f4bfdf1148c00893a79ff94c88e4d515eed729381f83f5b1f02fe",
-      "buildHash": "0x3796b64f322996a7369565a08100e040f8f0bc96a67269a59f09b44f08114cbc"
+      "buildHash": "0x1f64708e73d523fe27f64a9de4226bc238579a6361e95b4de5fc4fb70aadc947"
     },
     "monthlyMembership": {
       "fee": "10000000",
       "graceDays": 10,
-      "registryBuildHash": "0xd55371cb2b107e94634247dfea7c526a381275ee5c0815c16ee8c26718d737ff"
+      "registryBuildHash": "0x28a2b6e41574e1ad810d21495cced110b370926555dff22bacd7ee387048b674"
     },
     "bindingProposals": {
-      "buildHash": "0x06201cc5bd7b88d8aece0afbf3c82e82be3718574b7e6f65c5c69ae8b2ec78fd"
+      "buildHash": "0x150b53558395fd511cc32c43a11a2f3f2f0e2899f965531bfb4a135fc55148c7"
     },
     "soulboundMembership": {
       "membershipBuildHash": "0xe2a296faa167f4fec758f4695670b4cc6ec4f5451487a9790ba5738e01010c78",
@@ -6371,673 +6450,691 @@
   "transactions": [
     {
       "label": "deploy ClubGovernance",
-      "hash": "0xa748c4f730ab616e859fe4935837a42a5070ed448dad2677536dbb38ac8279d2",
+      "hash": "0x57b39f48cca3937d746e65b24111b06d09072bf34e26c1e7dbfde185bca7faef",
       "blockNumber": "1",
       "status": "success"
     },
     {
       "label": "deploy MockToken",
-      "hash": "0xdc83d1fe3e863faa3987ff79c1ea1958481c6ccb0ef0bfed2ea623a0bb044007",
+      "hash": "0x9381afa4bc381530d2b1b98ce5dcb18c59d47090d94c832dacd6b58ad45f9d43",
       "blockNumber": "2",
       "status": "success"
     },
     {
       "label": "deploy ClubTreasury",
-      "hash": "0xfa700169cc2b8cefedb3464210b24ce9933dbe255f6d3e193a9f1d30a395e2a1",
+      "hash": "0xabf48ac39f7c892f8fdca1b696e298762cdf1f11eadd0a902c83808f661f4dee",
       "blockNumber": "3",
       "status": "success"
     },
     {
       "label": "deploy CommunityProjects",
-      "hash": "0x88aa89535f132ec6ca7e8538bc7f526f5ce48944cb84e973f9d74d421a9c9f07",
+      "hash": "0x54875a2c32e8133ddb7f201f064fddb0010644b05bb3fb3eb59b7f51dd74573e",
       "blockNumber": "4",
       "status": "success"
     },
     {
       "label": "deploy ClubVoting",
-      "hash": "0xb52b93e9debd48eb5508611a67c6d23f741a5f8a78e8f348ca73592361bfb1c2",
+      "hash": "0x636d88a04961265ceacfea52a5cd75fbf1cdbdc55d38438d3c5d436e4a7c9c65",
       "blockNumber": "5",
       "status": "success"
     },
     {
       "label": "ClubGovernance.proposeLinkVoting",
-      "hash": "0x360579aa9cebd5dfe0fa0dd7531f61b53d70cc4bb3ad0ad7382ca55c474c3fa5",
+      "hash": "0x8c50696d1b15e318768d30e563cdef392566fd0d2a65923e3bec37ae84432ca5",
       "blockNumber": "6",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0x28e1b41025f8afc175f6f9dc88848842ca7783bf5f886d4a90fb4e8148ba9936",
+      "hash": "0x93afcab8de731f6b451cd1d02a14852bd8756e948831d4be6109b2ac81e86b86",
       "blockNumber": "7",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0x8789696bedf9323da3d15680d4ad8973520c45a6aa5d692c6efaf863887cc1a2",
+      "hash": "0xf9144eba5ce684d749cfe866245a9133b5106847f2bc007519f7f7e4cf4dad4a",
       "blockNumber": "8",
       "status": "success"
     },
     {
       "label": "ClubGovernance.execute",
-      "hash": "0x6c222116cc19d3bba43167493221f5b30a3f33b33758e623758128a66fef9712",
+      "hash": "0x262bd97dff9e35eec06dac88d8a3fb6234742170c3e8340833cac7947b8ea464",
       "blockNumber": "9",
       "status": "success"
     },
     {
       "label": "ClubGovernance.proposeLinkTreasury",
-      "hash": "0xb9fea206c9784c4af95c1aecf053915a1dfb06e7e420feb02c9532dbd56597c4",
+      "hash": "0xab946808526da313b6df66dd9feb287e08c457aaf2b021da14dac230e57e60bf",
       "blockNumber": "10",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0xd6d3c74e067e0aa35173e5b1ea4e3bdecf4f2259e57b1ee0243bdee11377f5c2",
+      "hash": "0x4fc236843499ca80336912156dd029d5de3b6319b7cf09a07ac6e42fa54944b1",
       "blockNumber": "11",
       "status": "success"
     },
     {
       "label": "execute: InsufficientApprovals",
-      "hash": "0x9ace391a9062e40fd8f28c29ca018263f5282dc23ef84e88b979defa7c8c2b1a",
+      "hash": "0xd22872892f66dce720a40bae013998d6b8f486064359a5fe3144b434f7a88edc",
       "blockNumber": "12",
       "status": "reverted",
       "expectedError": "InsufficientApprovals"
     },
     {
       "label": "approve: AlreadyApproved",
-      "hash": "0x6f10783504e787a54473d37d570c79d4834c497f1ba3cfff192730c3d8f0991e",
+      "hash": "0xc94e74b089ee8dab1f3f7531d06538a5c7e8a22b7cdf6709d3b8203cf135db47",
       "blockNumber": "13",
       "status": "reverted",
       "expectedError": "AlreadyApproved"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0xd5fc8027aec2c753322b0672d37572ca1dac8acbdbe3018419445d7d610b4593",
+      "hash": "0x2cb7182a02bb42f99ef83461e5c0ae67268c992dfa359a72cb48ca2faa21e53f",
       "blockNumber": "14",
       "status": "success"
     },
     {
       "label": "ClubGovernance.execute",
-      "hash": "0x6b4b8eef7066832d76f20e389783dee9212a2ec5eedce6ab80807b28b7bd7556",
+      "hash": "0xd717975eb00d074349343bb559a942122e6cb286a8f0da6ce4222e92e9a09549",
       "blockNumber": "15",
       "status": "success"
     },
     {
       "label": "ClubGovernance.proposeLinkProjects",
-      "hash": "0x06f130b9cd9094d7d11c6de671824e947b22dea02db946b399d043974ed2330f",
+      "hash": "0x4d347d6922e4a9231b1e8054e45cbb1fbe41f5472ad78794ee57a83915847381",
       "blockNumber": "16",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0x9f771fcccb3a79d1e73a0958746ebc9c361b4a7caaac5d565df2bbe86631aded",
+      "hash": "0x7d1fbe9b1e6e1fe8765433e35d3f45327c89ca652f8e6cd69b52018c59e594db",
       "blockNumber": "17",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0x7cf994d25d27c861dcc2ef73ecebbd12ea136b6a84b17ec162eb6df6290d39de",
+      "hash": "0x5a7f5e85d15910b7731baa1584debce35c1f03961608c39f37d6442c588d7aee",
       "blockNumber": "18",
       "status": "success"
     },
     {
       "label": "ClubGovernance.execute",
-      "hash": "0xe88931a3deb5ee537bf636a0f871aae61b3f9f01a92c2936a9c0bb79d6a5ce53",
+      "hash": "0x368c67be0aa611ca9dfe843f015abc9429d7fdcb211237a16ef41690a6b0ded7",
       "blockNumber": "19",
       "status": "success"
     },
     {
       "label": "ClubGovernance.proposeEnableMonthlyFees",
-      "hash": "0x5ff554ad5199b17a5a4fe4288f99cb3a938a6ab44c9710266f1bf6a5dd554ced",
+      "hash": "0x6d3ba253f2745777c58d271907888f323d3725ac523479de86d6ec6d80e8bfd5",
       "blockNumber": "20",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0xecd90d859789571eb64e944c285e376b1d9309ba8bd4ef6a933f533806b0446e",
+      "hash": "0xa4b27defdb2d7cd22a5ec38916e2c83a65cf6adb0c5dabc240bd8ff8bd367ec7",
       "blockNumber": "21",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0x32d1eb2ef40525612c8d5998d7a95dd3c3ea8320a88c23324b2752614f1d2391",
+      "hash": "0x8243d2a8ed668a64ffcdd73b6eae25ff61d434b9debb26b436a3b3bd3a1575d4",
       "blockNumber": "22",
       "status": "success"
     },
     {
       "label": "ClubGovernance.execute",
-      "hash": "0x93dd82eae61f21d5471103c2aaeb9be23c840169df291304a48aaa1fd974cde0",
+      "hash": "0x14bd54478de3df15febb3b0a8d8c57668b31e01786da7da9d02a1f582915b299",
       "blockNumber": "23",
       "status": "success"
     },
     {
-      "label": "MockToken.mint",
-      "hash": "0x07024def2989de00639f9cf6a0be3e97d995642f80d033754a47ca60af1a9e76",
+      "label": "ClubRegistry.approveAdmission",
+      "hash": "0x3641871ee7e72822c3311b1438c77244fa3f93955246068441ba6863d6499857",
       "blockNumber": "24",
       "status": "success"
     },
     {
-      "label": "MockToken.approve",
-      "hash": "0x49e822fe96e2a21ab39499af33c9608a970ca7b1fcb2575974a4a1ba9ecf10c8",
+      "label": "MockToken.mint",
+      "hash": "0xdb24ae8f8288e15c2ac01543b13983ee2a5edae9883368408a1d146bb0e01ec6",
       "blockNumber": "25",
       "status": "success"
     },
     {
-      "label": "ClubRegistry.payMonthlyFee",
-      "hash": "0x10d1203765ae90de61f59b68aa4b3ca029543057f2ed95b17defffc93a42279d",
+      "label": "MockToken.approve",
+      "hash": "0xc82cd1187cf2f2678358df5f508da571c3a3e6a87810a6a834a4c26d2e1c33de",
       "blockNumber": "26",
       "status": "success"
     },
     {
-      "label": "MockToken.mint",
-      "hash": "0xd845c0748928896dc74d6a7bee2973de8b1996b3c28fff7abd647fbceb46a64c",
+      "label": "ClubRegistry.payMonthlyFee",
+      "hash": "0xec99fec48cff291e726e8e774e38d68e954639e68ede8f3f8924863e39f36c9a",
       "blockNumber": "27",
       "status": "success"
     },
     {
-      "label": "MockToken.approve",
-      "hash": "0xf0f82234ab812a7ee57a34af6ef1021cebc5e887e8770719339e6f726c73fb80",
+      "label": "ClubRegistry.approveAdmission",
+      "hash": "0xe93bcb9d56a65350f7bef750d82be110bb6f683d485bc0537def0fe2eba0ca43",
       "blockNumber": "28",
       "status": "success"
     },
     {
-      "label": "ClubRegistry.payMonthlyFee",
-      "hash": "0xe70c035241654f5f24fbb9eb1e49a7364f45b886ea541432ba518ca3b6a59611",
+      "label": "MockToken.mint",
+      "hash": "0x613b049ce6a67f3e70d20e862c6a7cf230069875b1fc895e2f73af66feef0b7a",
       "blockNumber": "29",
       "status": "success"
     },
     {
-      "label": "MockToken.mint",
-      "hash": "0xfe552e2513ef7d85f1a2a24d2fdcb0c60b8ba21a88778b25a4410c3193d6f0be",
+      "label": "MockToken.approve",
+      "hash": "0x40640bc20a0ed1dd02e1bd8a27c024bf40f285f8aedf611ee6a62fbf61ee63fd",
       "blockNumber": "30",
       "status": "success"
     },
     {
-      "label": "MockToken.approve",
-      "hash": "0xcd0e5d1c88fc52e8deab41496538d58aa4af468cc1449dac80d00ab4a4d2d944",
+      "label": "ClubRegistry.payMonthlyFee",
+      "hash": "0x340dbd9f196a1af4a47e12356bdffe77da5f8bd517cc9f41b367870136ed712f",
       "blockNumber": "31",
       "status": "success"
     },
     {
-      "label": "ClubRegistry.payMonthlyFee",
-      "hash": "0xf65cdbcc2b4d6c681da823b992c610ed3814db19bba2ff08168931aec5d6d348",
+      "label": "ClubRegistry.approveAdmission",
+      "hash": "0xedab108bc4dbc3cf5a0f21b57f42798e8076bbb24d91cf6d48f8b0a9e8d0d0d6",
       "blockNumber": "32",
       "status": "success"
     },
     {
-      "label": "proposeAddMember: NotCouncil",
-      "hash": "0x82fe8e709e8a56eb4c4e0d0cd74268b1bce08f3687356b5d4d695cff3015e624",
+      "label": "MockToken.mint",
+      "hash": "0x734c59002e53c854fa158c4f4ef47c7ff7c7c6a536cbca2c0234bc3010463995",
       "blockNumber": "33",
+      "status": "success"
+    },
+    {
+      "label": "MockToken.approve",
+      "hash": "0x05ead2682565b57b88aeac75c6722ddbfc0f0b3e40f259a68fd7345d2a607291",
+      "blockNumber": "34",
+      "status": "success"
+    },
+    {
+      "label": "ClubRegistry.payMonthlyFee",
+      "hash": "0x627f6b4fdbdc74a6cef692149a6076eaf12f6c132aa92080ca7bcf1b981bb6d7",
+      "blockNumber": "35",
+      "status": "success"
+    },
+    {
+      "label": "proposeAddMember: NotCouncil",
+      "hash": "0x75c0785d51e1eb6fb1bfe7641260d62bf9afcd7b553a05a5b9660892e9683ebb",
+      "blockNumber": "36",
       "status": "reverted",
       "expectedError": "NotCouncil"
     },
     {
       "label": "addMember: OnlyGovernance",
-      "hash": "0x6e2b38cd1a33e63bb6abe76d880dfaf6d47fda2a1c0ee1b5b71735a694e6cca0",
-      "blockNumber": "34",
+      "hash": "0x0f13811e6a3672e5cb81b33461bfea082a26ae4e56365e39e7bebcbcabdff621",
+      "blockNumber": "37",
       "status": "reverted",
       "expectedError": "OnlyGovernance"
     },
     {
       "label": "createCategory: OnlyGovernance",
-      "hash": "0xd5b61a6ed1ffde737e0302d0974c009699201cb1379e1cbdcba8e6cd1d5e6893",
-      "blockNumber": "35",
+      "hash": "0xa3e48149c4426dc27f45a2dda578eff975f4725ef12564705db332bec851b181",
+      "blockNumber": "38",
       "status": "reverted",
       "expectedError": "OnlyGovernance"
     },
     {
       "label": "MockToken.mint",
-      "hash": "0xce178ecc0991d7bdc843ca147ae1b137ac6134f3df26078f7be42b62209495ac",
-      "blockNumber": "36",
-      "status": "success"
-    },
-    {
-      "label": "MockToken.mint",
-      "hash": "0xadbb3749ffa4c3e3cb5c26eccc65db6840f00dc86bb283ba84fdb894a1650609",
-      "blockNumber": "37",
-      "status": "success"
-    },
-    {
-      "label": "MockToken.mint",
-      "hash": "0x21fb667662b931b35d5ffeb8a2a0d779434457cb54b5a45f2b19150045d00698",
-      "blockNumber": "38",
-      "status": "success"
-    },
-    {
-      "label": "MockToken.mint",
-      "hash": "0x3f3bdba5b1359bf8ea5dd2c515e6093984ea2ea256cb4813c82e796f23118f41",
+      "hash": "0x8c76e2c32e899fa192bf0a62728218b2c0009ef1d49b8977e7949a809991a9d0",
       "blockNumber": "39",
       "status": "success"
     },
     {
       "label": "MockToken.mint",
-      "hash": "0x78568f1869b12b022e335ec2cf5383c0ac3adfa4bd585fb078141d04b3463b11",
+      "hash": "0x58714be1eb7f50c09b9d60ad79e2cb149c41a81abf0312a06fb7d70137aa6ac6",
       "blockNumber": "40",
       "status": "success"
     },
     {
       "label": "MockToken.mint",
-      "hash": "0x99bd3bd71b8958ac07ff7cdcfe728a1c7e62b8877a65b667c5ff95bb7abb0324",
+      "hash": "0x00f05a05074a21c547f3e97d2f9052540f1bcd0b8bfe948e3cce8cb2361d3ba9",
       "blockNumber": "41",
       "status": "success"
     },
     {
       "label": "MockToken.mint",
-      "hash": "0x3155bab78a1839d615167d428852b3536ee6e58aceaed0a35d0f361778f92a04",
+      "hash": "0x67fd65dd2bcad9f1f8661f8d8b08bf98d8a53b4fc1a332d02d7576e8b4442768",
       "blockNumber": "42",
       "status": "success"
     },
     {
       "label": "MockToken.mint",
-      "hash": "0xebeb2bf6a20edfb147bad8e8b884e3648089502d2acbf815f277e60456456041",
+      "hash": "0x5eae5bebe99188043dd02ffb12ddb373201f6ae7d4c303ad8d52da0b65aea348",
       "blockNumber": "43",
       "status": "success"
     },
     {
-      "label": "MockToken.approve",
-      "hash": "0x7519f62b74ef2f661ca220159ae1c22c99cdb3ad711ef5dd71679fe9a9e1a91c",
+      "label": "MockToken.mint",
+      "hash": "0x1e6c0196a83f6a0e220b810aab6c102ec1699f3db63bff34478f9837bf34b5d9",
       "blockNumber": "44",
       "status": "success"
     },
     {
-      "label": "ClubTreasury.deposit",
-      "hash": "0xe3835149fa88560c14071ed926a841683c6e16fa687b9c029e144e8ac1d6a803",
+      "label": "MockToken.mint",
+      "hash": "0x25731cade09b562de967b0b0882b316082fb3f39095a188c8d59ce65374ca375",
       "blockNumber": "45",
       "status": "success"
     },
     {
-      "label": "MockToken.approve",
-      "hash": "0xce4cfd6eb5c59c2ed901afa12fb76b54dde75649cc20dc67fa4d65e948673f7a",
+      "label": "MockToken.mint",
+      "hash": "0x166fa73daa4bf71989925435607e29b96df44ada9bdf5a662fffa0021c648af1",
       "blockNumber": "46",
       "status": "success"
     },
     {
-      "label": "ClubTreasury.deposit",
-      "hash": "0xe4326231f7e6510c10aa123c2f5af000b2cdeae41116af82494cd8043d42be82",
+      "label": "MockToken.approve",
+      "hash": "0x4f6371513f44108b4faee6101164ff52d9b51d39e675119027b04f95dea056f1",
       "blockNumber": "47",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.proposeCreateCategory",
-      "hash": "0x6be1c7bdc80defdb5d8da3c6bd6a66c89223b381706ec285c96045a5157419d2",
+      "label": "ClubTreasury.deposit",
+      "hash": "0x5c3806b8452ba736d0a38f109c2f503e2e50676298f214aa8a78f24fb8ed17a1",
       "blockNumber": "48",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.approve",
-      "hash": "0xdd9f804238dd84c78d95e0a4df68d578f5ed63c972ca2c9f54dc4f63a3331279",
+      "label": "MockToken.approve",
+      "hash": "0x989e7f8238834b0264dec7a13b0b98849ed3022735e3ddd9a09b0d7fc02c800e",
       "blockNumber": "49",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.approve",
-      "hash": "0xe9a93988feaf0120e4955dd7a78e84f1557c8c6a730918b87057e6db199f1a33",
+      "label": "ClubTreasury.deposit",
+      "hash": "0x15e8dbc465c0cb889fd8a343d169057b8c214cd559e021606a53b525a60c03ec",
       "blockNumber": "50",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.execute",
-      "hash": "0x00e27f0e64654e3cd63608c7a29df8dc5164910e94294dd742a04298cb32fb99",
+      "label": "ClubGovernance.proposeCreateCategory",
+      "hash": "0x830115fb6f468cf8e9962346c9ccc1de620b70aaae1b4cca7bca4326de1175b3",
       "blockNumber": "51",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.proposeCreateCategory",
-      "hash": "0xbe94413d153a998813743caff4201f0e155764046b0b7463855279c3a00e92e0",
+      "label": "ClubGovernance.approve",
+      "hash": "0xd63dc87795b9b57209e5ad7a889947b69d11c3bd7316f0eb71e6549d43b37e33",
       "blockNumber": "52",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0x4add6a617314d63ce8c7bfc39e9a450c06e3e08273cd57affae528da8c2dc897",
+      "hash": "0x251ffd2ada5b8b0598418d8140f2a680223e50d8c870d340333087305da7342f",
       "blockNumber": "53",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.approve",
-      "hash": "0x381974da3ef268691807a712923b3823da24636016e51c967cbea6d73aad883e",
+      "label": "ClubGovernance.execute",
+      "hash": "0xa29bbd41173dd184f32043de56f5a6a89ea0a1680a4d758af3870ccf696ee1d5",
       "blockNumber": "54",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.execute",
-      "hash": "0x00bae0ffe4d167043b59c79ef3c21ec579f5b27d79f4e10c1d7eb4659af3d5b6",
+      "label": "ClubGovernance.proposeCreateCategory",
+      "hash": "0xbdaba70848ace6dcc061f723f2d9b9c19840bc1182600e80d1f36cc62763fb2e",
       "blockNumber": "55",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.proposeAllocateBudget",
-      "hash": "0x89f1817f4416571ecfd548adf412915948be25eb6fd44c33c2313912e0108ffd",
+      "label": "ClubGovernance.approve",
+      "hash": "0x070c023948aa93f47fc0f3ed985c60ba4318220f0b80b83ce6532d597103d6a7",
       "blockNumber": "56",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0x6ab448d361457dd8c65ba36ff2a9d1b90d6067eb14d33c7264ba54bc362563d0",
+      "hash": "0x6d945e19792a60f69d769138a3871cbcaa030d92fa9b04beea4556bb44685a17",
       "blockNumber": "57",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.approve",
-      "hash": "0x6d5d155993841ceadeb50bd107b19f66640b3652db1496ee33fa02b1136183e7",
+      "label": "ClubGovernance.execute",
+      "hash": "0xeed9e871fa640b72e4e4c608073cf7610f0263c7c006385de86ef6144356cc43",
       "blockNumber": "58",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.execute",
-      "hash": "0xe1110be560085e8ac4164a0d8219091864fef70404e38dacc62ea374a969c16d",
+      "label": "ClubGovernance.proposeAllocateBudget",
+      "hash": "0x1d67f1ee10ac9884236555bf3d54b5c4f3f8cd2493db1092daf61651973c668c",
       "blockNumber": "59",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.proposeAllocateBudget",
-      "hash": "0x3394172b7d22f8ee221470f94af4d7a9b5f97c4ae76694c9c67ed6c4ae933dce",
+      "label": "ClubGovernance.approve",
+      "hash": "0x9ecf31674d4e7a8d4081457fed16c7e69c2987c8be509b4221d1e51b7df715a0",
       "blockNumber": "60",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0xb769cd436aa1ad5d4effa20de6c1888e71cc1c6b05484c3c2f40eaa8e5ca0084",
+      "hash": "0xa7600e7a17b3bfe03bb5f092a7bfc76941d519b9d4314d6da51267b4d537ff0c",
       "blockNumber": "61",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.approve",
-      "hash": "0xa4dbd97a064342029dca23562bcd7042d59ca1084a690d7d3ffc206ac8e9813f",
+      "label": "ClubGovernance.execute",
+      "hash": "0x7221361168d456acabaf842037e816ccdf83d9e068a0cdd0959df3bee7ea9623",
       "blockNumber": "62",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.execute",
-      "hash": "0x60c70c41a6c0fb16dcb0cd031ad7562429d8c4edea280282e3f8c50be67c2157",
+      "label": "ClubGovernance.proposeAllocateBudget",
+      "hash": "0xea3ccdf31ba0c1e55353912633f356fce95e30c8d29b48e14e7c48b96aff391e",
       "blockNumber": "63",
       "status": "success"
     },
     {
-      "label": "pay: UnauthorizedPayment",
-      "hash": "0x86dd1a891a2dbd352deb35bad4fadf5e9d7750b7bfb1d1666f1b1dfda0c30483",
+      "label": "ClubGovernance.approve",
+      "hash": "0x63d7a28029a039266ddd53123547624d085ebda5fed633d2ed424d7912d8ed9b",
       "blockNumber": "64",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xaf70579a8415c35f55bfb3f1385ceceb85c7cf8931c84eb25bce1babb196c870",
+      "blockNumber": "65",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x54004e0492869cfedc6820981f538828ca3f76470ea09bec5385756b3a2d5e1e",
+      "blockNumber": "66",
+      "status": "success"
+    },
+    {
+      "label": "pay: UnauthorizedPayment",
+      "hash": "0xeaff23a4bf07d2d903457f18d4e0fff4840490a218c78ee2fd41fe82f6f08f6d",
+      "blockNumber": "67",
       "status": "reverted",
       "expectedError": "UnauthorizedPayment"
     },
     {
       "label": "pay: UnauthorizedPayment",
-      "hash": "0xda097f93e96222b61b6b6ac3cbb469f6e360d8ae5edeef3c5b082159c56bfea4",
-      "blockNumber": "65",
+      "hash": "0xb3bd2e90408d3a2fc065dd87e5f1c1147305dc4496ad129c1a150e052b08ea57",
+      "blockNumber": "68",
       "status": "reverted",
       "expectedError": "UnauthorizedPayment"
     },
     {
       "label": "ClubGovernance.proposeGrantDelegate",
-      "hash": "0x6abf37706b47b0518f6155649b5c3ac85d3f9a7e64d3ff4e90316a77240db112",
-      "blockNumber": "66",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.approve",
-      "hash": "0xe9d37261472240022163ac25b785c8c339a12deae8a4ce152f4550564ddf96fe",
-      "blockNumber": "67",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.approve",
-      "hash": "0x63fb3a8b0961145b254478cbf94e44a274ffb49c2b2423e74e9b507039d36ab4",
-      "blockNumber": "68",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.execute",
-      "hash": "0xf2878152c2618473bcc98295b280d646108cfdd9750c098e1a69545f87cf0b29",
+      "hash": "0x751bcf34dbdcd4d617e706fd3da5ea093d5a2b077c1956c4c4871d3909e01d2a",
       "blockNumber": "69",
       "status": "success"
     },
     {
-      "label": "ClubTreasury.pay",
-      "hash": "0xd183ce78f42377608af3d4d779e0023bbd01885aeb003cd188c5a738439b402e",
+      "label": "ClubGovernance.approve",
+      "hash": "0x172fccfc8e2079735e768197d9dd2274443c5ee4af413402a011a1583128085f",
       "blockNumber": "70",
       "status": "success"
     },
     {
-      "label": "pay: LimitExceeded",
-      "hash": "0x47b1b451480bf71bd828b85025311d566eb15a006e702ae109caafb351d87852",
+      "label": "ClubGovernance.approve",
+      "hash": "0x853658b2920792830593688e435352eb55994060b3ca310023ff2bbf02faabaa",
       "blockNumber": "71",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0xed79a29a61d4c540a38f4fddcf7713ab8ff208cf1a2318593fd8300c939a5228",
+      "blockNumber": "72",
+      "status": "success"
+    },
+    {
+      "label": "ClubTreasury.pay",
+      "hash": "0x128514ba3da103abfd9cb90290b5a3cd4b17f04799ef12ef0be7617e43ba5d29",
+      "blockNumber": "73",
+      "status": "success"
+    },
+    {
+      "label": "pay: LimitExceeded",
+      "hash": "0x45b8a9f1026c8ae1511f279c06ec2ef616ed5b964cd6bc1535c97cb428dd9395",
+      "blockNumber": "74",
       "status": "reverted",
       "expectedError": "LimitExceeded"
     },
     {
       "label": "pay: InsufficientBudget",
-      "hash": "0x68efa9e49f2bc37c1dd3f4f5b1be23d9283f0efa85b756dc2db572b6cdfc384b",
-      "blockNumber": "72",
+      "hash": "0x46ac41079c34756fb8ef6f9163c3198dbf24764809055c4cf1aa4e36431dc8d8",
+      "blockNumber": "75",
       "status": "reverted",
       "expectedError": "InsufficientBudget"
     },
     {
       "label": "pay: UnauthorizedPayment",
-      "hash": "0x0a36c5d84ab8c72c327d2e98fe979aab5d8cb95b2accc087a7b01b772a46d10d",
-      "blockNumber": "73",
+      "hash": "0xdb0127560086411982a65cde24bb1956ba34b9cfc2331bd97331c56ab2c2b197",
+      "blockNumber": "76",
       "status": "reverted",
       "expectedError": "UnauthorizedPayment"
     },
     {
       "label": "proposeAllocateBudget: NotCouncil",
-      "hash": "0x8bbf33b682e095e177f399973128500823dfe746d82bbbf2f2f8fc97650c4837",
-      "blockNumber": "74",
+      "hash": "0x670248fe1775abcdc2f786c9aaae3fb8c387d71dadc95c5722413f22079d7491",
+      "blockNumber": "77",
       "status": "reverted",
       "expectedError": "NotCouncil"
     },
     {
       "label": "ClubGovernance.proposeRevokeDelegate",
-      "hash": "0x359b9a1c43f9a5759314e9f63f1dadb25768e48e367542a774568ddea64b0bb2",
-      "blockNumber": "75",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.approve",
-      "hash": "0x0d92b424fa3d4a15ce8cc0dcef9fef7946c652235437a336f78ecb85f2316d35",
-      "blockNumber": "76",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.approve",
-      "hash": "0x78ca3c29906de152fd1d98e46cca83b59c52c7ec38dcbb0e5d83d26d43123dcc",
-      "blockNumber": "77",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.execute",
-      "hash": "0xf6a345bae378821d95f6a428ee653f92f970ffc1c113fc95f1328d443e9f4fe0",
+      "hash": "0x2caae505ef952f151aa7bc7187db8597d0e88ababdfc6e2888aef1cd7b9b4e0e",
       "blockNumber": "78",
       "status": "success"
     },
     {
-      "label": "pay: UnauthorizedPayment",
-      "hash": "0x7908bacfba3b3a381a344cc1ffa1dbfe5d5ff741461e8ffc7b7ff8cfc6ae9bdb",
+      "label": "ClubGovernance.approve",
+      "hash": "0xae69452742e772cc461f5b71a36a34426b5b629e61ef86e0c12fb9b7a8fdfcd2",
       "blockNumber": "79",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.approve",
+      "hash": "0xb210d826bbfb414b6093d46b77c50eae13ff7d847835b0bfe77b5cd91241d548",
+      "blockNumber": "80",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0xcba7ad9403cff4dc672705592eee790285fb9d0ca9148272a994378f451a94e7",
+      "blockNumber": "81",
+      "status": "success"
+    },
+    {
+      "label": "pay: UnauthorizedPayment",
+      "hash": "0x5f4fe59e05c634bfebb4f0695bbcac52fb0bfb94bd939ec036bbb936c8023133",
+      "blockNumber": "82",
       "status": "reverted",
       "expectedError": "UnauthorizedPayment"
     },
     {
       "label": "ClubGovernance.proposeCreateProject",
-      "hash": "0x4e6a761fb7bd6f93c06504013fe6d1ea9f3bdb1681189f0b855e0ff8201beb96",
-      "blockNumber": "80",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.approve",
-      "hash": "0x77d237b22369233296ca9347b25bbb42ffd6383afb00c8ef434ff03a30b6e422",
-      "blockNumber": "81",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.approve",
-      "hash": "0x4a83383615a65af994d3753b0d2766e40b85dca7b5c4ff5a1dd6a4369bb8e3fc",
-      "blockNumber": "82",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.execute",
-      "hash": "0x104727efc62d6f3b12685b5c316d531d21c56f9d79e30b5743628cdf0408ce5b",
+      "hash": "0xf6a2cc8d395df11f860ebcf25c89337b7ecdac18e4305716b9b03fecc03b489d",
       "blockNumber": "83",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.proposeCreateProject",
-      "hash": "0xb01494e7ec1f555ab5be66ce10b5391b8c4820be1b0e7db017035413efe31b2b",
+      "label": "ClubGovernance.approve",
+      "hash": "0xff955ba487509daab4e4f222c69bb1e946e32a2f4639087ad176e4752eae278c",
       "blockNumber": "84",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0x62809855e34e82118351f5f151cfb79e0d1b810d3037a469f5044fe852db99cf",
+      "hash": "0x5fdebd7dd54256f505ee3c9946bce73ed4a771827c4e7328e866ab0997270f8e",
       "blockNumber": "85",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.approve",
-      "hash": "0xd1686e31c23c50aef780583dd1791de8a47c674ea01377ce274f7a230ba189ed",
+      "label": "ClubGovernance.execute",
+      "hash": "0xa94be9e9a412795aa778eaa6d82f40d284807cda7cd9606e9f61529200f434f2",
       "blockNumber": "86",
       "status": "success"
     },
     {
-      "label": "ClubGovernance.execute",
-      "hash": "0x053e4e0be5bb51ea91ad13da8e1f9e663f0bbdd2fe5bb4bc6051228401f199a5",
+      "label": "ClubGovernance.proposeCreateProject",
+      "hash": "0x128db1d6f838aef70a0ba244144115253f91322192521111b7f058114d92defc",
       "blockNumber": "87",
       "status": "success"
     },
     {
-      "label": "MockToken.approve",
-      "hash": "0xc4c792a7a9a6a24580add9e814b6de12ee992329e6d53717e472535791d90ff9",
+      "label": "ClubGovernance.approve",
+      "hash": "0xd092eb4e3cc8693ae925771e5cc6e5b2d4eaa88135406a009e9f976ef562039c",
       "blockNumber": "88",
       "status": "success"
     },
     {
-      "label": "MockToken.approve",
-      "hash": "0x2c7c0032e800582200ed3397ab85c6555919e06d4902038c6fbe79f90cc141f6",
+      "label": "ClubGovernance.approve",
+      "hash": "0x56e9ddcdcf61cdf2a6eaad3d721f82e31de86dcaed4049c1ee42606cce5cff5d",
       "blockNumber": "89",
       "status": "success"
     },
     {
-      "label": "CommunityProjects.contribute",
-      "hash": "0x09c969b65b4fdb14b92bf2631e9cb17a11362c322003f0d7f8b3e64bcb627165",
+      "label": "ClubGovernance.execute",
+      "hash": "0x2462f991600d14d14753405d166325c9cff67fa0a6e70d9816e71b079b39cff0",
       "blockNumber": "90",
       "status": "success"
     },
     {
-      "label": "CommunityProjects.contribute",
-      "hash": "0xf48297a9c9d30a4c4b3774f6e71b44520da95220312c389c03738f06cc488d52",
+      "label": "MockToken.approve",
+      "hash": "0x65c1fade8d12a1db70c57110651eb7aa85d0122c2718e48c60e3c856994644e8",
       "blockNumber": "91",
       "status": "success"
     },
     {
-      "label": "CommunityProjects.contribute",
-      "hash": "0x2c3a21cd0a8ba2bf2928aa437c06852950e7f6406d0777e95f70787281150320",
+      "label": "MockToken.approve",
+      "hash": "0x11a750f0a3144ed2d43e555752b6c67a56d870f4ef195e4df294e15d80c9c9ee",
       "blockNumber": "92",
       "status": "success"
     },
     {
-      "label": "contribute: OverContribution",
-      "hash": "0xec3a85ce68869d95225c9d1f7e3ad0026167c2a3636863ab15b55cb6e10a2d20",
+      "label": "CommunityProjects.contribute",
+      "hash": "0x013797870885677c2107deda397ed3975de1695ef8bfc283ae50a2861b641753",
       "blockNumber": "93",
+      "status": "success"
+    },
+    {
+      "label": "CommunityProjects.contribute",
+      "hash": "0xdc4e96da71345bbcaf4abb494b5377e9e3fc0b116e5122074437a29465392010",
+      "blockNumber": "94",
+      "status": "success"
+    },
+    {
+      "label": "CommunityProjects.contribute",
+      "hash": "0x2f8fcfd0b6bfc519e65bcdc0ad2a5a9151d1a53bb85e7a14a147332072bba479",
+      "blockNumber": "95",
+      "status": "success"
+    },
+    {
+      "label": "contribute: OverContribution",
+      "hash": "0x41a85bb7d5c3093865c288261110da6ba94156a269d667792dd596b77b15b17a",
+      "blockNumber": "96",
       "status": "reverted",
       "expectedError": "OverContribution"
     },
     {
       "label": "CommunityProjects.contribute",
-      "hash": "0x1d0cd70f1b948ea6118217be07b088fa3302c59e85486aabecf3e88cfc196652",
-      "blockNumber": "94",
+      "hash": "0x52214672870ce5599fd6bea60527ab7b0ccd3bf0e08a30553c0763a54f609926",
+      "blockNumber": "97",
       "status": "success"
     },
     {
       "label": "CommunityProjects.disburse",
-      "hash": "0x873bcf338d75cf6ea841e84b61e218eefeff877955a58e2876406c1cee9f7885",
-      "blockNumber": "95",
+      "hash": "0xac543d7db2ef18f33a279e8eb5dc0544d16287f4158bda16e2124dd63963d0c8",
+      "blockNumber": "98",
       "status": "success"
     },
     {
       "label": "disburse: InvalidState",
-      "hash": "0x81826de79b9512478c975e53cc573d61e0c03bf03b0e11640f46dcdfb9391a09",
-      "blockNumber": "96",
+      "hash": "0x750e274b3089059598b1bd1a0769d87331c0248c0d4a9b42af6710524226cc66",
+      "blockNumber": "99",
       "status": "reverted",
       "expectedError": "InvalidState"
     },
     {
       "label": "contribute: InvalidState",
-      "hash": "0xdaf3150871a9b86cd9f730f0bb9c3e4acc9f3e5e63e44ff05d9443925b1e01a5",
-      "blockNumber": "98",
+      "hash": "0xfd93c88fc64ac2fdca7c1e6c20b8273afb1ff3dcc529d04faa40664d05dabe2f",
+      "blockNumber": "101",
       "status": "reverted",
       "expectedError": "InvalidState"
     },
     {
       "label": "ClubGovernance.proposeSetProjectsPaused",
-      "hash": "0xc6a71d110b92c801188c6203ac52c99aeda59906f0042e65c6324af7e83a6f1a",
-      "blockNumber": "99",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.approve",
-      "hash": "0x2223c0cf6ac648d9e298e1732d0909e08239e187ac716cd5e0397abf9c29a45d",
-      "blockNumber": "100",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.approve",
-      "hash": "0xd41115e05caa2b81c233fbe8ae75372a8733d40351ae1f7fe6c435c102baf12f",
-      "blockNumber": "101",
-      "status": "success"
-    },
-    {
-      "label": "ClubGovernance.execute",
-      "hash": "0x996c93ded988a7d85e2cb4215f8b966961d64d937efd2cc6a0ce99334e698389",
+      "hash": "0xa383d6a7829cb9f4fcb52d8505c7ee9304f78d2591b3becddb9452deb4f12056",
       "blockNumber": "102",
       "status": "success"
     },
     {
-      "label": "CommunityProjects.claimRefund",
-      "hash": "0x50efd0a9d2019b582a73c6039b99793e9675c2d3e43a05c415d77cd41d9703a1",
+      "label": "ClubGovernance.approve",
+      "hash": "0xf2bb0dc13387ffa339ffe15bfda253c7e565fec53969e9841b061eb9079c46a3",
       "blockNumber": "103",
       "status": "success"
     },
     {
-      "label": "claimRefund: NothingToRefund",
-      "hash": "0xba10a9d1041d6d957c9adfe45540a4111902b4a5cdaadd1b121a93867a5e0cdd",
+      "label": "ClubGovernance.approve",
+      "hash": "0x2624c2d91b2f76ac43b65e73b0427302e98c890f53feef771c917c7b1a4eb858",
       "blockNumber": "104",
+      "status": "success"
+    },
+    {
+      "label": "ClubGovernance.execute",
+      "hash": "0x044aa177484d0ed60a5839b70b828e00077bb74f99135a518878717897991cdf",
+      "blockNumber": "105",
+      "status": "success"
+    },
+    {
+      "label": "CommunityProjects.claimRefund",
+      "hash": "0x92de9019e7c69cdbd9f86acb9956ee8222329b545cf559f1fb96f0ec2f5390a1",
+      "blockNumber": "106",
+      "status": "success"
+    },
+    {
+      "label": "claimRefund: NothingToRefund",
+      "hash": "0x297dc8414a474b183228f930bbf26d10a218bb254de3a367b5560d3d1249a354",
+      "blockNumber": "107",
       "status": "reverted",
       "expectedError": "NothingToRefund"
     },
     {
       "label": "CommunityProjects.claimRefund",
-      "hash": "0x4cf62d136da4badf6ca76643d1a624a97e707546387648df89b9727298146fc6",
-      "blockNumber": "105",
+      "hash": "0x043c6cf26e2edb93feee7b8e47d7a4c768d6d4508898a4422fa956190df8c230",
+      "blockNumber": "108",
       "status": "success"
     },
     {
       "label": "claimRefund: NothingToRefund",
-      "hash": "0x28b23b3c6509ba4c4f065256669afe569fb17ab87730c92ab7ad374bfaa4bcd2",
-      "blockNumber": "106",
+      "hash": "0xb2936fe45165aadd279d5c23ff3ee63d68c2195ef0532272a637397f3f611412",
+      "blockNumber": "109",
       "status": "reverted",
       "expectedError": "NothingToRefund"
     },
     {
       "label": "ClubGovernance.proposeSetProjectsPaused",
-      "hash": "0xe89f65d7a7a050e796e26777083346b0421d4b2fe47848caba9d8802f0fa68ce",
-      "blockNumber": "107",
+      "hash": "0x93afe5a09e42a1c4def719644f09bfe9f5692aae514dff2df59e2140787cdef6",
+      "blockNumber": "110",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0xda6e5ee3482377267ed4b250be536a4f5495e068f407a2c5b259bda409f6f095",
-      "blockNumber": "108",
+      "hash": "0x298c90fab0afbf3a326ddd743cf4ab98fa6271be493eaa7c404979c2905d010b",
+      "blockNumber": "111",
       "status": "success"
     },
     {
       "label": "ClubGovernance.approve",
-      "hash": "0xeea1ca336454034ce14ae46585ffe63ff6fded8033d708dc69b4cebc9ccd301f",
-      "blockNumber": "109",
+      "hash": "0x845881de789c633892f787beba53cffaa172bd51b597cea57b2ec8b870649275",
+      "blockNumber": "112",
       "status": "success"
     },
     {
       "label": "ClubGovernance.execute",
-      "hash": "0xf6c73044c884d615d2a7d428340223ed8b4f81420c32d15cd75795a1e41e7f5d",
-      "blockNumber": "110",
+      "hash": "0x6b0bfd9ad04d6ce44a40845ff84b11a68fa58ee2a3700f99e41d14a2f5971500",
+      "blockNumber": "113",
       "status": "success"
     }
   ],
@@ -7058,5 +7155,5 @@
     "cancha": "100000000",
     "equipamiento": "200000000"
   },
-  "completedBlock": "110"
+  "completedBlock": "113"
 }

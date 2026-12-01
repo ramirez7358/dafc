@@ -1,5 +1,5 @@
 import type { Address } from 'viem';
-import { same, type BindingRevision, type Consultation, type Delegation, type Operation, type Project, type Snapshot } from './chain';
+import { client, same, type BindingRevision, type Consultation, type Delegation, type Operation, type Project, type Snapshot } from './chain';
 
 export interface Capability { allowed: boolean; reason: string }
 export interface CapabilityContext { data?: Snapshot; account?: Address; network?: number; busy?: boolean; error?: string }
@@ -7,7 +7,7 @@ const allow = (reason: string): Capability => ({ allowed: true, reason });
 const deny = (reason: string): Capability => ({ allowed: false, reason });
 export function writing(c: CapabilityContext): Capability {
   if (!c.account) return deny('Conectá una wallet para operar; la lectura es pública.');
-  if (c.network !== 31337) return deny('Red incorrecta: seleccioná Anvil 31337 en la wallet.');
+  if (c.network !== client.chain.id) return deny(`Red incorrecta: seleccioná ${client.chain.name} en la wallet.`);
   if (!c.data || c.error) return deny('Despliegue sin lectura validada. Actualizá el estado.');
   if (c.busy) return deny('Esperá a que termine la transacción en curso.');
   return allow('Cuenta y despliegue validados; cada escritura se simula antes de firmar.');
@@ -20,7 +20,7 @@ export function propose(c: CapabilityContext): Capability {
 }
 export function operationStatus(data: Snapshot, op: Operation): string {
   if (op.executed) return 'Ejecutada';
-  if (op.version !== data.version || op.chainId !== 31337n) return 'Invalidada';
+  if (op.version !== data.version || op.chainId !== BigInt(client.chain.id)) return 'Invalidada';
   if (data.timestamp >= op.expiresAt) return 'Vencida';
   if (op.action <= 2) {
     const member = data.members.find(m => same(m.address, op.action === 2 ? op.replacement : op.account));
@@ -33,7 +33,7 @@ export function operationCauses(data: Snapshot, op: Operation): string {
   if (op.executed) return 'Ejecutada · no admite nuevas acciones';
   const reasons: string[] = [];
   if (op.version !== data.version) reasons.push('Invalidada por versión del consejo');
-  if (op.chainId !== 31337n) reasons.push('Invalidada por cadena');
+  if (op.chainId !== BigInt(client.chain.id)) reasons.push('Invalidada por cadena');
   if (data.timestamp >= op.expiresAt) reasons.push('Vencida');
   if (op.action <= 2) {
     const member = data.members.find(m => same(m.address, op.action === 2 ? op.replacement : op.account));
@@ -93,7 +93,10 @@ export function membershipFee(c: CapabilityContext): Capability {
   if (!c.data!.monthly) return deny('Cuotas mensuales no disponibles en esta instancia; requiere redespliegue local.');
   const member = c.data!.members.find(m => same(m.address, c.account));
   if (member?.active && member.paidUntil === c.data!.monthly.end) return deny('La cuota de este mes ya está cubierta.');
-  return allow('Pagá la cuota del mes calendario UTC para ingresar o regularizarte, sin aprobación del consejo.');
+  if (c.data!.admission && !member?.active && !c.data!.admission.approved) {
+    return deny('Secretaría debe aprobar tu solicitud antes del primer pago.');
+  }
+  return allow('Pagá la cuota del mes calendario UTC para activar o renovar tu membresía.');
 }
 
 export function bindingDraft(c: CapabilityContext): Capability {

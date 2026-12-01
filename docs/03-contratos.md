@@ -2,16 +2,16 @@
 
 ## ClubRegistry
 - `addMember(address)`: bootstrap por gobernanza, deshabilitado al activar cuotas.
-- `payMonthlyFee()`: alta/renovación propia; `removeMember(address)`: baja por gobernanza.
+- `approveAdmission(address)`: Secretaría autoriza un ingreso. `payMonthlyFee()`: ingreso de wallet autorizada o renovación propia. `removeMember(address)`: baja por gobernanza.
 - `isMember(address)`: registrado sin baja; `isCurrent(address)`: al día o en gracia.
-- Eventos `MemberAdded`, `MemberRemoved`.
+- Eventos `AdmissionApproved`, `MemberAdded`, `MemberRemoved`.
 - Rechazar dirección cero, duplicados y altas/bajas inconsistentes.
 
 ## ClubGovernance
 - Consejo inicial definido en despliegue: tres socios distintos (presidente, secretario y vocal), con umbral de dos aprobaciones distintas. El presidente no tiene voto adicional, veto ni facultad unilateral.
 - Sin superadministrador ni privilegio residual del desplegador para eludir el umbral.
 - Operaciones estructurales: baja de socios, asignar presupuestos, delegar/revocar roles, modificar consejo y activar cuotas una vez. Altas manuales solo en bootstrap.
-- Aprobaciones on-chain por múltiples miembros del consejo; prevenir replay mediante identificador de operación, nonce, versión del consejo, chainId y dirección del contrato. Firmas off-chain fuera del MVP.
+- Aprobaciones on-chain por múltiples miembros del consejo; prevenir replay mediante identificador de operación, nonce, versión del consejo, chainId y dirección del contrato. Las firmas de acceso al formulario privado se verifican en el servidor local.
 - Umbral mínimo y restricciones para no dejar el consejo inoperable.
 - No implementar votación ERC-20.
 
@@ -762,13 +762,13 @@ correcta; el cliente verifica esquema, asociación y posición. Historial crece,
 sin recorrerlo al escribir ni producir sanción automática por demora.
 [Pruebas y evidencia](10-desarrollo-local.md#cierre-f16--respuesta-y-trazabilidad).
 
-## Actualización: cuotas mensuales — 2026-11-03
+## Cuotas mensuales — diseño histórico del 2026-11-03
 
 La membresía nueva se obtiene pagando la cuota del mes calendario UTC desde
 la propia wallet, sin admisión por consejo. Gracia de 10 días; mora restringe
 participación nueva y permisos operativos, conservando historia y voto ya
 incluido en un padrón. La wallet es la única identificación del prototipo.
-Las reglas vigentes y excepciones de bootstrap están en
+Las reglas originales y excepciones de bootstrap están en
 [decisiones](06-decisiones.md#membresía-mensual-por-wallet--2026-11-03);
 las secciones anteriores conservan el comportamiento histórico.
 
@@ -824,3 +824,19 @@ ambos proyectan al mapping de votos por memberId. Binding agrega
 no balances NFT ni ERC20. Reingresar no concede otro voto. Un futuro cambio de
 controlador exige diseñar historia de wallets y autorización antes de modificar
 estas APIs: no existe recuperación disponible ahora.
+
+## API de admisión — esquema 7
+
+- `secretary()` lee `ClubGovernance.council(1)`. Un reemplazo de ese asiento
+  por gobernanza transfiere la facultad. Quien ocupa el asiento puede revisar
+  las solicitudes aunque deba renovar su cuota.
+- `approveAdmission(wallet)` exige Secretaría, cuotas habilitadas y una wallet
+  distinta de cero, sin membresía activa ni aprobación pendiente. Emite
+  `AdmissionApproved(wallet, secretary)` y no cobra tokens.
+- `admissionApproved(wallet)` indica si la wallet puede pagar su ingreso.
+  `payMonthlyFee()` comprueba y consume la autorización al incorporar una
+  wallet. Un fallo de cobro o emisión restaura la aprobación. Las renovaciones
+  de socios registrados no la consultan. El reingreso exige otra aprobación.
+- El formulario y el rechazo se manejan en el servicio local. Las funciones
+  on-chain solo reciben la wallet. La cuota, el carnet y sus efectos sobre los
+  padrones siguen las reglas del esquema 6.

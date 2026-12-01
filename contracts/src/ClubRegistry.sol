@@ -11,6 +11,10 @@ interface IDuesTreasury {
     function collectMembershipFee(address payer, uint256 amount) external;
 }
 
+interface IAdmissionCouncil {
+    function council(uint256 seat) external view returns (address);
+}
+
 /// @notice Institutional identities, calendar-month fees and historical eligibility.
 contract ClubRegistry is ReentrancyGuard {
     error MonthlyFeesRequired();
@@ -18,6 +22,10 @@ contract ClubRegistry is ReentrancyGuard {
     error InvalidFeeConfiguration();
     error PeriodAlreadyPaid();
     error FutureRevision();
+    error OnlySecretary();
+    error AdmissionApprovalRequired();
+    error AdmissionAlreadyApproved();
+    event AdmissionApproved(address indexed account, address indexed secretary);
     event MonthlyFeesEnabled(address indexed treasury, uint256 fee, uint256 graceDays);
     event MembershipFeePaid(
         address indexed account,
@@ -33,6 +41,7 @@ contract ClubRegistry is ReentrancyGuard {
     uint256 public monthlyFee;
     mapping(address => uint256) public paidPeriod;
     mapping(address => uint256) public paidUntil;
+    mapping(address => bool) public admissionApproved;
     mapping(address => Checkpoint[]) private _paidHistory;
     mapping(uint256 => Checkpoint[]) private _periodCounts;
     mapping(uint256 => uint256) private _currentPeriodCounts;
@@ -65,11 +74,28 @@ contract ClubRegistry is ReentrancyGuard {
         return status == 1 || status == 2;
     }
 
+    function secretary() public view returns (address) {
+        return IAdmissionCouncil(governance).council(1);
+    }
+
+    /// @notice Authorizes one admission. Registration and collection happen when that wallet pays.
+    function approveAdmission(address account) external {
+        if (msg.sender != secretary()) revert OnlySecretary();
+        if (!monthlyFeesEnabled) revert FeesNotEnabled();
+        if (account == address(0)) revert ZeroAddress();
+        if (isMember[account]) revert AlreadyMember(account);
+        if (admissionApproved[account]) revert AdmissionAlreadyApproved();
+        admissionApproved[account] = true;
+        emit AdmissionApproved(account, msg.sender);
+    }
+
     function payMonthlyFee() external nonReentrant {
         if (!monthlyFeesEnabled) revert FeesNotEnabled();
         (uint256 period,, uint256 end) = CalendarMonth.bounds(block.timestamp);
         if (isMember[msg.sender] && paidPeriod[msg.sender] == period) revert PeriodAlreadyPaid();
         if (!isMember[msg.sender]) {
+            if (!admissionApproved[msg.sender]) revert AdmissionApprovalRequired();
+            delete admissionApproved[msg.sender];
             _addMember(msg.sender);
         } else {
             uint256 revision = ++membershipRevision;

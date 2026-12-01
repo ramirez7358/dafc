@@ -4,7 +4,7 @@ import { bindingDraft, bindingVote } from '../../lib/capabilities';
 import { useApp } from '../../app/AppProvider';
 import { Link } from '../../app/router';
 import { date, format } from '../../lib/amounts';
-import { contracts, manifest, same, validateDeployment, type BindingRevision, type Snapshot } from '../../lib/chain';
+import { client, contracts, manifest, same, validateDeployment, type BindingRevision, type Snapshot } from '../../lib/chain';
 import { checkWallet } from '../../lib/transactions';
 import { publicationWindow } from '../voting/markdown';
 import { MarkdownSheet } from '../voting/ProposalSheet';
@@ -67,7 +67,7 @@ function Revision({ r, data, windowSeconds }: { r: BindingRevision; data: Snapsh
     const issuedAt = Date.now();
     const nonce = crypto.randomUUID();
     const revision = String(r.id);
-    const message = bindingPublicationMessage(location.origin, manifest.deploymentBlockHash,
+    const message = bindingPublicationMessage(location.origin, client.chain.id, manifest.deploymentBlockHash,
       contracts.ClubBindingProposals.address, revision, r.digest, issuedAt + publicationWindow, nonce);
     const signature = await wallet.request({ method: 'personal_sign', params: [toHex(message), app.account] });
     if (!app.isCurrent(app.identity)) throw Error('La cuenta o red cambió.');

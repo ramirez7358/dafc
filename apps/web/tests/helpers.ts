@@ -1,12 +1,14 @@
 import { expect, type Page } from '@playwright/test';
+import { createPublicClient, createWalletClient, http, type Abi, type Address } from 'viem';
+import { foundry } from 'viem/chains';
 import manifest from '../../../deployments/localhost.json' with { type: 'json' };
 const rpc = 'http://127.0.0.1:18545';
 const accounts = Object.values(manifest.accounts);
 // Test-only EIP-1193 provider: unlocked accounts on the isolated Anvil. No keys in the app.
 export async function wallet(page: Page) {
-  await page.addInitScript(({ rpc, accounts }) => {
+  await page.addInitScript(({ rpc, accounts, chainId }) => {
     let selected: string | undefined;
-    let chain = '0x7a69';
+    let chain = `0x${chainId.toString(16)}`;
     let reject = false;
     let lowGas = false;
     let loseSendResponse = false;
@@ -41,7 +43,7 @@ export async function wallet(page: Page) {
       loseSendResponse() { loseSendResponse = true; },
       lifecycle() { return { walletReads, listeners: Object.fromEntries(Object.entries(listeners).map(([name, callbacks]) => [name, callbacks.length])) }; },
     } });
-  }, { rpc, accounts });
+  }, { rpc, accounts, chainId: manifest.chainId });
 }
 export async function choose(page: Page, index: number) {
   console.info(`Seleccionar cuenta ${index}`);
@@ -132,6 +134,15 @@ export async function revealForm(page: Page, name: string) {
   }
   const panels = form.locator('xpath=ancestor::details');
   for (const panel of await panels.all()) if (!await panel.getAttribute('open').then(v => v !== null)) await panel.locator(':scope > summary').click();
+}
+
+export async function approveTestAdmission(index: number) {
+  const client = createPublicClient({ transport: http(rpc) });
+  const wallet = createWalletClient({ chain: { ...foundry, id: manifest.chainId }, transport: http(rpc) });
+  const registry = { address: manifest.contracts.ClubRegistry.address as Address, abi: manifest.contracts.ClubRegistry.abi as Abi };
+  const secretary = await client.readContract({ ...registry, functionName: 'secretary' }) as Address;
+  const hash = await wallet.writeContract({ ...registry, account: secretary, functionName: 'approveAdmission', args: [accounts[index]] });
+  expect((await client.waitForTransactionReceipt({ hash })).status).toBe('success');
 }
 
 export async function payMembership(page: Page) {

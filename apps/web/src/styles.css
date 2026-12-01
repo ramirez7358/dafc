@@ -840,3 +840,44 @@ button.decision-metric:hover:not(:disabled) { background: #d5e9d7; }
 .membership-nft code { overflow-wrap: anywhere; white-space: normal; }
 .membership-nft > p:last-child { margin-bottom: 0; font-size: .8rem; }
 @media (max-width: 400px) { .membership-nft { padding: 1rem; } .membership-nft dl { grid-template-columns: minmax(0, 1fr); } }
+
+.admissions { margin-block: 1rem; }
+.admissions > h4 { margin: 0 0 .55rem; font-size: .9rem; }
+.admission-status { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .8rem; margin-block: .75rem; padding: 1rem; border: 1px solid #b9d2bc; border-inline-start: 4px solid #30784b; border-radius: .6rem; background: #eaf5e8; color: #195431; }
+.admission-status.pending { border-color: #dab880; border-inline-start-color: #a96314; background: #fff4df; color: #74400d; }
+.admission-status.rejected { border-color: #dbb6af; border-inline-start-color: #a04739; background: #fdf0eb; color: #7b3226; }
+.admission-status strong { font-size: 1.02rem; }
+.admission-status-content p { margin: .2rem 0 0; color: var(--ink); }
+.admission-status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: .75rem; }
+.admission-status-actions button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .55rem .75rem; }
+.admission-status-actions button svg { flex-shrink: 0; }
+.admission-status-actions > span { color: var(--muted); font-size: .8rem; }
+@media (max-width: 450px) { .admission-status { padding: .75rem; gap: .55rem; } .admission-status-actions button { width: 100%; } }
+.admissions-review { padding: clamp(.9rem, 2.5vw, 1.4rem); border: 1px solid #bacbbe; border-radius: .8rem; background: #fbfcf8; }
+.admissions-review-header, .admissions-review-title { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.admissions-review-header { gap: .65rem .8rem; }
+.admissions-review-title h3 { margin: 0; font-size: 1.15rem; }
+.admissions-review-title svg { color: #376749; }
+.admissions-review-header button { margin-inline-start: auto; }
+.admissions-review-access { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; margin-top: .9rem; padding: .9rem; border: 1px solid #c9d9c9; border-radius: .55rem; background: #eef4eb; }
+.admissions-review-access p { margin: .2rem 0 0; max-width: 58ch; color: var(--muted); font-size: .88rem; }
+.admission-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; align-items: end; }
+.admission-fields label { display: grid; gap: 0.25rem; min-width: 0; }
+.admission-fields input { width: 100%; min-width: 0; }
+.admission-fields button { grid-column: 1 / -1; justify-self: start; }
+.admission-list { display: grid; gap: .7rem; list-style: none; padding: 0; margin: .9rem 0 0; }
+.admission-list > li { padding: .9rem; border: 1px solid #cbd7cc; border-radius: .55rem; background: #fff; overflow-wrap: anywhere; }
+.admission-list h4 { margin: 0; font-size: 1rem; }
+.admission-list dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: .65rem 1rem; margin: .75rem 0; }
+.admission-list dt { color: var(--muted); font-size: .75rem; }
+.admission-list dd { margin: .15rem 0 0; }
+.admission-actions { display: flex; flex-wrap: wrap; gap: .5rem; padding-top: .75rem; border-top: 1px solid #e0e8df; }
+.admission-actions button, .admissions-review-header button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; }
+.admission-actions .admission-reject { color: #823a30; border-color: #bd8379; }
+.admission-empty { margin: .9rem 0 0; padding: .85rem; border-radius: .5rem; background: #eef4eb; color: var(--muted); }
+@media (max-width: 650px) {
+  .admissions-review-header button { margin-inline-start: 0; }
+  .admissions-review-access { grid-template-columns: auto minmax(0, 1fr); }
+  .admissions-review-access button { grid-column: 1 / -1; }
+  .admission-list dl { grid-template-columns: minmax(0, 1fr); }
+}

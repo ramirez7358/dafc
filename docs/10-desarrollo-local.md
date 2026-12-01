@@ -1749,3 +1749,56 @@ Pasaron `npm run typecheck`, `npm run build`,
 y simulan la subida y el gateway. Por separado, la subida y descarga con
 Pinata real verificaron el CID y los bytes de dos fixtures públicos de 10
 y 16.384 bytes. [Transporte y límites](11-propuestas-vinculantes.md#publicación-vigente-con-pinata).
+
+## Demo de ingreso con Secretaría
+
+1. Desde Anvil propio en bloque cero, ejecutá `npm run demo:local` y luego
+   `npm run dev`. Abrí la app en `http://127.0.0.1:5173`.
+2. En **Socios**, conectá `aportanteA`, verificá la wallet con una firma y
+   enviá nombre, apellido, fecha de nacimiento y email ficticios. La misma
+   wallet puede consultar si la solicitud sigue pendiente o fue rechazada.
+3. Cambiá a `secretario` y abrí **Solicitudes de ingreso** al principio de
+   **Socios**. La firma de acceso acredita que controlás esa wallet y abre
+   una sesión privada de una hora. Elegí **Aprobar solicitud** y confirmá la transacción, o
+   **Rechazar solicitud** para cerrar el registro privado sin habilitar el pago.
+4. Cambiá a `aportanteA`. Si se aprobó, revisá la cuota, autorizá el importe
+   exacto y pagá. La membresía y el carnet se activan con la confirmación.
+
+La base SQLite local se conserva tras reiniciar Vite. Sus filas están
+separadas por despliegue y no forman parte del manifiesto ni de los informes.
+Las pruebas de navegador usan una base temporal propia.
+
+## Red configurable
+
+Al elegir **Conectar wallet**, DAFC solicita el cambio a la red configurada
+si la wallet informa otro ID. Si la red todavía no está agregada, la wallet
+pide confirmar el alta con el RPC configurado.
+
+Para probar el ID `42069`, iniciá una instancia propia nueva y desplegá la
+demo con ese mismo ID.
+
+```sh
+npm run anvil -- --chain-id 42069
+# En otra terminal
+DAFC_CHAIN_ID=42069 npm run demo:local
+```
+
+Configurá las variables en `apps/web/.env.local` y luego ejecutá `npm run dev`.
+
+```dotenv
+VITE_CHAIN_ID=42069
+VITE_RPC_URL=http://127.0.0.1:8545
+VITE_CHAIN_NAME=DAFC local
+```
+
+Para exportar de nuevo una demo con un ID personalizado, pasá el mismo
+`DAFC_CHAIN_ID` a `npm run demo:export`. Con un despliegue existente en otra
+red EVM de prueba, usá su manifiesto y su RPC público. La verificación de la
+web funciona por ID, bloque y código del despliegue.
+
+Si la wallet informa un bloque distinto al de la app, revisá que su red
+personalizada use el RPC y el ID configurados. La app
+consulta el bloque por número si la lectura del último bloque de la wallet
+no coincide. La app verifica el hash antes de enviar transacciones. El acceso
+a Solicitudes usa una firma de mensaje vinculada al despliegue validado por el
+servidor.

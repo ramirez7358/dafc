@@ -4,8 +4,8 @@
 Los clubes comunitarios requieren recaudar cuotas, financiar actividades y delegar gastos. Los socios suelen depender de administradores para conocer el destino de fondos y hacer cumplir presupuestos. DAFC explora un modelo de custodia digital compartida y autorización programable; no presupone que blockchain solucione la contabilidad fuera de cadena.
 
 ## Usuarios y roles
-- Socio: ingresa pagando la cuota mensual desde su wallet, participa mientras está al día o en gracia y conserva historial durante mora.
-- Consejo de gobernanza: presidente, secretario y vocal como tres socios distintos; las decisiones iniciales requieren dos de tres aprobaciones. Ningún cargo tiene autoridad unilateral.
+- Socio: solicita el ingreso con nombre, apellido, fecha de nacimiento y email. Si Secretaría aprueba la wallet, la primera cuota activa la membresía. Puede participar al día o en gracia y conserva el historial durante la mora.
+- Consejo de gobernanza: presidente, secretario y vocal como tres socios distintos; las decisiones iniciales requieren dos de tres aprobaciones. Secretaría decide individualmente las solicitudes de ingreso. Las decisiones estructurales y los presupuestos siguen el umbral del consejo.
 - Tesorero: socio distinto de los consejeros durante todo el MVP; propone o ejecuta pagos dentro de categorías y límites aprobados, sin poder ampliarlos por sí mismo.
 - Responsable deportivo: opera dentro de presupuesto delegado, sin modificar sus límites.
 - Donante/patrocinador: aporta a un proyecto, sin adquirir automáticamente derechos de gobierno.
@@ -153,21 +153,21 @@ sin sanción automática. El consejo puede censurar, demorar o justificar de for
 engañosa; el registro acredita autoridad y compromiso de bytes, no verdad.
 [Demo/evaluación](10-desarrollo-local.md#cierre-f16--respuesta-y-trazabilidad).
 
-## Actualización: cuotas mensuales — 2026-11-03
+## Cuotas mensuales — diseño histórico del 2026-11-03
 
 La membresía nueva se obtiene pagando la cuota del mes calendario UTC desde
 la propia wallet, sin admisión por consejo. Gracia de 10 días; mora restringe
 participación nueva y permisos operativos, conservando historia y voto ya
 incluido en un padrón. La wallet es la única identificación del prototipo.
-Las reglas vigentes y excepciones de bootstrap están en
+Las reglas originales y excepciones de bootstrap están en
 [decisiones](06-decisiones.md#membresía-mensual-por-wallet--2026-11-03);
 las secciones anteriores conservan el comportamiento histórico.
 
 ## Carnets institucionales — 2026-11-10
 
-El ingreso propio por pago entrega un carnet NFT no transferible. Renovar cuota
+El primer pago de una wallet autorizada entrega un carnet NFT no transferible. Renovar cuota
 no emite otro; estar en mora conserva el carnet. La baja institucional invalida
-su vigencia sin destruirlo, y pagar para reingresar revalida el mismo carnet e
+su vigencia sin destruirlo. La nueva aprobación y el pago de reingreso revalidan el mismo carnet e
 identidad. El identificador no contiene datos personales ni acredita unicidad
 de personas físicas. No hay recuperación de wallets en esta etapa.
 La elegibilidad actual depende de registro y cuota; los padrones ya abiertos

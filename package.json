@@ -18,7 +18,7 @@
     "contracts:build": "forge build --root contracts && node scripts/local/export-response-build.mjs",
     "contracts:test": "forge test --root contracts",
     "check": "npm run contracts:fmt && npm run contracts:build && npm run contracts:test && npm run typecheck && npm run build",
-    "anvil": "anvil --host 127.0.0.1 --port 8545 --chain-id 31337",
+    "anvil": "anvil --host 127.0.0.1 --port 8545",
     "demo:deploy": "npm run contracts:build && node scripts/local/deploy.mjs",
     "demo:seed": "node scripts/local/seed.mjs",
     "demo:export": "node scripts/local/export.mjs",

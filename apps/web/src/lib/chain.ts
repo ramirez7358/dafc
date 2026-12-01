@@ -1,9 +1,9 @@
 import { EventStore, InvalidSnapshotError } from './snapshotStore';
-import { BlockNotFoundError, createPublicClient, http, keccak256, parseEventLogs, toBytes, type Abi, type Address, type Hex } from 'viem';
-import { foundry } from 'viem/chains';
+import { BlockNotFoundError, createPublicClient, defineChain, http, keccak256, parseEventLogs, toBytes, type Abi, type Address, type Hex } from 'viem';
 import { legacyResponseAbiHash, legacyResponseBuildHash } from './legacyResponseBuild';
 import { schema4ResponseBuildHash, schema4TreasuryBuild } from './schema4Build';
 import { legacyMembershipBuilds, schema5ResponseBuildHash } from './legacyMembershipBuild';
+import { schema6MembershipBuilds, schema6ResponseAbiHash, schema6ResponseBuildHash } from './schema6Build';
 import { membershipBuilds } from './membershipBuild';
 import { responseAbiHash, responseBuildHash } from './responseBuild';
 import exported from '../../../../deployments/localhost.json' with { type: 'json' };
@@ -13,28 +13,50 @@ import { assertContext, type Proposal, type ProposalContext } from '../features/
 export type ContractName = 'ClubGovernance' | 'ClubRegistry' | 'ClubTreasury' | 'CommunityProjects' | 'MockToken' | 'ClubVoting' | 'ClubBindingProposals' | 'ClubMembership' | 'ClubEligibility';
 interface Deployment {
   capabilities?: { soulboundMembership?: { membershipBuildHash: string; eligibilityBuildHash: string }; bindingProposals?: { buildHash: string }; monthlyMembership?: { fee: string; graceDays: number; registryBuildHash: string }; councilResponses?: { action: number; abiHash: string; buildHash: string } };
-  schemaVersion?: number; rpcUrl: string; status: string; deploymentBlock: string; deploymentBlockHash: string;
+  schemaVersion?: number; chainId: number; rpcUrl: string; status: string; deploymentBlock: string; deploymentBlockHash: string;
   accounts: Record<string, string>; categories?: Record<string, string>;
   contracts: Record<ContractName, { address: string; abi: Abi; codeHash: string; buildHash?: string }>;
 }
 // The export may temporarily be 'deployed' while seed is running. Never infer its lifecycle from a historical JSON shape.
 const raw = exported as unknown as Deployment;
 export const manifest = raw;
-export const soulboundMembership = raw.schemaVersion === 6;
+export const secretaryAdmission = raw.schemaVersion === 7;
+export const soulboundMembership = raw.schemaVersion === 6 || secretaryAdmission;
+const soulboundBuilds = secretaryAdmission ? membershipBuilds : schema6MembershipBuilds;
 export const monthlyMembership = raw.schemaVersion === 4 || raw.schemaVersion === 5 || soulboundMembership;
 const bindingProposals = raw.schemaVersion === 5 || soulboundMembership;
 export const votingAvailable = (raw.schemaVersion === 2 || raw.schemaVersion === 3 || monthlyMembership) && !!raw.contracts.ClubVoting;
 export const responsesAvailable = (raw.schemaVersion === 3 || monthlyMembership) && raw.capabilities?.councilResponses?.action === 18;
 export const contracts = Object.fromEntries(Object.entries(raw.contracts).filter(([name]) => name !== 'ClubVoting' || votingAvailable).map(([name, c]) =>
   [name, { address: c.address as Address, abi: c.abi as Abi, codeHash: c.codeHash }])) as Record<ContractName, { address: Address; abi: Abi; codeHash: string; buildHash?: string }>;
-const url = new URL(raw.rpcUrl);
-if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
-  || url.pathname !== '/' || url.username || url.password || url.search || url.hash) throw Error('RPC local inválido');
-export const client = createPublicClient({ cacheTime: 0, chain: foundry, transport: http(url.href, { retryCount: 0, fetchOptions: { redirect: 'error' } }) });
+type NetworkOptions = { chainId?: string; rpcUrl?: string; name?: string };
+declare const __DAFC_NETWORK__: NetworkOptions;
+
+function createNetworkClient(options: NetworkOptions) {
+  const chainId = options.chainId?.trim() || String(raw.chainId);
+  const id = Number(chainId);
+  if (!/^[1-9][0-9]*$/.test(chainId) || !Number.isSafeInteger(id)) throw Error('VITE_CHAIN_ID debe ser un entero decimal positivo.');
+  const url = new URL(options.rpcUrl?.trim() || raw.rpcUrl);
+  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+  if ((url.protocol !== 'https:' && !(loopback && url.protocol === 'http:'))
+    || url.username || url.password || url.search || url.hash) throw Error('VITE_RPC_URL debe ser HTTPS o HTTP local, sin credenciales, parámetros ni fragmento.');
+  const chain = defineChain({
+    id, name: options.name?.trim() || `Red ${id}`,
+    nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+    rpcUrls: { default: { http: [url.href] } },
+  });
+  return createPublicClient({ cacheTime: 0, chain, transport: http(url.href, { retryCount: 0, fetchOptions: { redirect: 'error' } }) });
+}
+
+export let client = createNetworkClient(typeof __DAFC_NETWORK__ === 'undefined' ? {} : __DAFC_NETWORK__);
+// Vite bundles its Node middleware before injecting the browser configuration.
+export function configureServerNetwork(options: NetworkOptions) {
+  client = createNetworkClient(options);
+}
 export const same = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 export function proposalContext(): ProposalContext {
   if (!votingAvailable) throw Error('Voting no disponible en esta instancia.');
-  return { chainId: '31337', governance: contracts.ClubGovernance.address, voting: contracts.ClubVoting.address,
+  return { chainId: String(client.chain.id), governance: contracts.ClubGovernance.address, voting: contracts.ClubVoting.address,
     deploymentBlock: raw.deploymentBlock, deploymentBlockHash: raw.deploymentBlockHash };
 }
 export interface BudgetCheck { identity: boolean; historical: string; current: string }
@@ -69,8 +91,9 @@ export const short = (s: string) => `${s.slice(0, 8)}…${s.slice(-6)}`;
 export const categories = Object.entries(raw.categories ?? {}).map(([name, id]) => ({ name, id: id as Hex }));
 export const categoryLabel = (id: string) => categories.find(c => same(c.id, id))?.name ?? short(id);
 export async function validateDeployment(blockNumber?: bigint) {
-  if (raw.status !== 'ready') throw new InvalidSnapshotError('Demo incompleta. Ejecutá npm run demo:local desde Anvil nuevo.');
-  if (await client.getChainId() !== 31337 || !/anvil/i.test(await client.request({ method: 'web3_clientVersion' }))) throw new InvalidSnapshotError('Se requiere Anvil, chainId 31337');
+  if (raw.status !== 'ready') throw new InvalidSnapshotError('El manifiesto del despliegue está incompleto.');
+  if (raw.chainId !== client.chain.id) throw new InvalidSnapshotError(`El manifiesto corresponde a la cadena ${raw.chainId}; la app está configurada para ${client.chain.id}.`);
+  if (await client.getChainId() !== client.chain.id) throw new InvalidSnapshotError(`El RPC configurado debe responder con el ID de cadena ${client.chain.id}.`);
   const block = await client.getBlock({ blockNumber: BigInt(raw.deploymentBlock) });
   if (block.hash !== raw.deploymentBlockHash) throw new InvalidSnapshotError('Despliegue obsoleto: regenerá demo y recargá la web.');
   if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2 && raw.schemaVersion !== 3 && !monthlyMembership) throw new InvalidSnapshotError('Esquema de despliegue desconocido');
@@ -83,8 +106,8 @@ export async function validateDeployment(blockNumber?: bigint) {
     const capability = raw.capabilities?.councilResponses;
     const governance = raw.contracts.ClubGovernance;
     if (!responsesAvailable || !capability || capability.abiHash !== keccak256(toBytes(JSON.stringify(governance.abi)))
-      || capability.abiHash !== (raw.schemaVersion === 3 ? legacyResponseAbiHash : responseAbiHash)
-      || governance.buildHash !== (raw.schemaVersion === 3 ? legacyResponseBuildHash : soulboundMembership ? responseBuildHash : bindingProposals ? schema5ResponseBuildHash : schema4ResponseBuildHash) || capability.buildHash !== governance.buildHash
+      || capability.abiHash !== (raw.schemaVersion === 3 ? legacyResponseAbiHash : raw.schemaVersion === 6 ? schema6ResponseAbiHash : responseAbiHash)
+      || governance.buildHash !== (raw.schemaVersion === 3 ? legacyResponseBuildHash : secretaryAdmission ? responseBuildHash : raw.schemaVersion === 6 ? schema6ResponseBuildHash : bindingProposals ? schema5ResponseBuildHash : schema4ResponseBuildHash) || capability.buildHash !== governance.buildHash
       || !['getCouncilResponse', 'getResponseParameters', 'proposeCouncilResponse', 'nextResponseId', 'latestResponseId'].every(name => governance.abi.some(item => item.type === 'function' && item.name === name))) throw new InvalidSnapshotError('Capacidad/ABI/build de respuestas inválidos');
     await read<bigint>('ClubGovernance', 'nextResponseId', [], blockNumber);
     const refs = await Promise.all([
@@ -101,20 +124,20 @@ export async function validateDeployment(blockNumber?: bigint) {
     if (!capability || capability.graceDays !== 10) throw new InvalidSnapshotError('Falta capacidad de cuotas mensuales.');
     for (const name of ['ClubRegistry', 'ClubTreasury', 'ClubVoting'] as const) {
       const contract = raw.contracts[name];
-      const build = soulboundMembership ? membershipBuilds[name] : name === 'ClubTreasury' && !bindingProposals ? schema4TreasuryBuild : legacyMembershipBuilds[name];
+      const build = soulboundMembership ? soulboundBuilds[name] : name === 'ClubTreasury' && !bindingProposals ? schema4TreasuryBuild : legacyMembershipBuilds[name];
       if (contract.buildHash !== build.buildHash || keccak256(toBytes(JSON.stringify(contract.abi))) !== build.abiHash) throw new InvalidSnapshotError('Build/ABI de membresía mensual inválidos.');
     }
     const [enabled, fee, treasury, grace] = await Promise.all([
       read<boolean>('ClubRegistry', 'monthlyFeesEnabled', [], blockNumber), read<bigint>('ClubRegistry', 'monthlyFee', [], blockNumber),
       read<string>('ClubRegistry', 'duesTreasury', [], blockNumber), read<bigint>('ClubRegistry', 'GRACE_PERIOD', [], blockNumber),
     ]);
-    if (!enabled || fee <= 0n || fee !== BigInt(capability.fee) || grace !== 864000n || capability.registryBuildHash !== (soulboundMembership ? membershipBuilds : legacyMembershipBuilds).ClubRegistry.buildHash || !same(treasury, contracts.ClubTreasury.address)) throw new InvalidSnapshotError('Configuración de cuotas incorrecta.');
+    if (!enabled || fee <= 0n || fee !== BigInt(capability.fee) || grace !== 864000n || capability.registryBuildHash !== (soulboundMembership ? soulboundBuilds : legacyMembershipBuilds).ClubRegistry.buildHash || !same(treasury, contracts.ClubTreasury.address)) throw new InvalidSnapshotError('Configuración de cuotas incorrecta.');
   }
   if (soulboundMembership) {
     const capability = raw.capabilities?.soulboundMembership;
     if (!capability) throw new InvalidSnapshotError('Falta capacidad de carnet institucional.');
     for (const name of ['ClubMembership', 'ClubEligibility'] as const) {
-      const c = raw.contracts[name]; const build = membershipBuilds[name];
+      const c = raw.contracts[name]; const build = soulboundBuilds[name];
       const declared = name === 'ClubMembership' ? capability.membershipBuildHash : capability.eligibilityBuildHash;
       if (!c || c.buildHash !== build.buildHash || declared !== build.buildHash || keccak256(toBytes(JSON.stringify(c.abi))) !== build.abiHash) throw new InvalidSnapshotError('Build/ABI de carnet inválidos.');
     }
@@ -128,7 +151,7 @@ export async function validateDeployment(blockNumber?: bigint) {
   }
   if (bindingProposals) {
     const module = raw.contracts.ClubBindingProposals;
-    const build = (soulboundMembership ? membershipBuilds : legacyMembershipBuilds).ClubBindingProposals;
+    const build = (soulboundMembership ? soulboundBuilds : legacyMembershipBuilds).ClubBindingProposals;
     if (!module || raw.capabilities?.bindingProposals?.buildHash !== build.buildHash
       || module.buildHash !== build.buildHash || keccak256(toBytes(JSON.stringify(module.abi))) !== build.abiHash) throw new InvalidSnapshotError('Build/ABI de propuestas vinculantes inválidos.');
     const refs = await Promise.all([
@@ -179,6 +202,7 @@ export interface BindingRevision {
 }
 export interface Snapshot {
   binding?: { window: bigint; revisions: BindingRevision[] };
+  admission?: { secretary: Address; approved: boolean };
   monthly?: { fee: bigint; period: bigint; start: bigint; end: bigint; graceDays: number };
   responsesAvailable: boolean; responses: CouncilResponse[];
   votingAvailable: boolean; consultations: Consultation[]; lastOpenedAt: bigint;
@@ -202,7 +226,7 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
     try { await validateDeployment(block.number); }
     catch (error) { if (error instanceof InvalidSnapshotError) history.clear(); throw error; }
     const genesis = await client.getBlock({ blockNumber: 0n });
-    const instance = JSON.stringify([url.href, raw.schemaVersion, genesis.hash, raw.deploymentBlock, raw.deploymentBlockHash,
+    const instance = JSON.stringify([client.chain.rpcUrls.default.http[0], raw.schemaVersion, genesis.hash, raw.deploymentBlock, raw.deploymentBlockHash,
       Object.entries(contracts).map(([name, c]) => [name, c.address, c.codeHash])]);
     const at = <T>(n: ContractName, fn: string, args: readonly unknown[] = []) => read<T>(n, fn, args, block.number);
     const prepared = await history.prepare(instance, { number: block.number, hash: block.hash }, BigInt(raw.deploymentBlock),
@@ -216,7 +240,7 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
     ]);
     const addresses = new Set<string>(Object.values(raw.accounts).map(a => a.toLowerCase()));
     if (account) addresses.add(account.toLowerCase());
-    events.filter(e => e.contract === 'ClubRegistry' && typeof e.args.account === 'string').forEach(e => addresses.add(String(e.args.account).toLowerCase()));
+    events.filter(e => e.contract === 'ClubRegistry' && e.eventName !== 'AdmissionApproved' && typeof e.args.account === 'string').forEach(e => addresses.add(String(e.args.account).toLowerCase()));
     const cardAt = async (address: string): Promise<MembershipCard | undefined> => {
       if (!soulboundMembership) return undefined;
       const memberId = await at<bigint>('ClubMembership', 'memberIdOf', [address]);
@@ -234,6 +258,10 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
       ...(monthlyMembership ? { status: await at<number>('ClubRegistry', 'membershipStatus', [address]), paidUntil: await at<bigint>('ClubRegistry', 'paidUntil', [address]) } : {}) })));
     const period = monthlyMembership ? await at<readonly bigint[]>('ClubRegistry', 'currentPeriod') : undefined;
     const monthly = period ? { fee: await at<bigint>('ClubRegistry', 'monthlyFee'), period: period[0], start: period[1], end: period[2], graceDays: 10 } : undefined;
+    const admission = secretaryAdmission ? {
+      secretary: await at<Address>('ClubRegistry', 'secretary'),
+      approved: !!account && await at<boolean>('ClubRegistry', 'admissionApproved', [account]),
+    } : undefined;
     const knownCategories = new Set(categories.map(c => c.id));
     events.filter(e => e.eventName === 'CategoryCreated').forEach(e => knownCategories.add(e.args.category as Hex));
     const budgets = await Promise.all([...knownCategories].map(async id => ({ id, name: categoryLabel(id), remaining: await at<bigint>('ClubTreasury', 'remainingBudget', [id]) })));
@@ -295,7 +323,7 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
       history.clear(); throw new InvalidSnapshotError('La cadena cambió durante la lectura. Actualizá el estado.');
     }
     prepared.commit();
-    return { binding, monthly, lineage: history.lineage, blockHash: block.hash, instance, responsesAvailable, responses, votingAvailable, consultations, lastOpenedAt, block: block.number, timestamp: block.timestamp, decimals, tokenSymbol, threshold, version, events, members, delegations, operations, projects, walletBalance,
+    return { binding, monthly, admission, lineage: history.lineage, blockHash: block.hash, instance, responsesAvailable, responses, votingAvailable, consultations, lastOpenedAt, block: block.number, timestamp: block.timestamp, decimals, tokenSymbol, threshold, version, events, members, delegations, operations, projects, walletBalance,
       council: members.some(m => same(m.address, account) && m.council), member: members.some(m => same(m.address, account) && m.active),
       treasury: { balance, accounted, reserved, free, surplus, paused, budgets }, campaigns: { balance: projectBalance, obligations, surplus: projectSurplus, paused: projectsPaused } };
   } catch (error) {

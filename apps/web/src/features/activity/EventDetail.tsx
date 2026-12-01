@@ -41,7 +41,7 @@ export function EventDetail({ event, data, timestamp, related, onSelect, onClose
     </dl>
     <h3>Parámetros emitidos</h3><dl className="activity-parameters">{Object.entries(event.args).map(([key, value]) => <div key={key}><dt>{key}</dt><dd><pre>{typeof value === 'object' && value !== null ? exactJSON(value) : String(value)}</pre></dd></div>)}</dl>
     <details><summary>Parámetros exactos · enteros en unidades originales</summary><pre>{exactJSON(event.args)}</pre></details>
-    <p className="note">Anvil local no tiene un explorador configurado. La evidencia completa está disponible aquí.</p>
+    <p className="note">La evidencia del evento está disponible en esta pantalla.</p>
     {related.length > 1 && <div className="activity-related"><h3>Eventos de la misma transacción · {related.length}</h3>{related.map(e => <button className="secondary" key={eventKey(e)} disabled={eventKey(e) === eventKey(event)} onClick={() => { onSelect(e); dialog.current?.scrollTo({ top: 0 }); }}>Log {e.logIndex} · {describeEvent(e, data).title}</button>)}</div>}
   </dialog>;
 }

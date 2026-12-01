@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, CheckCheck, CircleCheck, Clock3, Coins, Gavel, Layers, Plus, Search, Settings2, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CheckCheck, CircleCheck, Clock3, Coins, Gavel, Inbox, Layers, Plus, Search, Settings2, Users, X } from 'lucide-react';
 import { useApp } from '../app/AppProvider';
 import { Link, useRouter } from '../app/router';
 import { useList } from '../components/lists/ListControls';
 import { BindingWizard } from '../features/binding/BindingWizard';
 import { AdministrativeProposal } from '../features/membership/CouncilProposalForm';
+import { secretaryInbox } from '../features/membership/admissionSession';
+import { usePendingAdmissions } from '../features/membership/usePendingAdmissions';
 import { Voting } from '../features/voting/Voting';
 import { bindingDraft, propose } from '../lib/capabilities';
 import { date } from '../lib/amounts';
@@ -68,6 +70,7 @@ export function DecisionsPage({ data, creationType }: { data: Snapshot; creation
   // Preserve earlier links to the dedicated module flows.
   const requested = creationType ?? query.get('tipo');
   const view = types.find(t => t.id === requested)?.id;
+  const admissions = usePendingAdmissions();
   const records = decisionRecords(data, context);
   const search = query.get('buscar') ?? '';
   const type = query.get('clase') ?? 'todas';
@@ -75,8 +78,10 @@ export function DecisionsPage({ data, creationType }: { data: Snapshot; creation
   const visible = records.filter(r => (type === 'todas' || r.type === type) && (!pending || r.needsAction) && `${r.title} ${r.id}`.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es').trim()));
   const list = useList(visible, (r, f) => f === 'historial' ? !r.active : f === 'todos' ? true : r.active, 'vigentes');
   const selectedFilter = ['vigentes', 'historial', 'todos'].includes(list.filter) ? list.filter : 'vigentes';
+  const showAdmissions = admissions.isSecretary && admissions.count !== 0 && selectedFilter !== 'historial'
+    && type === 'todas' && 'solicitudes de ingreso secretaría'.includes(search.toLocaleLowerCase('es').trim());
   function update(key: string, value: string) { parsed.searchParams.set(key, value); parsed.searchParams.set('pagina', '1'); navigate(parsed.pathname + parsed.search); }
-  const counts = { active: records.filter(r => r.active).length, final: records.filter(r => !r.active).length, pending: records.filter(r => r.needsAction).length };
+  const counts = { active: records.filter(r => r.active).length, final: records.filter(r => !r.active).length, pending: records.filter(r => r.needsAction).length + (admissions.count ?? 0) };
   const actions = { data, send: context.send, enabled: context.enabled, busy: context.busy };
   if (view === 'administrativa') return <div className="decisions-page decision-creation administrative-creation">
     <Link className="proposal-back" href="/decisiones"><ArrowLeft size={17} aria-hidden="true" />Volver a decisiones</Link>
@@ -90,7 +95,7 @@ export function DecisionsPage({ data, creationType }: { data: Snapshot; creation
     <div className="section-head decision-heading"><div><p className="eyebrow">Gobierno y participación</p><h2>Decisiones</h2><p>Participá en las decisiones que construyen el futuro del club.</p></div><CreateDecision data={data} /></div>
     {context.error && <p className="notice">Última lectura disponible. Los datos están desactualizados y las acciones se habilitarán al recuperar la conexión.</p>}
     <div className="decision-metrics" aria-label="Resumen de decisiones">
-      <button className={`decision-metric ${pending ? 'selected' : ''}`} aria-pressed={pending} onClick={() => { parsed.searchParams.set('estado', 'todos'); update('pendientes', pending ? '0' : '1'); }}><CheckCheck size={25} aria-hidden="true" /><span><strong>{counts.pending}</strong><span>Requieren mi acción</span></span></button>
+      <button className={`decision-metric ${pending ? 'selected' : ''}`} aria-pressed={pending} onClick={() => { parsed.searchParams.set('estado', 'todos'); update('pendientes', pending ? '0' : '1'); }}><CheckCheck size={25} aria-hidden="true" /><span><strong>{counts.pending || (admissions.isSecretary && admissions.count === undefined ? '—' : 0)}</strong><span>Requieren mi acción</span></span></button>
       <div className="decision-metric"><Gavel size={25} aria-hidden="true" /><span><strong>{counts.active}</strong><span>En curso</span></span></div>
       <div className="decision-metric"><CircleCheck size={25} aria-hidden="true" /><span><strong>{counts.final}</strong><span>Finalizadas</span></span></div>
     </div>
@@ -101,10 +106,18 @@ export function DecisionsPage({ data, creationType }: { data: Snapshot; creation
         <label className="decision-type-filter"><span className="route-title-hidden">Tipo de decisión</span><select aria-label="Tipo de decisión" value={type} onChange={e => update('clase', e.target.value)}><option value="todas">Todos los tipos</option>{types.map(t => <option key={t.id} value={t.id}>{decisionLabels[t.id]}</option>)}</select></label>
       </div>
       {pending && <p className="decision-filter-note">Solo decisiones que requieren tu acción. <button className="secondary" onClick={() => update('pendientes', '0')}>Quitar filtro</button></p>}
+      {showAdmissions && <section className="decision-help" aria-label="Solicitudes de ingreso">
+        <Inbox size={23} aria-hidden="true" />
+        <div>
+          <h3>Solicitudes de ingreso</h3>
+          <p>{admissions.description}</p>
+        </div>
+        <Link href={secretaryInbox}>Ir a la bandeja <ArrowRight size={16} aria-hidden="true" /></Link>
+      </section>}
       <div className="decision-list">{list.items.map(record => <DecisionRow key={record.key} record={record} timestamp={data.timestamp} />)}</div>
-      {!list.total && <div className="decision-empty"><Gavel size={30} aria-hidden="true" /><h3>{!records.length ? 'Todavía no hay decisiones' : search || pending || type !== 'todas' ? 'No hay decisiones que coincidan' : list.filter === 'historial' ? 'Todavía no hay decisiones finalizadas' : 'No hay decisiones en curso'}</h3><p>{!records.length ? 'Las decisiones del consejo, consultas y propuestas de gasto aparecerán acá.' : 'Podés consultar todas las decisiones o ajustar la búsqueda y los filtros.'}</p>{!!records.length && <button className="secondary" onClick={() => navigate('/decisiones?estado=todos')}>Ver todas las decisiones</button>}</div>}
-      <div className="decision-pagination"><p role="status">{list.total} registros · página {list.page} de {list.pages}</p><div><button className="secondary" disabled={list.page <= 1} onClick={() => list.update(list.filter, list.page - 1)}>Página anterior</button><button className="secondary" disabled={list.page >= list.pages} onClick={() => list.update(list.filter, list.page + 1)}>Página siguiente</button></div></div>
-      <p className="note">Las etapas comienzan al autorizarse: esta instancia no tiene decisiones con inicio programado. Fechas según el bloque de Anvil · {date(data.timestamp)}.</p>
+      {!list.total && !showAdmissions && <div className="decision-empty"><Gavel size={30} aria-hidden="true" /><h3>{!records.length ? 'Todavía no hay decisiones' : search || pending || type !== 'todas' ? 'No hay decisiones que coincidan' : list.filter === 'historial' ? 'Todavía no hay decisiones finalizadas' : 'No hay decisiones en curso'}</h3><p>{!records.length ? 'Las decisiones del consejo, consultas y propuestas de gasto aparecerán acá.' : 'Podés consultar todas las decisiones o ajustar la búsqueda y los filtros.'}</p>{!!records.length && <button className="secondary" onClick={() => navigate('/decisiones?estado=todos')}>Ver todas las decisiones</button>}</div>}
+      {(!showAdmissions || list.total > 0) && <div className="decision-pagination"><p role="status">{list.total} registros · página {list.page} de {list.pages}</p><div><button className="secondary" disabled={list.page <= 1} onClick={() => list.update(list.filter, list.page - 1)}>Página anterior</button><button className="secondary" disabled={list.page >= list.pages} onClick={() => list.update(list.filter, list.page + 1)}>Página siguiente</button></div></div>}
+      <p className="note">Las etapas comienzan al autorizarse: esta instancia no tiene decisiones con inicio programado. Fechas según el bloque de la red · {date(data.timestamp)}.</p>
     </section>
     <div className="decision-help"><BookOpen size={23} aria-hidden="true" /><div><h3>Cada decisión tiene su recorrido</h3><p>Conocé quién aprueba y qué efecto tiene cada tipo.</p></div><Link href="/como-funciona#decisiones">Ver tipos de decisión <ArrowRight size={16} aria-hidden="true" /></Link><Link href="/tesoreria">Pagos delegados en Tesorería</Link></div>
     {(!data.votingAvailable || !data.binding) && <p className="note">{!data.votingAvailable && 'El módulo de consultas no está disponible. '}{!data.binding && 'Las propuestas vinculantes requieren un despliegue con manifiesto 5.'}</p>}

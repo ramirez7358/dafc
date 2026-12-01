@@ -1,6 +1,8 @@
-import { ArrowRight, CheckCheck, Coins, Flag, Gavel, Grid2X2, History, ShieldCheck, Users, Vote, Wallet, Zap } from 'lucide-react';
+import { ArrowRight, CheckCheck, Coins, Flag, Gavel, Grid2X2, History, Inbox, ShieldCheck, Users, Vote, Wallet, Zap } from 'lucide-react';
 import { describeEvent } from '../features/activity/describeEvent';
 import { currentMember } from '../features/membership/presentation';
+import { secretaryInbox } from '../features/membership/admissionSession';
+import { usePendingAdmissions } from '../features/membership/usePendingAdmissions';
 import { useApp } from '../app/AppProvider';
 import { Link } from '../app/router';
 import { DashboardDeadline, DashboardHeading, DashboardIcon, DashboardRow, HomeMembership } from '../components/home/DashboardParts';
@@ -17,6 +19,7 @@ export function HomeLoading() {
 export function HomePage() {
   const context = useApp();
   const { data, account, connect, error } = context;
+  const admissions = usePendingAdmissions();
   if (!data) return <HomeLoading />;
   const nav = navigation(context);
   const decisions = decisionRecords(data, context);
@@ -28,6 +31,7 @@ export function HomePage() {
   const refunds = data.projects.filter(p => refund(context, p).allowed).map(p => ({ key: `refund:${p.id}`, priority: 2, href: `/campanas/${p.id}`, icon: Wallet,
     title: `Reclamar reembolso de campaña #${p.id} · ${format(p.contribution, data.decimals)} mock`, description: 'Tu aporte está disponible para devolución.', deadline: undefined }));
   const feePending = !!member?.active && membershipFee(context).allowed;
+  const showAdmissions = admissions.isSecretary && admissions.count !== 0;
   const tasks = [...records, ...refunds, ...(feePending ? [{ key: 'fee', priority: 1, href: '/socios', icon: Wallet, title: nav.arrears ? 'Regularizar cuota mensual' : 'Revisar cuota mensual', description: nav.arrears ? 'Recuperá la participación y los permisos suspendidos.' : 'El mes actual todavía no está cubierto.', deadline: undefined }] : [])]
     .sort((a, b) => {
       if (nav.arrears && (a.key === 'fee' || b.key === 'fee')) return a.key === 'fee' ? -1 : 1;
@@ -36,6 +40,7 @@ export function HomePage() {
       if (b.deadline === undefined) return -1;
       return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0;
     });
+  const taskCount = tasks.length + (admissions.count ?? 0);
   const t = data.treasury;
   const fmt = (amount: bigint) => `${format(amount, data.decimals)} ${data.tokenSymbol}`;
   const share = t.accounted > 0n ? Number(t.free * 10000n / t.accounted) / 100 : 0;
@@ -63,11 +68,14 @@ export function HomePage() {
         { icon: Coins, value: fmt(t.accounted), title: 'Fondos del club', href: '/tesoreria', hint: 'Total contabilizado' }].map(metric => <Link key={metric.title} className="home-metric" href={metric.href}><DashboardIcon icon={metric.icon} amber={metric.icon === Flag} /><span><strong>{metric.value}</strong><span>{metric.title}</span><small>{metric.hint}</small></span></Link>)}
     </div>
     <HomeMembership />
-    <article className="home-card home-tasks" data-testid="personal-tasks"><DashboardHeading icon={Zap} title="Acciones pendientes"><p>Acciones que requieren tu atención {account && writing(context).allowed && <span className="home-count">{tasks.length}</span>}</p></DashboardHeading>
-      {!account ? <div className="home-empty"><p>Lectura pública. Conectá tu wallet para ver tus pendientes reales.</p><button onClick={connect} disabled={context.busy}>Conectar para ver pendientes</button></div> : !writing(context).allowed ? <p className="notice" role="status">{writing(context).reason}</p> : tasks.length === 0 ? <p className="home-all-clear"><CheckCheck size={22} aria-hidden="true" />Estás al día. No tenés acciones pendientes.</p> : <>
-        <ul className="home-rows">{tasks.slice(0, 5).map(({ key, ...task }) => <DashboardRow key={key} {...task} trailing={task.deadline ? <DashboardDeadline at={task.deadline} now={data.timestamp} /> : undefined} />)}</ul>
-        {tasks.length > 5 && <div className="home-more"><Link href="/decisiones?estado=todos&pendientes=1">Ver todas las decisiones pendientes <ArrowRight size={16} aria-hidden="true" /></Link>{refunds.length > 0 && <Link href="/campanas">Ver reembolsos de campañas</Link>}{feePending && <Link href="/socios">Revisar cuota mensual</Link>}</div>}
-        <p className="home-footnote">Cada acción requiere revisión y simulación antes de firmar; su éxito no está garantizado.</p>
+    <article className="home-card home-tasks" data-testid="personal-tasks"><DashboardHeading icon={Zap} title="Acciones pendientes"><p>Acciones que requieren tu atención {account && writing(context).allowed && (!showAdmissions || admissions.count !== undefined || taskCount > 0) && <span className="home-count">{taskCount}</span>}</p></DashboardHeading>
+      {!account ? <div className="home-empty"><p>Lectura pública. Conectá tu wallet para ver tus pendientes reales.</p><button onClick={connect} disabled={context.busy}>Conectar para ver pendientes</button></div> : !writing(context).allowed ? <p className="notice" role="status">{writing(context).reason}</p> : tasks.length === 0 && !showAdmissions ? <p className="home-all-clear"><CheckCheck size={22} aria-hidden="true" />Estás al día. No tenés acciones pendientes.</p> : <>
+        <ul className="home-rows">
+          {showAdmissions && <DashboardRow icon={Inbox} href={secretaryInbox} title="Solicitudes de ingreso" description={admissions.description} />}
+          {tasks.slice(0, showAdmissions ? 4 : 5).map(({ key, ...task }) => <DashboardRow key={key} {...task} trailing={task.deadline ? <DashboardDeadline at={task.deadline} now={data.timestamp} /> : undefined} />)}
+        </ul>
+        {tasks.length > (showAdmissions ? 4 : 5) && <div className="home-more"><Link href="/decisiones?estado=todos&pendientes=1">Ver todas las decisiones pendientes <ArrowRight size={16} aria-hidden="true" /></Link>{refunds.length > 0 && <Link href="/campanas">Ver reembolsos de campañas</Link>}{feePending && <Link href="/socios">Revisar cuota mensual</Link>}</div>}
+        {tasks.length > 0 && <p className="home-footnote">Las transacciones se simulan antes de firmar.</p>}
       </>}
     </article>
     <article className="home-card home-funds"><DashboardHeading icon={Coins} title="Fondos del club" /><p className="home-funds-total"><strong data-testid="accounted">{fmt(t.accounted)}</strong> contabilizados</p>

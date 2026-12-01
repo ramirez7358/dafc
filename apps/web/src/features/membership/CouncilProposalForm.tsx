@@ -66,7 +66,7 @@ export function CouncilProposalForm({ data, send, disabled, standalone = false }
     const category = value(form, 'category');
     const deadline = () => {
       const timestamp = BigInt(Math.floor(new Date(value(form, 'deadline')).getTime() / 1000));
-      if (timestamp <= data.timestamp) throw Error('La fecha debe ser futura respecto del bloque de Anvil.');
+      if (timestamp <= data.timestamp) throw Error('La fecha debe ser futura respecto del bloque de la red.');
       return timestamp;
     };
     let args: unknown[];
@@ -125,7 +125,7 @@ export function CouncilProposalForm({ data, send, disabled, standalone = false }
         </label> : <Field name="amount" label={amountLabel} />)}
         {(granting || creatingCampaign) && <>
           <Field name="deadline" label="Vencimiento (hora local)" type="datetime-local" />
-          <small>Reloj actual de Anvil: {date(data.timestamp)}. Los scripts de demo avanzan este reloj.</small>
+          <small>Fecha del bloque actual: {date(data.timestamp)}.</small>
         </>}
         {(action === 'proposeSetTreasuryPaused' || action === 'proposeSetProjectsPaused') && <label>Estado solicitado
           <select name="paused" aria-label="Estado solicitado"><option value="true">Pausar</option><option value="false">Reanudar</option></select>

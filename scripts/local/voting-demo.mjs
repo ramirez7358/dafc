@@ -64,7 +64,7 @@ for (const tx of transactions) {
   tx.gasUsed = receipt.gasUsed;
 }
 // Separate evidence: do not change the base ten-step report or manifest completion block.
-await save(`${outputDir}/voting-report.json`, { schemaVersion: m.schemaVersion, chainId: 31337,
+await save(`${outputDir}/voting-report.json`, { schemaVersion: m.schemaVersion, chainId: m.chainId,
   votingAddress: m.contracts.ClubVoting.address, deploymentBlockHash: m.deploymentBlockHash,
   contentFile: 'deployments/content/consultation.json', uri, contentHash, consultation: final,
   completedBlock: completed.number, completedBlockHash: completed.hash, events,

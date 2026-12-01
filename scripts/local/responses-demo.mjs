@@ -6,7 +6,7 @@ import { load, root, client, send, govern, read, save, outputDir, transactions }
 assert.equal(process.env.DAFC_RESPONSES_ISOLATED, '1', 'Use responses:test or web:test (isolated Anvil only)');
 const m = await load(); assert.equal(m.status, 'ready');
 const catalog = JSON.parse(await readFile(`${root}deployments/content/proposals/demo-index.json`, 'utf8'));
-const context = { chainId: '31337', governance: m.contracts.ClubGovernance.address, voting: m.contracts.ClubVoting.address,
+const context = { chainId: String(m.chainId), governance: m.contracts.ClubGovernance.address, voting: m.contracts.ClubVoting.address,
   deploymentBlock: m.deploymentBlock, deploymentBlockHash: m.deploymentBlockHash };
 const directory = `responses/published/${m.deploymentBlockHash.slice(2)}/${(await client.getBlock()).hash.slice(2, 18)}`;
 await mkdir(`${root}deployments/content/${directory}`, { recursive: true });

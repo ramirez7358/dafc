@@ -3,7 +3,7 @@ import type { ProposalEntry } from '../features/voting/proposal';
 import type { BindingDraft } from '../features/binding/bindingDraft';
 import type { Address } from 'viem';
 import { InvalidSnapshotError, RefreshQueue } from '../lib/snapshotStore';
-import { client, loadSnapshot, manifest, type Snapshot } from '../lib/chain';
+import { client, loadSnapshot, type Snapshot } from '../lib/chain';
 import { transact, txError, type Provider, type Send, type TxState } from '../lib/transactions';
 
 export interface FlowDraft { amount: string; recipient?: string; category?: string; reviewed?: boolean; allowance?: bigint; review?: { block: bigint; balance?: bigint; remaining?: bigint; limit?: bigint; expiresAt?: bigint }; done?: boolean }
@@ -97,10 +97,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const timer = setInterval(() => void refresh(), 10000);
     return () => { clearInterval(timer); ++generation.current; };
   }, [refresh]);
-  const syncWallet = useCallback(async (provider: Provider, request = false) => {
+  const syncWallet = useCallback(async (provider: Provider) => {
     const walletRequest = ++walletGeneration.current;
     try {
-      const accounts = await provider.request({ method: request ? 'eth_requestAccounts' : 'eth_accounts' });
+      const accounts = await provider.request({ method: 'eth_accounts' });
       const chain = await provider.request({ method: 'eth_chainId' });
       if (walletRequest !== walletGeneration.current) return;
       setAccount(accounts[0]); setNetwork(Number(chain)); setWalletError('');
@@ -146,42 +146,54 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     finally { sending.current = false; setSettling(false); }
   };
-  const connect = () => window.ethereum ? void syncWallet(window.ethereum, true) : setWalletError('No se detectó wallet EIP-1193. Instalá una wallet y configurá el RPC local.');
-  const switchNetwork = async () => {
+  const prepareWallet = async (requestAccounts: boolean) => {
     const provider = window.ethereum;
-    if (!provider || switching.current || sending.current || busy) return;
+    if (!provider) {
+      if (requestAccounts) setWalletError('No se detectó wallet EIP-1193. Instalá una wallet y configurá el RPC local.');
+      return;
+    }
+    if (switching.current || sending.current || busy) return;
     const { id, name, nativeCurrency } = client.chain;
     const chainId = `0x${id.toString(16)}` as const;
-    const walletRequest = walletGeneration.current;
+    let requestingAccounts = requestAccounts;
     switching.current = true;
     setSwitchingNetwork(true);
     setWalletError('');
     try {
-      try {
-        await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
-      } catch (error) {
-        if ((error as { code?: number } | null)?.code !== 4902) throw error;
-        await provider.request({
-          method: 'wallet_addEthereumChain',
-          params: [{ chainId, chainName: name, rpcUrls: [manifest.rpcUrl], nativeCurrency }],
-        });
-        if (Number(await provider.request({ method: 'eth_chainId' })) !== id) {
+      if (requestAccounts && !(await provider.request({ method: 'eth_requestAccounts' })).length) return;
+      requestingAccounts = false;
+      if (Number(await provider.request({ method: 'eth_chainId' })) !== id) {
+        const walletRequest = walletGeneration.current;
+        try {
           await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+        } catch (error) {
+          if ((error as { code?: number } | null)?.code !== 4902) throw error;
+          await provider.request({
+            method: 'wallet_addEthereumChain',
+            params: [{ chainId, chainName: name, rpcUrls: [client.chain.rpcUrls.default.http[0]], nativeCurrency }],
+          });
+          if (Number(await provider.request({ method: 'eth_chainId' })) !== id) {
+            await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+          }
+        }
+        if (walletRequest === walletGeneration.current) {
+          invalidateFlows();
+          readingBlocked.current = true;
         }
       }
-      if (walletRequest === walletGeneration.current) {
-        invalidateFlows();
-        readingBlocked.current = true;
-        await syncWallet(provider);
-      }
+      await syncWallet(provider);
     } catch (error) {
+      await syncWallet(provider);
       setWalletError((error as { code?: number } | null)?.code === 4001
         ? 'Cancelaste la solicitud en la wallet. Podés volver a intentarlo.'
-        : `La wallet no pudo cambiar a la red de la plataforma. Configurala manualmente (chainId ${id}, RPC ${manifest.rpcUrl}).`);
+        : requestingAccounts ? txError(error).message
+          : `La wallet no pudo cambiar a la red de la plataforma. Configurala manualmente (chainId ${id}, RPC ${client.chain.rpcUrls.default.http[0]}).`);
     } finally {
       switching.current = false;
       setSwitchingNetwork(false);
     }
   };
+  const connect = () => void prepareWallet(true);
+  const switchNetwork = () => prepareWallet(false);
   return <Context value={{ proposalEntries, rememberProposal, bindingDrafts, setBindingDraft, flows, setFlow: (id, draft) => { if (identity === identityRef.current) setFlows(current => ({ ...current, [id]: draft })); }, isCurrent: id => id === identityRef.current, identity, lastRead: dataWallet === walletKey ? lastRead : undefined, data, account, network, error, walletError, tx, reconcileTx, refreshing, busy, enabled, refresh, connect, switchNetwork, switchingNetwork, send }}>{children}</Context>;
 }

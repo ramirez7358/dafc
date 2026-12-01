@@ -17,6 +17,11 @@ export const addresses = Object.fromEntries(Object.entries(accounts).map(([role,
 export const names = ['ClubGovernance', 'ClubRegistry', 'ClubTreasury', 'CommunityProjects', 'MockToken', 'ClubVoting', 'ClubBindingProposals', 'ClubMembership', 'ClubEligibility'];
 export const artifacts = Object.fromEntries(await Promise.all(names.map(async name => [name,
   JSON.parse(await readFile(`${root}contracts/out/${name}.sol/${name}.json`, 'utf8'))])));
+const configuredChainId = process.env.DAFC_CHAIN_ID ?? '31337';
+export const chainId = Number(configuredChainId);
+assert(/^[1-9][0-9]*$/.test(configuredChainId) && Number.isSafeInteger(chainId) && chainId !== 1,
+  'DAFC_CHAIN_ID must be a positive test chain ID other than 1');
+const chain = { ...foundry, id: chainId };
 const rpcUrl = process.env.DAFC_RPC_URL ?? 'http://127.0.0.1:8545';
 const url = new URL(rpcUrl);
 assert(url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
@@ -24,9 +29,9 @@ assert(url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(
 'Only an HTTP loopback Anvil RPC is allowed');
 // No redirects, so a localhost URL cannot redirect signing traffic to an external RPC.
 const transport = () => http(rpcUrl, { fetchOptions: { redirect: 'error' }, retryCount: 0 });
-export const client = createPublicClient({ chain: foundry, transport: transport() });
+export const client = createPublicClient({ chain, transport: transport() });
 export async function guard() {
-  assert.equal(await client.getChainId(), 31337, 'Only chainId 31337 is allowed');
+  assert.equal(await client.getChainId(), chainId, `Only chainId ${chainId} is allowed`);
   assert.match(await client.request({ method: 'web3_clientVersion' }), /anvil/i, 'Only Anvil is allowed');
 }
 export const transactions = [];
@@ -40,7 +45,7 @@ export const read = (manifest, name, functionName, args = []) => client.readCont
   address: manifest.contracts[name].address, abi: manifest.contracts[name].abi, functionName, args,
 });
 export function wallet(role) {
-  return createWalletClient({ account: accounts[role], chain: foundry, transport: transport() });
+  return createWalletClient({ account: accounts[role], chain, transport: transport() });
 }
 export async function receipt(hash, label, status = 'success') {
   const r = await client.waitForTransactionReceipt({ hash });
@@ -85,13 +90,13 @@ export async function govern(m, fn, args, checkThreshold = false) {
 export async function load() {
   await guard();
   const m = JSON.parse(await readFile(output, 'utf8'));
-  assert.equal(m.chainId, 31337);
+  assert.equal(m.chainId, chainId);
   assert.deepEqual(m.accounts, addresses);
   assert(await client.getBlockNumber({ cacheTime: 0 }) >= BigInt(m.deploymentBlock),
     'Stale deployment: chain was reset; redeploy');
   assert.equal((await client.getBlock({ blockNumber: BigInt(m.deploymentBlock) })).hash, m.deploymentBlockHash,
     'Stale deployment: restart from a clean Anvil and redeploy');
-  assert.equal(m.schemaVersion, 6, 'Stale schema: redeploy for Soulbound membership');
+  assert.equal(m.schemaVersion, 7, 'Stale schema: redeploy for secretary admissions');
   assert.equal(m.capabilities?.monthlyMembership?.graceDays, 10, 'Missing monthly membership capability');
   assert.equal(m.capabilities.monthlyMembership.registryBuildHash, m.contracts.ClubRegistry.buildHash, 'Invalid monthly membership build capability');
   assert.equal(await read(m, 'ClubRegistry', 'monthlyFeesEnabled'), true);
@@ -135,8 +140,15 @@ export async function load() {
   return m;
 }
 
-// Explicit test-token payment from the wallet being admitted; no council approval.
+// Seed approval from the secretary using public demo accounts, then pay as the member.
 export async function payMembership(m, role) {
+  const account = addresses[role];
+  if (!await read(m, 'ClubRegistry', 'isMember', [account]) && !await read(m, 'ClubRegistry', 'admissionApproved', [account])) {
+    const secretary = await read(m, 'ClubRegistry', 'secretary');
+    const secretaryRole = Object.keys(addresses).find(key => addresses[key] === secretary);
+    assert(secretaryRole, 'Secretary is not a demo account');
+    await send(m, 'ClubRegistry', 'approveAdmission', [account], secretaryRole);
+  }
   const fee = await read(m, 'ClubRegistry', 'monthlyFee');
   await send(m, 'MockToken', 'mint', [addresses[role], fee]);
   await send(m, 'MockToken', 'approve', [m.contracts.ClubTreasury.address, fee], role);

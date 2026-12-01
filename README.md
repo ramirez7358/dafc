@@ -15,23 +15,27 @@ La [estructura organizativa](docs/07-estructura-organizativa.md) define presiden
 2. Consultar la [secuencia de prompts](prompts/README.md); el plan y las recomendaciones D1–D8 fueron aprobados el 2026-10-30 y registrados en [decisiones](docs/06-decisiones.md). Las fases 0–5 están completadas y evaluadas; la secuencia aprobada termina con el prompt 10.
 3. Invocar una fase por vez, empezando por la base local; verificar cada entrega antes de continuar.
 
-## Membresía mensual — actualización 2026-11-03
+## Solicitudes de ingreso y cuota mensual
 
-La demo nueva usa esquema 4: una wallet ingresa pagando 10 tokens mock por
-mes calendario UTC, sin aprobación individual. Hay 10 días de gracia; después
-entra en mora y se suspenden nuevas participaciones y permisos operativos.
-Pagar el mes actual regulariza, sin acumular cuotas de meses anteriores.
-Se conservan historial, reembolsos y padrón de consultas ya abiertas.
-En **Socios** se revisa la cuota, se autoriza el importe exacto y se confirma
-el pago mediante otra acción. Los aportes/donaciones no pagan la cuota.
-Solo la wallet identifica al socio: no hay garantía de persona única.
+En **Socios**, conectá tu wallet y elegí **Verificar mi wallet**. Completá
+nombre, apellido, fecha de nacimiento y email. La solicitud queda pendiente
+hasta que Secretaría la revise desde **Solicitudes de ingreso**. Usá datos
+ficticios en esta demo.
 
-Requiere redespliegue local completo; no actualiza contratos existentes.
-`npm run demo:local` requiere un Anvil nuevo propio. No reiniciar una instancia
-ajena. Las secciones siguientes conservan los cierres históricos.
-[Reglas y decisiones](docs/06-decisiones.md#membresía-mensual-por-wallet--2026-11-03).
-Verificación: 102 tests Foundry y 50 casos distintos de navegador correctos por
-grupos; [resultados y evidencia](docs/evidencia/cuotas/README.md).
+Si se aprueba, la wallet puede pagar la primera cuota de 10 tokens mock para
+activar la membresía y emitir el carnet. El pago sale de la wallet solicitante.
+Las renovaciones se hacen directamente desde **Socios**. Cada cuota cubre el
+mes calendario UTC, con diez días de gracia después del vencimiento. Para
+reingresar después de una baja, se requiere una nueva solicitud y cuota.
+
+El formulario se guarda fuera de cadena en una base SQLite local. La app solo
+muestra los datos a la wallet que ocupa Secretaría. La aprobación pública
+identifica las wallets involucradas. El rechazo se guarda de forma privada.
+[Permisos, almacenamiento y alcance](docs/06-decisiones.md#alta-de-socios-con-aprobación-de-secretaría).
+
+Para usar este flujo, regenerá la demo con `npm run demo:local` en un Anvil
+propio nuevo. El manifiesto generado usa el esquema 7. Los esquemas anteriores
+conservan su flujo original.
 
 ## Estado
 Fase 5 completada: MVP académico local con `ClubRegistry`, `ClubGovernance`, `ClubTreasury`, `CommunityProjects` y `MockToken`, demo de diez pasos y dashboard multicuenta. Cierre: 64 tests Foundry, cuatro tests de navegador e invariantes ampliadas con 98.304 llamadas; cobertura Solidity de líneas 99,30 %. [Evaluación y matriz de aceptación](docs/09-evaluacion.md), [modelo de amenazas](docs/08-modelo-amenazas.md) y [guion de presentación](docs/10-desarrollo-local.md#guion-de-presentación--fase-5).
@@ -71,6 +75,12 @@ npm run dev
 ```
 
 Anvil usa 127.0.0.1:8545 y chainId 31337; web en http://127.0.0.1:5173. `forge test` ejecuta las pruebas de membresía, gobernanza, tesorería y campañas; `npm run web:test` verifica la interfaz en Anvil aislado. La evidencia histórica de la base se conserva en la guía local.
+
+La red de la web se puede configurar en `apps/web/.env.local` con
+`VITE_CHAIN_ID`, `VITE_RPC_URL` y, opcionalmente, `VITE_CHAIN_NAME`.
+El ID, el RPC y el manifiesto deben corresponder al mismo despliegue de prueba.
+Reiniciá Vite después de editar esas variables.
+[Ejemplo de configuración](apps/web/.env.example) · [Demo con otro ID de cadena](docs/10-desarrollo-local.md#red-configurable).
 
 La demo exige Anvil nuevo (bloque 0). Tras reiniciar, regenerar con `npm run demo:local`; validar artefactos con `npm run demo:export`. ABI, direcciones y evidencia en `deployments/`. Receta y cuentas públicas en [demo local](docs/10-desarrollo-local.md#demo-local--fase-4a). El frontend importa estos artefactos y valida el despliegue antes de leer u operar; recargar la web tras regenerarlos.
 

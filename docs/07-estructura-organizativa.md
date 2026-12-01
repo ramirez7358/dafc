@@ -14,7 +14,7 @@ Esta estructura describe el prototipo y no sustituye un estatuto legal ni automa
 | --- | --- | --- |
 | Socio | Integrar la comunidad del club. | Aportar fondos y consultar movimientos; puede ser designado consejero o recibir una delegación. La membresía por sí sola no permite gastar ni modificar reglas. |
 | Presidente | Representar al club y coordinar el consejo; impulsar presupuestos y proyectos. | Integra el consejo y tiene una aprobación, con el mismo peso que los demás consejeros. Sin voto de desempate, veto ni autorización unilateral. |
-| Secretario | Organizar y dar seguimiento a las decisiones. | Integra el consejo; propone y aprueba acciones estructurales. El cargo no otorga facultad de gasto. |
+| Secretario | Organizar y dar seguimiento a las decisiones. | Integra el consejo y aprueba acciones estructurales bajo el umbral. Revisa las solicitudes de ingreso y las aprueba o rechaza individualmente. El cargo no otorga facultad de gasto. |
 | Vocal | Participar en las decisiones y la supervisión comunitaria. | Integra el consejo; propone y aprueba acciones estructurales. El cargo no otorga facultad de gasto. |
 | Tesorero | Administrar operativamente los fondos autorizados. | Ejecuta pagos en las categorías delegadas, respetando presupuesto restante, límite por operación y vigencia. |
 | Responsable deportivo o de proyecto | Gestionar gastos de una actividad concreta. | Opera con una delegación acotada, por ejemplo para Equipamiento. No decide tácticas deportivas on-chain ni obtiene acceso automático a fondos de campañas. |
@@ -32,7 +32,7 @@ Las funciones de representación y organización se realizan fuera de cadena. No
 - Ningún consejero, incluido el presidente, puede modificar reglas o disponer de fondos por su cuenta.
 - No existe un superadministrador ni un privilegio permanente del desplegador que permita eludir al consejo.
 
-Desde la actualización mensual, el alta se obtiene por pago propio sin aprobación individual. El consejo autoriza bajas, asignación de presupuestos, otorgamiento y revocación de delegaciones y cambios en su composición. Los cambios del consejo deben respetar el umbral vigente y las restricciones que impidan dejarlo inoperable.
+Desde el esquema 7, quien ocupa el asiento de Secretaría decide las solicitudes de ingreso. La aprobación habilita a la wallet a activar su membresía con el primer pago. El consejo autoriza bajas, asignación de presupuestos, otorgamiento y revocación de delegaciones y cambios en su composición. Los cambios del consejo deben respetar el umbral vigente y las restricciones que impidan dejarlo inoperable.
 
 La membresía no confiere una votación general de todos los socios en el MVP. Los procesos electorales, mandatos y representación formal quedan fuera de la implementación inicial.
 
@@ -167,12 +167,12 @@ unilateralmente. Reemplazos de consejo/umbral invalidan respuestas pendientes,
 conservando respuestas ejecutadas y fechas heredadas. El registro no añade
 recusaciones, permisos operativos, sanciones por silencio o autoridad económica.
 
-## Actualización: cuotas mensuales — 2026-11-03
+## Cuotas mensuales — diseño histórico del 2026-11-03
 
 La membresía nueva se obtiene pagando la cuota del mes calendario UTC desde
 la propia wallet, sin admisión por consejo. Gracia de 10 días; mora restringe
 participación nueva y permisos operativos, conservando historia y voto ya
 incluido en un padrón. La wallet es la única identificación del prototipo.
-Las reglas vigentes y excepciones de bootstrap están en
+Las reglas originales y excepciones de bootstrap están en
 [decisiones](06-decisiones.md#membresía-mensual-por-wallet--2026-11-03);
 las secciones anteriores conservan el comportamiento histórico.

@@ -66,6 +66,7 @@ contract ClubMembershipIntegrationTest is MembershipFeesFixture {
     }
 
     function testPaymentFailureRollsBackIdentityAndMint() public {
+        approveAdmission(ALICE);
         ClubMembership m = r.membership();
         uint256 next = m.nextMemberId();
         token.setMode(1);
@@ -79,6 +80,7 @@ contract ClubMembershipIntegrationTest is MembershipFeesFixture {
 
     function testReceiverFailureRollsBackAndCallbackCannotReenter() public {
         MembershipReceiver bad = new MembershipReceiver(r, true);
+        approveAdmission(address(bad));
         token.mint(address(bad), FEE);
         uint256 rev = r.membershipRevision();
         vm.expectRevert();
@@ -88,6 +90,7 @@ contract ClubMembershipIntegrationTest is MembershipFeesFixture {
         assertEq(t.accountedFunds(), 0);
         assertEq(token.balanceOf(address(bad)), FEE);
         MembershipReceiver good = new MembershipReceiver(r, false);
+        approveAdmission(address(good));
         token.mint(address(good), FEE);
         good.pay(token, address(t), FEE);
         assertTrue(good.reentryBlocked());

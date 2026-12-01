@@ -320,3 +320,12 @@ Implementación incremental solicitada en esta sesión:
 8. Regresión completa, límites runtime/initcode y documentación de cierre.
 
 Las fases son secuenciales y se verifican antes de dar por cerrada la extensión.
+
+## Alta con aprobación de Secretaría
+
+1. Proteger el cobro de ingreso en `ClubRegistry` y cubrir autoridad,
+   renovación, reingreso y reversión del cobro con Foundry.
+2. Exportar el esquema 7 y usarlo en Anvil. Integrar el formulario, el servicio
+   privado y la bandeja de Secretaría en **Socios**. Probar en Chromium con
+   wallets de solicitantes, Secretaría y otro consejero.
+3. Actualizar la documentación de permisos, datos privados y demo local.

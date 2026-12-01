@@ -19,13 +19,23 @@ contract FeesHandler is Test {
         token = tok;
     }
 
+    function approve(uint8 seed) external {
+        address account = address(uint160(4 + seed % 6));
+        if (registry.isMember(account) || registry.admissionApproved(account)) return;
+        vm.prank(address(2));
+        registry.approveAdmission(account);
+    }
+
     function pay(uint8 seed) external {
         address account = address(uint160(4 + seed % 6));
         token.mint(account, 10e6);
         vm.startPrank(account);
         token.approve(address(treasury), 10e6);
         (uint256 period,,) = registry.currentPeriod();
-        if (registry.isMember(account) && registry.paidPeriod(account) == period) {
+        if (!registry.isMember(account) && !registry.admissionApproved(account)) {
+            vm.expectRevert(ClubRegistry.AdmissionApprovalRequired.selector);
+            registry.payMonthlyFee();
+        } else if (registry.isMember(account) && registry.paidPeriod(account) == period) {
             vm.expectRevert(ClubRegistry.PeriodAlreadyPaid.selector);
             registry.payMonthlyFee();
         } else {
@@ -72,6 +82,7 @@ contract ClubMembershipFeesInvariantTest is MembershipFeesFixture {
                 r.isCurrent(account)
             );
             assertLe(r.membershipGeneration(account), 1);
+            if (r.isMember(account)) assertFalse(r.admissionApproved(account));
         }
         assertEq(r.eligibleCountAt(r.membershipRevision(), block.timestamp), eligible);
     }

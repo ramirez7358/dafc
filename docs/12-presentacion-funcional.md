@@ -16,11 +16,12 @@ La hipótesis del proyecto es que separar la aprobación de presupuestos de la e
 | --- | --- |
 | Socio | Pagar su cuota y votar en las consultas y propuestas para las que figure en el padrón. |
 | Consejo | Presidente, secretario y vocal. Las operaciones ordinarias de gobierno, como asignar presupuesto o conceder una delegación, requieren dos aprobaciones válidas. |
+| Secretaría | Revisar en privado las solicitudes de ingreso y decidir si habilitar el primer pago de la wallet. |
 | Tesorero | Ejecutar pagos con una delegación vigente para la categoría y dentro del límite autorizado por operación y del presupuesto disponible. |
 | Aportante externo | Contribuir a campañas y reclamar su devolución cuando corresponda. El aporte por sí solo no da membresía. |
 | Observador | Consultar saldos, operaciones y actividad pública desde la aplicación. |
 
-La membresía se obtiene desde la propia billetera al pagar **10 MOCK por mes calendario UTC**. La cuota ingresa al fondo libre de la tesorería. Al comenzar el mes siguiente hay diez días de gracia. En mora se suspenden los permisos operativos y la incorporación a nuevos padrones. El socio conserva su historial y puede votar si ya estaba incluido en el padrón de una votación abierta. Pagar el mes corriente regulariza la membresía sin acumular cuotas anteriores. Cada billetera elegible tiene un voto del mismo peso.
+Para ingresar, la persona envía nombre, apellido, fecha de nacimiento y email desde **Socios**. Secretaría revisa la solicitud. Si la aprueba, la propia billetera activa la membresía al pagar **10 MOCK por mes calendario UTC**. La cuota ingresa al fondo libre de la tesorería. Al comenzar el mes siguiente hay diez días de gracia. En mora se suspenden los permisos operativos y la incorporación a nuevos padrones. El socio conserva su historial y puede votar si ya estaba incluido en el padrón de una votación abierta. Pagar el mes corriente regulariza la membresía sin acumular cuotas anteriores. Cada billetera elegible tiene un voto del mismo peso.
 
 ## 3. Flujos funcionales
 
@@ -86,7 +87,7 @@ El identificador corresponde a la ejecución de prueba en la cadena local 31337.
 
 ## 5. Implementación y evaluación
 
-La aplicación web usa React, TypeScript, Vite y viem. Los contratos en Solidity registran la membresía, las autorizaciones del consejo, la tesorería, las campañas y las votaciones. Foundry ejecuta las pruebas de contratos y Anvil aloja la red de demostración. Los documentos públicos se almacenan fuera de la cadena mediante IPFS. El compromiso en el contrato permite comprobar que los bytes recuperados son los de la revisión sometida a votación.
+La aplicación web usa React, TypeScript, Vite y viem. Los contratos en Solidity registran la membresía, las autorizaciones del consejo, la tesorería, las campañas y las votaciones. Foundry ejecuta las pruebas de contratos y Anvil aloja la red de demostración. Las solicitudes de ingreso se guardan en SQLite local. Los documentos públicos se almacenan fuera de la cadena mediante IPFS. El compromiso en el contrato permite comprobar que los bytes recuperados son los de la revisión sometida a votación.
 
 El cierre documentado del esquema 5 registra **110 pruebas de Foundry en 16 suites** y **51 casos distintos de navegador verificados por grupos**. Los casos incluyen permisos de gasto, límites presupuestarios, reembolsos, falta de quórum y rechazo de contenido alterado. La automatización de navegador usa Anvil y Chromium con respuestas de Pinata simuladas.
 

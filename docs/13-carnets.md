@@ -1,7 +1,7 @@
 # Carnets Soulbound y elegibilidad institucional
 
 Extensión local sobre `94048f7`, autorizada el 2026-11-10. No se implementó
-recuperación de wallets ni migración de contratos anteriores.
+recuperación de wallets ni migración de contratos anteriores. El esquema 7 añade una [aprobación de Secretaría](06-decisiones.md#alta-de-socios-con-aprobación-de-secretaría) antes del pago de ingreso o reingreso.
 
 ## Modelo y seguridad
 

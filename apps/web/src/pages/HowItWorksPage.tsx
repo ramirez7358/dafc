@@ -2,10 +2,11 @@ import { ArrowDown, ClipboardList, Landmark, Users, Wallet } from 'lucide-react'
 import { useEffect } from 'react';
 import { Link, useRouter } from '../app/router';
 import { DecisionTypes } from '../components/DecisionTypes';
+import { secretaryAdmission } from '../lib/chain';
 
 const roles = [
   ['Presidente', 'Coordina el consejo e impulsa proyectos y presupuestos.', 'Puede proponer y aprobar decisiones. Su aprobación vale igual que la de los otros dos consejeros, sin veto ni desempate.'],
-  ['Secretario', 'Organiza las decisiones y les da seguimiento.', 'Puede proponer y aprobar las mismas decisiones que el presidente.'],
+  ['Secretario', 'Organiza las decisiones y les da seguimiento.', secretaryAdmission ? 'Revisa solicitudes de ingreso y decide si aprobarlas. En las decisiones del consejo, su aprobación tiene el mismo peso que la de los demás consejeros.' : 'Puede proponer y aprobar las mismas decisiones que el presidente.'],
   ['Vocal', 'Participa en las decisiones y supervisa la gestión.', 'Puede proponer y aprobar con el mismo peso que el presidente y el secretario.'],
   ['Tesorero', 'Gestiona los pagos autorizados del club.', 'Puede pagar solo en las categorías autorizadas, con fondos disponibles y mientras el permiso esté vigente. No puede ampliar el presupuesto ni renovar su propio permiso.'],
   ['Responsable deportivo o de proyecto', 'Gestiona los gastos de una actividad, como la compra de equipamiento.', 'Usa el mismo tipo de permiso que el tesorero. Solo puede gastar en lo que se le autorizó y su cargo no le da acceso a los fondos de una campaña.'],
@@ -81,7 +82,7 @@ export function HowItWorksPage() {
 
     <section className="card">
       <h2>Cómo participar como socio</h2>
-      <p>En <Link href="/socios">Socios</Link> se paga la cuota mensual con la billetera digital. El pago habilita la membresía sin una aprobación individual del consejo.</p>
+      <p>En <Link href="/socios">Socios</Link> {secretaryAdmission ? 'podés solicitar el ingreso al club. Una vez que Secretaría aprueba tu wallet, pagá la primera cuota desde esa wallet para activar la membresía.' : 'se paga la cuota mensual con la billetera digital. El pago habilita la membresía.'}</p>
       <p>En <Link href="/decisiones">Decisiones</Link> podés consultar las votaciones. Cada socio incluido en el padrón tiene un voto, incluso si luego pierde la membresía. Las consultas orientan al consejo; las propuestas vinculantes aprobadas autorizan el pago específico. Los cargos y los aportes no suman votos.</p>
     </section>
   </div>;

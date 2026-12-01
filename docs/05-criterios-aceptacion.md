@@ -321,3 +321,20 @@ no se convierte la espera en una firma automática de una segunda acción.
 - Esquema 6 verifica builds/ABI/code hashes/referencias/recibos; despliegue local
   nuevo, sin migración retroactiva ni datos personales on-chain.
 - Resultados efectivamente ejecutados y limitaciones en docs/13-carnets.md.
+
+## Admisión por Secretaría — esquema 7
+
+- Una wallet conectada puede solicitar ingreso con nombre, apellido, fecha
+  de nacimiento y email válidos. El envío queda pendiente y no habilita el pago.
+- Solo la wallet actual de Secretaría puede leer los datos de la bandeja y
+  resolver solicitudes. Quien presenta la solicitud solo consulta el estado
+  de su propia wallet.
+- La sesión dura una hora desde la firma. Recargar la misma pestaña permite
+  recuperarla con la misma wallet y el mismo despliegue. Una sesión vencida
+  o invalidada por el servidor requiere una nueva firma.
+- La aprobación habilita el pago desde la wallet autorizada. Con el cobro se
+  registra la membresía y se emite el carnet. Un rechazo mantiene bloqueado
+  el ingreso y los datos del formulario quedan fuera de la cadena.
+- Un cobro fallido conserva el permiso de ingreso. Renovar en mora no requiere
+  aprobación. Reingresar tras una baja exige una nueva autorización y conserva
+  el carnet anterior.

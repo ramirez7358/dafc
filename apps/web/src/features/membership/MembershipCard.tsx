@@ -14,7 +14,7 @@ export function MembershipCard({ member, data, pending = false }: { member?: Mem
       <div><dt>Token ID</dt><dd>{String(card.tokenId)}</dd></div>
       <div className="membership-nft-wallet"><dt>Wallet titular</dt><dd><code>{card.owner}</code></dd></div>
       <div><dt>Estado institucional</dt><dd>{card.valid ? 'Válido' : 'Dado de baja · carnet conservado'}</dd></div>
-      <div><dt>Estado de cuota</dt><dd>{member?.active ? feeState(data, member) : 'Sin membresía vigente · requiere pago para reingresar'}</dd></div>
+      <div><dt>Estado de cuota</dt><dd>{member?.active ? feeState(data, member) : data.admission ? 'Sin membresía vigente · requiere nueva aprobación y pago' : 'Sin membresía vigente · requiere pago para reingresar'}</dd></div>
       <div className="membership-nft-wallet"><dt>Nuevas decisiones</dt><dd>{card.eligible ? 'Habilitado para integrar nuevos padrones' : 'Sin elegibilidad actual'}</dd></div>
     </dl>
     <p>Los padrones ya abiertos conservan sus derechos históricos. El NFT no demuestra unicidad de personas físicas.</p>

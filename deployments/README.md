@@ -100,3 +100,11 @@ ABIs y hashes de build/código. Los construye Registry durante el despliegue de
 Governance; comparten recibo de ese constructor. Export incluye snapshot público
 de carnets. Los artefactos históricos no se migran: generar una demo nueva en
 Anvil propio limpio. Ver docs/13-carnets.md.
+
+## Esquema 7 — admisión por Secretaría
+
+`demo:local` genera el esquema 7 desde Anvil nuevo. El ABI de Registry
+incorpora `approveAdmission`, `admissionApproved` y `secretary`. Durante
+el seed, la cuenta de Secretaría aprueba las wallets ficticias antes de que
+éstas paguen su primera cuota. Los perfiles de la bandeja local quedan
+fuera de las exportaciones de Anvil.
