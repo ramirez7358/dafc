@@ -23,6 +23,7 @@
     "demo:seed": "node scripts/local/seed.mjs",
     "demo:export": "node scripts/local/export.mjs",
     "demo:local": "npm run demo:deploy && npm run demo:seed && npm run demo:export",
+    "demo:sepolia": "node scripts/sepolia/deploy.mjs",
     "demo:test-guards": "node scripts/local/verify-guards.mjs",
     "web:test": "node scripts/local/test-dashboard.mjs",
     "demo:voting": "npm run voting:test",

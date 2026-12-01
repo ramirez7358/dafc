@@ -1,5 +1,74 @@
 # Artefactos públicos de Anvil
 
+## Demo en Sepolia
+
+El comando `npm run demo:sepolia` prepara un despliegue de esquema 7 con la
+cuota de **10 MOCK**, **Cancha con 100 MOCK** asignados y **Socio A** ya activo.
+**Solicitante** recibe 10 MOCK y empieza sin aprobación ni membresía. El
+presidente firma el despliegue y las operaciones administrativas requieren
+las aprobaciones explícitas de Presidente y Secretaría. Las ventanas de
+votación se mantienen en siete días por etapa.
+
+### Preparar cuentas y RPC
+
+El JSON de cuentas públicas necesita `presidente`, `secretario`, `vocal`,
+`socioA` y `solicitante`. Para esta demo, el JSON local que acompaña al documento
+de cuentas ya incluye las cuatro direcciones. Agregá la dirección de Vocal
+con la variable del ejemplo. `beneficiario` es opcional en el JSON. Sin esa
+entrada, usá la dirección de Socio A como destinatario en la propuesta.
+
+Presidente, Secretaría, Socio A y Solicitante necesitan ETH de Sepolia.
+Vocal también necesita ETH de prueba si va a firmar o votar. Usá direcciones
+dedicadas a la demo. MOCK es el token de prueba y su emisión es abierta.
+
+Desde PowerShell 7, en la raíz del repositorio:
+
+```powershell
+$env:DAFC_SEPOLIA_ACCOUNTS = Join-Path $env:LOCALAPPDATA 'DAFC/sepolia-cuentas.json'
+$env:DAFC_SEPOLIA_VOCAL = Read-Host 'Dirección pública de Vocal'
+$env:DAFC_SEPOLIA_RPC_URL = Read-Host 'RPC HTTPS de Sepolia para el script'
+$env:DAFC_SEPOLIA_WEB_RPC_URL = Read-Host 'RPC HTTPS público de Sepolia para el navegador'
+npm run contracts:build
+npm run demo:sepolia
+```
+
+El último comando solo comprueba la red, las cuentas, sus saldos iniciales
+y la disponibilidad de los artefactos. Usá para el navegador un RPC sin
+credenciales que permita consultas históricas de logs porque la web lee
+los eventos desde el bloque inicial. Su URL se incorpora al manifiesto. Cuando el preflight
+termine correctamente, cargá las tres claves de firma en la misma terminal:
+
+```powershell
+$env:DAFC_SEPOLIA_PRESIDENTE_KEY = Read-Host -MaskInput 'Clave de Presidente con prefijo 0x'
+$env:DAFC_SEPOLIA_SECRETARIO_KEY = Read-Host -MaskInput 'Clave de Secretaría con prefijo 0x'
+$env:DAFC_SEPOLIA_SOCIOA_KEY = Read-Host -MaskInput 'Clave de Socio A con prefijo 0x'
+try {
+    npm run demo:sepolia -- --broadcast
+} finally {
+    Remove-Item Env:DAFC_SEPOLIA_PRESIDENTE_KEY, Env:DAFC_SEPOLIA_SECRETARIO_KEY, Env:DAFC_SEPOLIA_SOCIOA_KEY
+}
+```
+
+El script verifica que cada clave corresponda a su dirección. La clave de
+Solicitante queda para MetaMask. El manifiesto se guarda en
+`deployments/sepolia.json` tras confirmar el despliegue y el seed. Si se
+interrumpe, revisá los hashes en `deployments/sepolia.progress.ndjson`.
+Para iniciar otro despliegue deliberadamente, podés apuntar
+`DAFC_SEPOLIA_OUTPUT_DIR` a una carpeta vacía. Un nuevo despliegue crea
+contratos nuevos y consume gas de prueba adicional.
+
+### Abrir la demo con el manifiesto de Sepolia
+
+La app importa `deployments/localhost.json`. En la copia del repositorio
+que vayas a usar para presentar, respaldá el manifiesto de Anvil y copiá
+`sepolia.json` a ese nombre. Asegurate de que los overrides en
+`apps/web/.env.local` estén vacíos o coincidan con Sepolia
+(`VITE_CHAIN_ID=11155111`, `VITE_RPC_URL` igual al RPC público,
+`VITE_CHAIN_NAME=Sepolia`). Configurá `PINATA_JWT` si vas a publicar
+Markdown. Reiniciá Vite y seleccioná Sepolia en MetaMask.
+
+## Demo en Anvil
+
 Generados con `npm run demo:local` desde Anvil nuevo (bloque 0, chainId 31337).
 No contienen claves. Son una captura de una cadena efímera: regenerar después de
 cada reinicio, incluso si las direcciones deterministas parecen coincidir.

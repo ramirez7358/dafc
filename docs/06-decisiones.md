@@ -1548,3 +1548,14 @@ a la cuenta y al despliegue que verificó mediante el RPC configurado.
 El RPC puede ser HTTPS o HTTP de loopback.
 Los scripts de demo usan Anvil de loopback, tokens mock y un ID de prueba
 seleccionado con `DAFC_CHAIN_ID`.
+
+## Despliegue académico en Sepolia — 2026-12-01
+
+Se agrega un script de despliegue para la presentación en Sepolia
+(`11155111`). Usa los contratos del esquema 7, firmas de cuentas dedicadas,
+validación de red y envío explícito con `--broadcast`. El presupuesto
+inicial de Cancha se asigna por el umbral del Consejo. Socio A queda activo
+y Solicitante recibe MOCK para completar el alta durante la demo.
+Se conservan los plazos de siete días, el alcance de tokens de prueba y el
+flujo local de Anvil. El manifiesto de Sepolia se genera por separado.
+[Preparación y comandos](../deployments/README.md#demo-en-sepolia).
