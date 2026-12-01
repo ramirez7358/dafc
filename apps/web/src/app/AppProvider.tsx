@@ -94,8 +94,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => { ++generation.current; readingBlocked.current = true; };
   }, [account, network, refresh]);
   useEffect(() => {
-    const interval = manifest.chainId === 11155111 ? 30000 : 10000;
-    const timer = setInterval(() => void refresh(), interval);
+    if (manifest.chainId === 11155111) return;
+    const timer = setInterval(() => void refresh(), 10000);
     return () => { clearInterval(timer); ++generation.current; };
   }, [refresh]);
   const syncWallet = useCallback(async (provider: Provider, request = false) => {

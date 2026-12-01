@@ -307,20 +307,23 @@ hash de checkpoint distinto o clave distinta descartan la historia y fuerzan
 reconstrucción desde el origen validado. Una generación de historia invalida
 revisiones de formularios y copias editoriales al reconstruir una rama.
 
-`AppProvider` mantiene un intervalo compartido de diez segundos y una cola que
-agrupa solicitudes: una activa y como máximo un seguimiento para la identidad
-más reciente o una transacción terminada. Generaciones descartan respuestas
-tardías; la cuenta/red asociada al snapshot se comprueba también al renderizar.
-Cambiar cuenta/red retira datos personales anteriores. Una falla transitoria
-retiene la última captura de esa identidad con aviso, bloque y fecha, y bloquea
-escrituras/revisiones. Error de instancia/código/historia conocida invalida la
-captura en vez de usarla como fallback. Recuperación manual, periódica y tras
-transacción pasan por la misma cola; la validación y simulación de firma siguen
-vigentes. Si un refresco comienza durante el preflight explícito de un formulario,
-Send espera su resultado y comprueba de nuevo identidad, red y vigencia antes
-de continuar; no pierde la acción por ese cruce. Una lectura normal no
-deshabilita brevemente los fieldsets: la firma espera el refresco vigente. No hay reintentos internos
-ilimitados ni polling por ruta.
+`AppProvider` mantiene un intervalo compartido de diez segundos en Anvil y una
+cola que agrupa solicitudes: una activa y como máximo un seguimiento para la
+identidad más reciente o una transacción terminada. En Sepolia no hay refresco
+periódico: la lectura inicial, el botón manual y las lecturas posteriores a
+transacciones o cambios de cuenta/red siguen disponibles para limitar
+solicitudes al RPC público.
+Generaciones descartan respuestas tardías; la cuenta/red asociada al snapshot
+se comprueba también al renderizar. Cambiar cuenta/red retira datos personales
+anteriores. Una falla transitoria retiene la última captura de esa identidad
+con aviso, bloque y fecha, y bloquea escrituras/revisiones. Error de
+instancia/código/historia conocida invalida la captura en vez de usarla como
+fallback. Los refrescos disponibles pasan por la misma cola; la validación y
+simulación de firma siguen vigentes. Si un refresco comienza durante el preflight
+explícito de un formulario, Send espera su resultado y comprueba de nuevo
+identidad, red y vigencia antes de continuar; no pierde la acción por ese cruce.
+Una lectura normal no deshabilita brevemente los fieldsets: la firma espera el
+refresco vigente. No hay reintentos internos ilimitados ni polling por ruta.
 
 La caché no persiste tras recarga, no almacena estado contractual como autoridad
 y no añade backend. Las vistas de todas las entidades y la paginación local

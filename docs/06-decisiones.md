@@ -1525,3 +1525,14 @@ un segundo ciclo de refresco o firma.
 - No se cambia Solidity: `mint` sigue abierto y sin límite en el contrato. La
   restricción de destinatario es solo UX, no una garantía de seguridad. Uso
   exclusivamente educativo en redes de prueba; nunca mainnet/activos reales.
+
+## Refresco manual del RPC de Sepolia — 2026-11-30
+
+- Se desactiva el refresco periódico del dashboard cuando usa Sepolia para
+  reducir solicitudes al RPC público. Se conservan la carga inicial, el botón
+  **Actualizar estado**, los refrescos al cambiar cuenta/red y los posteriores
+  a transacciones.
+- Anvil conserva el refresco automático cada diez segundos para la demo local.
+- Las lecturas siguen pasando por el proveedor y la cola existentes; no cambia
+  el snapshot, la validación de instancia ni los requisitos de simulación antes
+  de firmar.
