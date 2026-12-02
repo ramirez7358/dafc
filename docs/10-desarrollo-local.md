@@ -1752,10 +1752,10 @@ y 16.384 bytes. [Transporte y límites](11-propuestas-vinculantes.md#publicació
 
 ## Interfaz contra Sepolia desplegada con Remix
 
-Este modo permite probar el dashboard con contratos de prueba ya desplegados.
-No requiere Foundry, Anvil ni una nueva transacción de despliegue. La
-configuración es independiente del modo local: `npm run dev` sigue usando
-Anvil; `npm run dev:sepolia` selecciona chainId 11155111.
+Sepolia es la única red de ejecución de la interfaz (ver
+[decisiones](06-decisiones.md#sepolia-como-única-red-de-ejecución--2026-12-01)).
+No requiere Foundry, Anvil ni una nueva transacción de despliegue. Anvil se usa
+solo dentro de las pruebas e2e (`npm run web:test`).
 
 ### Preparar Windows
 
@@ -1764,22 +1764,21 @@ ya tengas:
 
 ```powershell
 npm ci --engine-strict=false
-if (-not (Test-Path apps\web\.env.sepolia.local)) { Copy-Item apps\web\.env.sepolia.example apps\web\.env.sepolia.local }
-notepad apps\web\.env.sepolia.local
-npm run dev:sepolia
+if (-not (Test-Path appsweb.env.local)) { Copy-Item appsweb.env.example appsweb.env.local }
+notepad appsweb.env.local
+npm run dev
 ```
 
 El proyecto fija Node 24.19.0 y npm 11.17.0 para un entorno reproducible. Si
 usás Node 26 u otra versión fuera de ese pin, `--engine-strict=false` permite
-instalar dependencias, pero no cambia el requisito de compatibilidad. Typecheck
-y build de esta configuración también deben pasar antes de usarla. No hace
-falta WSL ni Foundry para este flujo. Conservá el proceso de Vite abierto y
-visitá `http://127.0.0.1:5173`.
+instalar dependencias, pero no cambia el requisito de compatibilidad. Conservá
+el proceso de Vite abierto y visitá `http://127.0.0.1:5173`.
 
 ### Direcciones y bloque
 
-Completá las variables vacías en `apps/web/.env.sepolia.local` con direcciones
-de Sepolia:
+Las direcciones ya no se cargan como variables: están versionadas en
+`deployments/sepolia.json`. Para un despliegue nuevo, creá un archivo de
+entorno (por ejemplo `apps/web/.env.sepolia.local`, ignorado por Git) con:
 
 - `VITE_DAFC_GOVERNANCE`: contrato ClubGovernance de Remix.
 - `VITE_DAFC_REGISTRY`, `VITE_DAFC_MEMBERSHIP` y
@@ -1791,12 +1790,31 @@ de Sepolia:
 - `VITE_DAFC_DEPLOYMENT_BLOCK`: número del bloque que contiene la transacción
   de despliegue de Governance; no es el número de transacción.
 - `VITE_DAFC_DEPLOYMENT_BLOCK_HASH`: hash de ese bloque.
-- `VITE_DAFC_RPC_URL` es opcional; por defecto usa Tenderly Sepolia. La
-  aplicación consulta logs históricos en tramos de hasta 2.000 bloques, así que
-  el RPC debe conservar esa historia y aceptar ese tamaño de rango. `1rpc.io`
-  limita `eth_getLogs` a 50 bloques y no es compatible con esta configuración.
-  Una URL con credenciales/API key se expone al navegador: no pongas secretos
-  ni claves privadas en variables `VITE_`.
+
+Luego ejecutá `npm run sepolia:manifest -- <archivo>` (por defecto
+`apps/web/.env.sepolia.local`), regenerá el subgraph con
+`npm run indexer:build` y commiteá `deployments/sepolia.json`.
+
+En `apps/web/.env.local`, `VITE_DAFC_RPC_URLS` admite varias RPC HTTPS
+separadas por coma (se usan con fallback). La aplicación consulta logs
+históricos en tramos de `VITE_DAFC_LOG_CHUNK` bloques (2.000 por defecto), así
+que la RPC debe conservar esa historia. `1rpc.io` limita `eth_getLogs` a 50
+bloques; publicnode puede responder «pruned history unavailable». Una URL con
+API key se expone al navegador: usá claves restringidas por dominio y nunca
+claves privadas en variables `VITE_`.
+
+### Indexador (opcional, recomendado)
+
+1. Creá un subgraph en [Subgraph Studio](https://thegraph.com/studio/) llamado
+   `dafc-sepolia` y copiá su deploy key.
+2. `npx graph auth <deploy-key>` dentro de `indexer/` y luego
+   `npm run indexer:deploy`. Esperá a que sincronice.
+3. En `apps/web/.env.local`: `SUBGRAPH_URL` con la URL de consulta (Studio para
+   desarrollo; gateway de The Graph Network en producción) y, si corresponde,
+   `GRAPH_API_KEY`. Mantené `VITE_DAFC_INDEXER_URL=/api/graphql`.
+
+La cabecera muestra «Historial: indexador / RPC / caché local». Si el indexador
+falla, está atrasado o no coincide con la cadena, la web lee por RPC.
 
 En Remix, copiá las direcciones de los contratos desplegados y consultá los
 getters indicados para los módulos que Governance/Treasury crearon internamente.
@@ -1814,9 +1832,10 @@ nuevo el bloque objetivo. Si el error persiste, se muestra explícitamente y las
 escrituras siguen bloqueadas; no se reintentan transacciones ni cambia el modo
 local de Anvil.
 En Sepolia, cada rango de logs agrupa las direcciones de los contratos en una
-sola solicitud, el refresco automático es cada 30 segundos y viem reintenta
-errores HTTP 429 hasta tres veces con espera exponencial (respetando
-`Retry-After` cuando el RPC lo informa). Si el límite continúa, el error queda
+sola solicitud, las lecturas de estado se agrupan con Multicall3 y viem
+reintenta errores HTTP 429 hasta seis veces con espera exponencial (respetando
+`Retry-After` cuando el RPC lo informa). No hay sondeo por RPC: con indexador,
+la web le pregunta cada 30 s si hubo logs nuevos y solo entonces refresca. Si el límite continúa, el error queda
 visible para no presentar datos como actuales. El refresco local de Anvil sigue
 siendo cada 10 segundos.
 

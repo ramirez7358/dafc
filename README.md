@@ -76,12 +76,27 @@ La demo exige Anvil nuevo (bloque 0). Tras reiniciar, regenerar con `npm run dem
 
 ### Interfaz con contratos de Sepolia desplegados desde Remix
 
-Para probar la interfaz contra tus contratos de Sepolia no hace falta instalar
-Foundry, iniciar Anvil ni redesplegar. Copiá la plantilla
-[`apps/web/.env.sepolia.example`](apps/web/.env.sepolia.example) a
-`apps/web/.env.sepolia.local`, completá las direcciones Remix y ejecutá
-`npm run dev:sepolia`. La guía con los pasos para obtenerlas y validar el
-despliegue está en [desarrollo local](docs/10-desarrollo-local.md#interfaz-contra-sepolia-desplegada-con-remix).
+La interfaz corre solo sobre Sepolia; las direcciones están en
+[`deployments/sepolia.json`](deployments/sepolia.json). No hace falta Foundry
+ni Anvil. Copiá [`apps/web/.env.example`](apps/web/.env.example) a
+`apps/web/.env.local`, poné tu RPC en `VITE_DAFC_RPC_URLS` y ejecutá
+`npm run dev`. Para otro despliegue Remix, indexador opcional y detalles, ver
+[desarrollo local](docs/10-desarrollo-local.md#interfaz-contra-sepolia-desplegada-con-remix).
+
+### Despliegue en Vercel (plan gratuito)
+
+1. Importá el repositorio en Vercel con **Root Directory** `apps/web`
+   (`vercel.json` define instalación y build; la build genera `.vercel/output`).
+2. Variables de build (navegador): `VITE_DAFC_RPC_URLS` (RPC con clave restringida
+   al dominio, más una pública de respaldo) y `VITE_DAFC_INDEXER_URL=/api/graphql`.
+3. Variables de servidor: `PINATA_JWT`, `PINATA_GATEWAY` (opcional),
+   `SUBGRAPH_URL`, `GRAPH_API_KEY` y Upstash Redis
+   (`UPSTASH_REDIS_REST_URL`/`_TOKEN`, desde el Marketplace de Vercel).
+   Opcional: `DAFC_ALLOWED_ORIGINS` con el dominio de producción.
+4. Subgraph: `npm run indexer:deploy` tras `npx graph auth` en `indexer/`.
+
+Probar la salida localmente: `npm run build:vercel --workspace apps/web`.
+Decisiones en [06](docs/06-decisiones.md#despliegue-en-vercel-con-funciones-propias--2026-12-01).
 En **Socios**, el carnet vigente aparece primero. Debajo hay opciones plegables
 separadas para obtener MOCK y mostrarlo en MetaMask; obtenerlo no crea
 membresía ni derechos de voto.

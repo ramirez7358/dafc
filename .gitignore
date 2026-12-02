@@ -7,9 +7,10 @@ contracts/broadcast/
 .env
 .env.*
 !.env.example
-!apps/web/.env.sepolia.example
 .DS_Store
 *.log
-
 apps/web/test-results/
 apps/web/playwright-report/
+apps/web/.vercel/
+indexer/generated/
+indexer/build/

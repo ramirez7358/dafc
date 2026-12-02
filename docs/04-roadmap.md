@@ -320,3 +320,14 @@ Implementación incremental solicitada en esta sesión:
 8. Regresión completa, límites runtime/initcode y documentación de cierre.
 
 Las fases son secuenciales y se verifican antes de dar por cerrada la extensión.
+
+## Rendimiento y despliegue Sepolia/Vercel — 2026-12-01
+
+Plan aprobado por el usuario; decisiones en [06](06-decisiones.md#indexador-no-autoritativo-y-lecturas-agrupadas--2026-12-01).
+
+1. Fase 0 — Sepolia como única red: `deployments/sepolia.json`, RPC con fallback, Anvil solo para e2e, `vercel.json`.
+2. Fase 1 — Publicación IPFS serverless con nonces en Upstash; mismo handler en Vite local.
+3. Fase 2 — Multicall3, validación por sesión, historial y timestamps persistidos, `getLogs` en paralelo.
+4. Fase 3 — Subgraph (`indexer/`), proxy `/api/graphql`, siembra de historial con verificación y fallback, sondeo por indexador.
+
+Pendiente del usuario: desplegar el subgraph en Subgraph Studio, crear el proyecto Vercel y cargar variables. Pendiente de verificación: suite e2e en Anvil (requiere Foundry instalado).

@@ -14,7 +14,7 @@ export interface Proposal {
 }
 export const byteLength = (text: string) => new TextEncoder().encode(text).length;
 export const MAX_CONTENT_BYTES = 16384;
-export const IPFS_GATEWAY = 'https://ipfs.io/ipfs/';
+export const IPFS_GATEWAY = 'https://chocolate-frightened-cheetah-718.mypinata.cloud/ipfs/';
 export function metadataUrl(uri: string): string {
   if (!uri || byteLength(uri) > 256) throw Error('URI requerida, hasta 256 bytes.');
   const url = new URL(uri);

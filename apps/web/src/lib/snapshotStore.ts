@@ -1,4 +1,5 @@
-// Session-only derived history. A prepared range is committed only with a complete snapshot.
+// Derived history. A prepared range is committed only with a complete snapshot.
+// Optional persistence (IndexedDB) survives reloads; a persisted checkpoint is trusted only after its block hash matches the chain.
 export class InvalidSnapshotError extends Error {}
 export interface ChainPoint { number: bigint; hash: string }
 interface IndexedEvent { blockNumber: bigint; logIndex: number; transactionHash: string }
@@ -16,15 +17,26 @@ export async function retryTransientHeaderRead<T>(
   return read();
 }
 
+export interface StoredHistory<T> { key: string; point: ChainPoint; events: T[] }
+export interface EventPersistence<T> {
+  load(): Promise<StoredHistory<T> | undefined>;
+  save(history: StoredHistory<T>): void;
+  remove(): void;
+}
 export class EventStore<T extends IndexedEvent> {
-  private current?: { key: string; point: ChainPoint; events: T[] };
+  private current?: StoredHistory<T>;
+  constructor(private readonly persistence?: EventPersistence<T>) {}
   private revision = 0;
   private branch = 0;
   get lineage() { return this.branch; }
   get epoch() { return this.revision; }
-  clear() { this.current = undefined; ++this.revision; ++this.branch; }
+  clear() { this.current = undefined; ++this.revision; ++this.branch; this.persistence?.remove(); }
   async prepare(key: string, target: ChainPoint, origin: bigint, hashAt: (n: bigint) => Promise<string>, fetch: (from: bigint, to: bigint) => Promise<T[]>, rebuild = false) {
     let previous = this.current;
+    if (!previous && !rebuild && this.persistence) {
+      const stored = await this.persistence.load().catch(() => undefined);
+      if (stored?.key === key) previous = stored;
+    }
     if (previous && (rebuild || previous.key !== key || target.number < previous.point.number
       || await hashAt(previous.point.number) !== previous.point.hash)) {
       this.clear(); previous = undefined;
@@ -41,6 +53,7 @@ export class EventStore<T extends IndexedEvent> {
     return { events, commit: () => {
       if (revision !== this.revision) throw new InvalidSnapshotError('Lectura invalidada durante el refresco.');
       this.current = { key, point: target, events }; ++this.revision;
+      this.persistence?.save(this.current);
     } };
   }
 }

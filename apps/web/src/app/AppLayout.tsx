@@ -28,7 +28,7 @@ export function AppLayout() {
   const route = resolveRoute(url);
   const isGuide = route.path === '/como-funciona';
   const context = useApp();
-  const { account, network, error, walletError, tx, refreshing, busy, refresh, connect, switchNetwork, switchingNetwork } = context;
+  const { account, network, error, walletError, tx, refreshing, busy, refresh, connect, switchNetwork, switchingNetwork, data } = context;
   const nav = navigation(context);
   const [depositStatusTarget, setDepositStatusTarget] = useState<HTMLDivElement | null>(null);
   const detailDialog = useRef<HTMLDialogElement>(null);
@@ -93,7 +93,7 @@ export function AppLayout() {
     </dialog>
     <a className="skip-link" href="#contenido">Ir al contenido</a>
     <header className="app-header"><Link className="wordmark" href="/">DAFC<span>Club comunitario</span></Link>
-      <div className="header-actions">{!isGuide && <button className="secondary" disabled={refreshing || busy} onClick={() => void refresh()}>{refreshing ? 'Actualizando…' : 'Actualizar estado'}</button>}<InformationDialog /><div className="wallet"><button onClick={connect} disabled={busy}>{account ? `${label(account)} · ${short(account)}` : 'Conectar wallet'}</button></div></div>
+      <div className="header-actions">{!isGuide && data && <span className="history-source" title="Origen del historial de eventos. Saldos, estados y permisos siempre se leen de la RPC.">Historial: {data.source === 'indexer' ? 'indexador' : data.source === 'cache' ? 'caché local' : 'RPC'}</span>}{!isGuide && <button className="secondary" disabled={refreshing || busy} onClick={() => void refresh()}>{refreshing ? 'Actualizando…' : 'Actualizar estado'}</button>}<InformationDialog /><div className="wallet"><button onClick={connect} disabled={busy}>{account ? `${label(account)} · ${short(account)}` : 'Conectar wallet'}</button></div></div>
       <button className="menu-toggle" ref={menuButton} aria-expanded={menu} aria-controls="navigation" onClick={() => setMenu(!menu)}>Menú de navegación</button>
     </header>
     <div className="app-body"><nav id="navigation" className={`sidebar ${menu ? 'is-open' : ''}`} aria-label="Pantallas" onKeyDown={event => { if (event.key === 'Escape') { setMenu(false); menuButton.current?.focus(); } }}>

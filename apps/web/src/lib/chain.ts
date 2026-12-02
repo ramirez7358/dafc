@@ -1,83 +1,43 @@
-import { EventStore, InvalidSnapshotError } from './snapshotStore';
-import { BlockNotFoundError, createPublicClient, http, keccak256, parseEventLogs, toBytes, type Abi, type Address, type Hex } from 'viem';
+import { EventStore, InvalidSnapshotError, type StoredHistory } from './snapshotStore';
+import { cacheDelete, cacheGet, cacheSet } from './persist';
+import { createIndexer } from './indexer';
+import { BlockNotFoundError, createPublicClient, fallback, http, keccak256, parseEventLogs, toBytes, type Abi, type Address, type Hex } from 'viem';
 import { foundry, sepolia } from 'viem/chains';
 import { legacyResponseAbiHash, legacyResponseBuildHash } from './legacyResponseBuild';
 import { schema4ResponseBuildHash, schema4TreasuryBuild } from './schema4Build';
 import { legacyMembershipBuilds, schema5ResponseBuildHash } from './legacyMembershipBuild';
 import { membershipBuilds } from './membershipBuild';
 import { responseAbiHash, responseBuildHash } from './responseBuild';
-import exported from '../../../../deployments/localhost.json' with { type: 'json' };
+import localDeployment from '../../../../deployments/localhost.json' with { type: 'json' };
+import sepoliaDeployment from '../../../../deployments/sepolia.json' with { type: 'json' };
 import type { CouncilResponse } from '../features/voting/response';
 import { assertContext, type Proposal, type ProposalContext } from '../features/voting/proposal';
 
 export type ContractName = 'ClubGovernance' | 'ClubRegistry' | 'ClubTreasury' | 'CommunityProjects' | 'MockToken' | 'ClubVoting' | 'ClubBindingProposals' | 'ClubMembership' | 'ClubEligibility';
 interface Deployment {
   chainId: number;
-  networkName: string;
+  networkName?: string;
   capabilities?: { soulboundMembership?: { membershipBuildHash: string; eligibilityBuildHash: string }; bindingProposals?: { buildHash: string }; monthlyMembership?: { fee: string; graceDays: number; registryBuildHash: string }; councilResponses?: { action: number; abiHash: string; buildHash: string } };
-  schemaVersion?: number; rpcUrl: string; status: string; deploymentBlock: string; deploymentBlockHash: string;
+  schemaVersion?: number; rpcUrl?: string; status: string; deploymentBlock: string; deploymentBlockHash: string;
   accounts: Record<string, string>; categories?: Record<string, string>;
   contracts: Record<ContractName, { address: string; abi: Abi; codeHash?: string; buildHash?: string }>;
 }
+// Sepolia is the only runtime network. deployments/localhost.json (Anvil) is loaded only when the e2e harness sets VITE_DAFC_MANIFEST=localhost.
 // The export may temporarily be 'deployed' while seed is running. Never infer its lifecycle from a historical JSON shape.
 const runtimeEnv = typeof process === 'undefined' ? undefined : process.env;
-const viteEnv = import.meta.env ?? {
-  MODE: runtimeEnv?.DAFC_VITE_MODE ?? 'development',
-  ...Object.fromEntries(Object.entries(runtimeEnv ?? {}).filter(([key]) => key.startsWith('VITE_DAFC_'))),
-} as ImportMetaEnv;
-const sepoliaMode = viteEnv.MODE === 'sepolia';
-const sepoliaAddressVars: Record<ContractName, string> = {
-  ClubGovernance: 'VITE_DAFC_GOVERNANCE',
-  ClubRegistry: 'VITE_DAFC_REGISTRY',
-  ClubTreasury: 'VITE_DAFC_TREASURY',
-  CommunityProjects: 'VITE_DAFC_PROJECTS',
-  MockToken: 'VITE_DAFC_TOKEN',
-  ClubVoting: 'VITE_DAFC_VOTING',
-  ClubBindingProposals: 'VITE_DAFC_BINDING_PROPOSALS',
-  ClubMembership: 'VITE_DAFC_MEMBERSHIP',
-  ClubEligibility: 'VITE_DAFC_ELIGIBILITY',
-};
-const configuredSepoliaAddresses: Record<ContractName, string> = {
-  ClubGovernance: viteEnv.VITE_DAFC_GOVERNANCE ?? '',
-  ClubRegistry: viteEnv.VITE_DAFC_REGISTRY ?? '',
-  ClubTreasury: viteEnv.VITE_DAFC_TREASURY ?? '',
-  CommunityProjects: viteEnv.VITE_DAFC_PROJECTS ?? '',
-  MockToken: viteEnv.VITE_DAFC_TOKEN ?? '',
-  ClubVoting: viteEnv.VITE_DAFC_VOTING ?? '',
-  ClubBindingProposals: viteEnv.VITE_DAFC_BINDING_PROPOSALS ?? '',
-  ClubMembership: viteEnv.VITE_DAFC_MEMBERSHIP ?? '',
-  ClubEligibility: viteEnv.VITE_DAFC_ELIGIBILITY ?? '',
-};
-const sepoliaRpcUrl = viteEnv.VITE_DAFC_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com';
-const zeroHash = `0x${'0'.repeat(64)}`;
-const sepoliaConfigProblems = sepoliaMode ? [
-  ...Object.entries(configuredSepoliaAddresses)
-    .filter(([, address]) => !/^0x[\da-fA-F]{40}$/.test(address) || /^0x0{40}$/i.test(address))
-    .map(([name]) => `${sepoliaAddressVars[name as ContractName]} debe ser una dirección no nula.`),
-  !/^\d+$/.test(viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK ?? '') ? 'VITE_DAFC_DEPLOYMENT_BLOCK debe ser el bloque de despliegue de Governance.' : '',
-  !/^0x[\da-fA-F]{64}$/.test(viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK_HASH ?? '') || /^0x0{64}$/i.test(viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK_HASH ?? '') ? 'VITE_DAFC_DEPLOYMENT_BLOCK_HASH debe ser el hash de ese bloque.' : '',
-  (() => { try { return new URL(sepoliaRpcUrl).protocol !== 'https:' ? 'VITE_DAFC_RPC_URL debe usar HTTPS.' : ''; } catch { return 'VITE_DAFC_RPC_URL no es una URL válida.'; } })(),
-].filter(Boolean).join(' ') : '';
-const localDeployment = exported as unknown as Deployment;
-const raw: Deployment = sepoliaMode ? {
-  ...localDeployment,
-  chainId: 11155111,
-  networkName: 'Sepolia',
-  rpcUrl: sepoliaRpcUrl,
-  status: 'ready',
-  deploymentBlock: viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK ?? '0',
-  deploymentBlockHash: viteEnv.VITE_DAFC_DEPLOYMENT_BLOCK_HASH ?? zeroHash,
-  accounts: {},
-  contracts: Object.fromEntries(Object.entries(configuredSepoliaAddresses).map(([name, address]) => {
-    const contractName = name as ContractName;
-    return [contractName, {
-      address,
-      abi: localDeployment.contracts[contractName].abi,
-      buildHash: localDeployment.contracts[contractName].buildHash,
-    }];
-  })) as Deployment['contracts'],
-} : { ...localDeployment, chainId: 31337, networkName: 'Anvil' };
-export const manifest = raw;
+const viteEnv = import.meta.env ?? Object.fromEntries(Object.entries(runtimeEnv ?? {}).filter(([key]) => key.startsWith('VITE_DAFC_'))) as ImportMetaEnv;
+// __DAFC_LOCAL_FIXTURE__ is a build-time constant (vite.config.ts) so production bundles drop the Anvil manifest.
+const localFixture = typeof __DAFC_LOCAL_FIXTURE__ === 'boolean' ? __DAFC_LOCAL_FIXTURE__ : viteEnv.VITE_DAFC_MANIFEST === 'localhost';
+const rpcUrls = localFixture ? [(localDeployment as unknown as Deployment).rpcUrl ?? '']
+  : String(viteEnv.VITE_DAFC_RPC_URLS || viteEnv.VITE_DAFC_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com').split(',').map(u => u.trim()).filter(Boolean);
+const configProblems = localFixture ? '' : rpcUrls.map(u => {
+  try { return new URL(u).protocol !== 'https:' ? 'Cada RPC de VITE_DAFC_RPC_URLS debe usar HTTPS.' : ''; } catch { return 'VITE_DAFC_RPC_URLS contiene una URL inválida.'; }
+}).filter(Boolean).join(' ');
+declare const __DAFC_LOCAL_FIXTURE__: boolean | undefined;
+const raw: Deployment = localFixture
+  ? { ...(localDeployment as unknown as Deployment), chainId: 31337, networkName: 'Anvil' }
+  : { ...(sepoliaDeployment as unknown as Deployment), rpcUrl: rpcUrls[0] };
+export const manifest = raw as Deployment & { networkName: string; rpcUrl: string };
 export const soulboundMembership = raw.schemaVersion === 6;
 export const monthlyMembership = raw.schemaVersion === 4 || raw.schemaVersion === 5 || soulboundMembership;
 const bindingProposals = raw.schemaVersion === 5 || soulboundMembership;
@@ -85,13 +45,18 @@ export const votingAvailable = (raw.schemaVersion === 2 || raw.schemaVersion ===
 export const responsesAvailable = (raw.schemaVersion === 3 || monthlyMembership) && raw.capabilities?.councilResponses?.action === 18;
 export const contracts = Object.fromEntries(Object.entries(raw.contracts).filter(([name]) => name !== 'ClubVoting' || votingAvailable).map(([name, c]) =>
   [name, { address: c.address as Address, abi: c.abi as Abi, codeHash: c.codeHash ?? '' }])) as Record<ContractName, { address: Address; abi: Abi; codeHash: string; buildHash?: string }>;
-const url = new URL(raw.rpcUrl);
-if (sepoliaMode ? url.protocol !== 'https:' : url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
-  || (!sepoliaMode && (url.pathname !== '/' || url.username || url.password || url.search || url.hash))) throw Error('RPC configurado para la red inválido.');
-export const chainConfig = sepoliaMode ? sepolia : foundry;
-export const client = createPublicClient({ cacheTime: 0, chain: chainConfig, transport: http(url.href, {
-  retryCount: sepoliaMode ? 3 : 0, retryDelay: sepoliaMode ? 1000 : 150, fetchOptions: { redirect: 'error' },
-}) });
+if (localFixture) {
+  const url = new URL(rpcUrls[0]);
+  if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+    || url.pathname !== '/' || url.username || url.password || url.search || url.hash) throw Error('RPC configurado para la red inválido.');
+}
+export const chainConfig = localFixture ? foundry : sepolia;
+const transportOptions = { retryCount: localFixture ? 0 : 6, retryDelay: localFixture ? 150 : 1000, fetchOptions: { redirect: 'error' as const } };
+// On Sepolia, reads issued in the same tick at the same block are aggregated into Multicall3 eth_calls (one request instead of dozens).
+// The Anvil fixture has no Multicall3, so it keeps one eth_call per read.
+export const client = createPublicClient({ cacheTime: 0, chain: chainConfig,
+  batch: localFixture ? undefined : { multicall: { batchSize: 4096, wait: 16 } },
+  transport: rpcUrls.length > 1 ? fallback(rpcUrls.map(u => http(u, transportOptions))) : http(rpcUrls[0], transportOptions) });
 export const same = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 export function proposalContext(): ProposalContext {
   if (!votingAvailable) throw Error('Voting no disponible en esta instancia.');
@@ -129,11 +94,24 @@ export const label = (address: string) => Object.entries(raw.accounts).find(([, 
 export const short = (s: string) => `${s.slice(0, 8)}…${s.slice(-6)}`;
 export const categories = Object.entries(raw.categories ?? {}).map(([name, id]) => ({ name, id: id as Hex }));
 export const categoryLabel = (id: string) => categories.find(c => same(c.id, id))?.name ?? short(id);
+// Bytecode, build hashes and cross-contract references are immutable once validated. On Sepolia a full validation runs once
+// per page session; later calls only confirm the deployment block is still canonical. The Anvil fixture always validates fully.
+let validatedAt: string | undefined;
 export async function validateDeployment(blockNumber?: bigint) {
-  if (sepoliaConfigProblems) throw new InvalidSnapshotError(`Configuración Sepolia incompleta: ${sepoliaConfigProblems}`);
-  if (!sepoliaMode && raw.status !== 'ready') throw new InvalidSnapshotError('Demo incompleta. Ejecutá npm run demo:local desde Anvil nuevo.');
+  if (!localFixture && validatedAt === raw.deploymentBlockHash) {
+    const anchor = await client.getBlock({ blockNumber: BigInt(raw.deploymentBlock) });
+    if (same(anchor.hash, raw.deploymentBlockHash)) return;
+    validatedAt = undefined;
+    throw new InvalidSnapshotError(`El bloque de despliegue de ${raw.networkName} no coincide con la configuración.`);
+  }
+  await validateDeploymentFully(blockNumber);
+  if (!localFixture) validatedAt = raw.deploymentBlockHash;
+}
+async function validateDeploymentFully(blockNumber?: bigint) {
+  if (configProblems) throw new InvalidSnapshotError(`Configuración Sepolia incompleta: ${configProblems}`);
+  if (localFixture && raw.status !== 'ready') throw new InvalidSnapshotError('Demo incompleta. Ejecutá npm run demo:local desde Anvil nuevo.');
   if (await client.getChainId() !== raw.chainId) throw new InvalidSnapshotError(`La RPC no corresponde a ${raw.networkName} (chainId ${raw.chainId}).`);
-  if (!sepoliaMode && !/anvil/i.test(await client.request({ method: 'web3_clientVersion' }))) throw new InvalidSnapshotError('Se requiere Anvil, chainId 31337');
+  if (localFixture && !/anvil/i.test(await client.request({ method: 'web3_clientVersion' }))) throw new InvalidSnapshotError('Se requiere Anvil, chainId 31337');
   const block = await client.getBlock({ blockNumber: BigInt(raw.deploymentBlock) });
   if (!same(block.hash, raw.deploymentBlockHash)) throw new InvalidSnapshotError(`El bloque de despliegue de ${raw.networkName} no coincide con la configuración.`);
   if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2 && raw.schemaVersion !== 3 && !monthlyMembership) throw new InvalidSnapshotError('Esquema de despliegue desconocido');
@@ -143,7 +121,7 @@ export async function validateDeployment(blockNumber?: bigint) {
     if (!code) throw new InvalidSnapshotError(`No hay bytecode en ${c.address} sobre ${raw.networkName}. Verificá las direcciones Remix.`);
     const codeHash = keccak256(code);
     if (c.codeHash && codeHash !== c.codeHash) throw new InvalidSnapshotError('Código distinto del despliegue. Regenerá demo y recargá la web.');
-    if (sepoliaMode) c.codeHash = codeHash;
+    if (!localFixture) c.codeHash = codeHash;
   }));
   if (raw.schemaVersion === 3 || monthlyMembership) {
     const capability = raw.capabilities?.councilResponses;
@@ -215,20 +193,29 @@ export async function read<T>(name: ContractName, functionName: string, args: re
   return await client.readContract({ ...contracts[name], functionName, args, blockNumber }) as T;
 }
 export type ActivityEvent = { contract: ContractName; eventName: string; args: Record<string, unknown>; blockNumber: bigint; blockHash?: Hex; transactionIndex?: number; logIndex: number; transactionHash: Hex };
+const logChunk = BigInt(Number(viteEnv.VITE_DAFC_LOG_CHUNK) > 0 ? Number(viteEnv.VITE_DAFC_LOG_CHUNK) : 2000);
+const logConcurrency = localFixture ? 1 : 3;
 export async function eventsThrough(toBlock: bigint, startBlock = BigInt(raw.deploymentBlock)): Promise<ActivityEvent[]> {
   const events: ActivityEvent[] = [];
   const contractEntries = Object.entries(contracts);
   const addresses = contractEntries.map(([, contract]) => contract.address);
-  // Batch contract addresses to avoid bursts; cap each query at 2,000 blocks.
-  for (let fromBlock = startBlock; fromBlock <= toBlock; fromBlock += 2000n) {
-    const end = fromBlock + 1999n < toBlock ? fromBlock + 1999n : toBlock;
-    const logs = await client.getLogs({ address: addresses, fromBlock, toBlock: end });
-    for (const [name, contract] of contractEntries) {
-      const contractLogs = logs.filter(log => same(log.address, contract.address));
-      events.push(...parseEventLogs({ abi: contract.abi, logs: contractLogs })
-        .map(log => ({ ...log, contract: name as ContractName })) as ActivityEvent[]);
-    }
+  // One query covers all contracts; ranges are capped (providers limit getLogs spans) and fetched a few at a time.
+  const ranges: [bigint, bigint][] = [];
+  for (let fromBlock = startBlock; fromBlock <= toBlock; fromBlock += logChunk) {
+    ranges.push([fromBlock, fromBlock + logChunk - 1n < toBlock ? fromBlock + logChunk - 1n : toBlock]);
   }
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(logConcurrency, ranges.length) }, async () => {
+    while (next < ranges.length) {
+      const [fromBlock, end] = ranges[next++];
+      const logs = await client.getLogs({ address: addresses, fromBlock, toBlock: end });
+      for (const [name, contract] of contractEntries) {
+        const contractLogs = logs.filter(log => same(log.address, contract.address));
+        events.push(...parseEventLogs({ abi: contract.abi, logs: contractLogs })
+          .map(log => ({ ...log, contract: name as ContractName })) as ActivityEvent[]);
+      }
+    }
+  }));
   return events.sort((a, b) => a.blockNumber === b.blockNumber ? a.logIndex - b.logIndex : a.blockNumber < b.blockNumber ? -1 : 1);
 }
 export interface MembershipCard { memberId: bigint; tokenId: bigint; owner: Address; valid: boolean; eligible: boolean }
@@ -251,12 +238,43 @@ export interface Snapshot {
   monthly?: { fee: bigint; period: bigint; start: bigint; end: bigint; graceDays: number };
   responsesAvailable: boolean; responses: CouncilResponse[];
   votingAvailable: boolean; consultations: Consultation[]; lastOpenedAt: bigint;
+  /** Where the bulk event history came from (display only; state is always read from the RPC). */
+  source: HistorySource;
   lineage: number; blockHash: string; instance: string; block: bigint; timestamp: bigint; decimals: number; tokenSymbol: string; events: ActivityEvent[]; members: Member[]; delegations: Delegation[]; operations: Operation[]; projects: Project[];
   threshold: number; version: bigint; council: boolean; member: boolean; walletBalance: bigint;
   treasury: { balance: bigint; accounted: bigint; reserved: bigint; free: bigint; surplus: bigint; paused: boolean; budgets: { name: string; id: Hex; remaining: bigint }[] };
   campaigns: { balance: bigint; obligations: bigint; surplus: bigint; paused: boolean };
 }
-const history = new EventStore<ActivityEvent>();
+// Optional subgraph (VITE_DAFC_INDEXER_URL, usually /api/graphql). Only Sepolia; the Anvil fixture always reads logs from RPC.
+const indexerUrl = localFixture ? '' : String(viteEnv.VITE_DAFC_INDEXER_URL ?? '').trim();
+export const indexer = indexerUrl && typeof window !== 'undefined' ? createIndexer(indexerUrl, contracts) : undefined;
+export type HistorySource = 'indexer' | 'rpc' | 'cache';
+// Seeds a large history range from the indexer, after checking that its head block is canonical on our RPC.
+// The tail beyond the indexer head comes from getLogs. Any failure or mismatch falls back to RPC for the whole range.
+async function historyThrough(from: bigint, to: bigint, rebuild: boolean): Promise<{ events: ActivityEvent[]; source: HistorySource }> {
+  if (!indexer || rebuild || to - from < logChunk * 2n) return { events: await eventsThrough(to, from), source: to - from < logChunk * 2n ? 'cache' : 'rpc' };
+  try {
+    const meta = await indexer.meta();
+    if (meta.hasIndexingErrors || meta.number < from) throw Error('Indexador atrasado o con errores.');
+    if ((await client.getBlock({ blockNumber: meta.number })).hash !== meta.hash) throw Error('El indexador no coincide con la cadena.');
+    const until = meta.number < to ? meta.number : to;
+    const indexed = await indexer.logs(from, until, meta.number);
+    const tail = until < to ? await eventsThrough(to, until + 1n) : [];
+    return { events: [...indexed, ...tail], source: 'indexer' };
+  } catch (error) {
+    console.warn('Indexador no disponible; se lee el historial por RPC.', error);
+    return { events: await eventsThrough(to, from), source: 'rpc' };
+  }
+}
+// Origin of the bulk history currently held: 'cache' after a reload served from IndexedDB, until a bulk fetch replaces it.
+let historySource: HistorySource = 'cache';
+const historyKey = `history:${raw.chainId}:${raw.deploymentBlockHash}`;
+const history = new EventStore<ActivityEvent>(localFixture ? undefined : {
+  load: () => cacheGet<StoredHistory<ActivityEvent>>(historyKey),
+  save: value => void cacheSet(historyKey, value),
+  remove: () => void cacheDelete(historyKey),
+});
+let genesisHash: Hex | undefined;
 let loading: Promise<unknown> = Promise.resolve();
 export function loadSnapshot(account?: Address, options: { rebuild?: boolean } = {}): Promise<Snapshot> {
   const result = loading.then(() => assembleSnapshot(account, options));
@@ -270,14 +288,15 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
     if (block.number < BigInt(raw.deploymentBlock)) { history.clear(); throw new InvalidSnapshotError('Despliegue obsoleto: cadena reiniciada.'); }
     try { await validateDeployment(block.number); }
     catch (error) { if (error instanceof InvalidSnapshotError) history.clear(); throw error; }
-    const genesis = await client.getBlock({ blockNumber: 0n });
-    const instance = JSON.stringify([url.href, raw.schemaVersion, genesis.hash, raw.deploymentBlock, raw.deploymentBlockHash,
+    if (localFixture || !genesisHash) genesisHash = (await client.getBlock({ blockNumber: 0n })).hash;
+    const instance = JSON.stringify([localFixture ? rpcUrls.join(',') : raw.chainId, raw.schemaVersion, genesisHash, raw.deploymentBlock, raw.deploymentBlockHash,
       Object.entries(contracts).map(([name, c]) => [name, c.address, c.codeHash])]);
     const at = <T>(n: ContractName, fn: string, args: readonly unknown[] = []) => read<T>(n, fn, args, block.number);
     const prepared = await history.prepare(instance, { number: block.number, hash: block.hash }, BigInt(raw.deploymentBlock),
       async number => (await client.getBlock({ blockNumber: number })).hash,
-      (from, to) => eventsThrough(to, from), options.rebuild);
+      async (from, to) => { const result = await historyThrough(from, to, !!options.rebuild); if (result.source !== 'cache') historySource = result.source; return result.events; }, options.rebuild);
     const events = prepared.events;
+    const source = historySource;
     const [decimals, tokenSymbol, threshold, version, balance, accounted, reserved, free, surplus, paused, projectBalance, obligations, projectSurplus, projectsPaused, walletBalance] = await Promise.all([
       at<number>('MockToken', 'decimals'), at<string>('MockToken', 'symbol'), at<number>('ClubGovernance', 'threshold'), at<bigint>('ClubGovernance', 'councilVersion'),
       at<bigint>('MockToken', 'balanceOf', [contracts.ClubTreasury.address]), at<bigint>('ClubTreasury', 'accountedFunds'), at<bigint>('ClubTreasury', 'totalReserved'), at<bigint>('ClubTreasury', 'freeFunds'), at<bigint>('ClubTreasury', 'externalSurplus'), at<boolean>('ClubTreasury', 'paused'),
@@ -297,10 +316,14 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
       ]);
       return { memberId, tokenId, owner, valid, eligible };
     };
-    const members = await Promise.all([...addresses].map(async address => ({ address: address as Address,
-      card: await cardAt(address),
-      active: await at<boolean>('ClubRegistry', 'isMember', [address]), council: await at<boolean>('ClubGovernance', 'isCouncil', [address]), generation: await at<bigint>('ClubRegistry', 'membershipGeneration', [address]),
-      ...(monthlyMembership ? { status: await at<number>('ClubRegistry', 'membershipStatus', [address]), paidUntil: await at<bigint>('ClubRegistry', 'paidUntil', [address]) } : {}) })));
+    // Reads per member run concurrently so they share multicall batches.
+    const members = await Promise.all([...addresses].map(async address => {
+      const [card, active, council, generation, status, paidUntil] = await Promise.all([
+        cardAt(address), at<boolean>('ClubRegistry', 'isMember', [address]), at<boolean>('ClubGovernance', 'isCouncil', [address]), at<bigint>('ClubRegistry', 'membershipGeneration', [address]),
+        monthlyMembership ? at<number>('ClubRegistry', 'membershipStatus', [address]) : undefined, monthlyMembership ? at<bigint>('ClubRegistry', 'paidUntil', [address]) : undefined,
+      ]);
+      return { address: address as Address, card, active, council, generation, ...(monthlyMembership ? { status, paidUntil } : {}) };
+    }));
     const period = monthlyMembership ? await at<readonly bigint[]>('ClubRegistry', 'currentPeriod') : undefined;
     const monthly = period ? { fee: await at<bigint>('ClubRegistry', 'monthlyFee'), period: period[0], start: period[1], end: period[2], graceDays: 10 } : undefined;
     const knownCategories = new Set(categories.map(c => c.id));
@@ -364,7 +387,7 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
       history.clear(); throw new InvalidSnapshotError('La cadena cambió durante la lectura. Actualizá el estado.');
     }
     prepared.commit();
-    return { binding, monthly, lineage: history.lineage, blockHash: block.hash, instance, responsesAvailable, responses, votingAvailable, consultations, lastOpenedAt, block: block.number, timestamp: block.timestamp, decimals, tokenSymbol, threshold, version, events, members, delegations, operations, projects, walletBalance,
+    return { source, binding, monthly, lineage: history.lineage, blockHash: block.hash, instance, responsesAvailable, responses, votingAvailable, consultations, lastOpenedAt, block: block.number, timestamp: block.timestamp, decimals, tokenSymbol, threshold, version, events, members, delegations, operations, projects, walletBalance,
       council: members.some(m => same(m.address, account) && m.council), member: members.some(m => same(m.address, account) && m.active),
       treasury: { balance, accounted, reserved, free, surplus, paused, budgets }, campaigns: { balance: projectBalance, obligations, surplus: projectSurplus, paused: projectsPaused } };
   } catch (error) {

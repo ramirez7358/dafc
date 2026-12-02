@@ -850,3 +850,4 @@ button.decision-metric:hover:not(:disabled) { background: #d5e9d7; }
 .membership-nft code { overflow-wrap: anywhere; white-space: normal; }
 .membership-nft > p:last-child { margin-bottom: 0; font-size: .8rem; }
 @media (max-width: 400px) { .membership-nft { padding: 1rem; } .membership-nft dl { grid-template-columns: minmax(0, 1fr); } }
+.history-source { font-size: .75rem; color: var(--muted, #666); white-space: nowrap; }

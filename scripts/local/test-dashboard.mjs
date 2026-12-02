@@ -66,7 +66,7 @@ try {
     start(process.execPath, ['scripts/local/serve-content.mjs']);
   }
   const fixture = verifyBinding ? ['--import', './scripts/local/pinata-fixture.mjs'] : [];
-  const bindingEnv = verifyBinding ? { PINATA_JWT: 'test-jwt', PINATA_GATEWAY: 'https://gateway.pinata.cloud', DAFC_PINATA_FIXTURE: '1' } : {};
+  const bindingEnv = { VITE_DAFC_MANIFEST: 'localhost', ...(verifyBinding ? { PINATA_JWT: 'test-jwt', PINATA_GATEWAY: 'https://gateway.pinata.cloud', DAFC_PINATA_FIXTURE: '1' } : {}) };
   const vite = start(process.execPath, [...fixture, 'node_modules/vite/bin/vite.js', 'apps/web', '--host', '127.0.0.1', '--port', '15173', '--strictPort'], bindingEnv, true);
   ready = false;
   for (let i = 0; i < 100 && vite.exitCode === null; i++) {

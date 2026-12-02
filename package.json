@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "indexer"
   ],
   "packageManager": "npm@11.17.0",
   "engines": {
@@ -12,7 +13,7 @@
   },
   "scripts": {
     "dev": "npm run dev --workspace apps/web",
-    "dev:sepolia": "npm run dev --workspace apps/web -- --mode sepolia",
+    "sepolia:manifest": "node scripts/sepolia/manifest.mjs",
     "typecheck": "npm run typecheck --workspace apps/web",
     "build": "npm run build --workspace apps/web",
     "contracts:fmt": "forge fmt --root contracts --check",
@@ -31,6 +32,8 @@
     "demo:content": "node scripts/local/serve-content.mjs",
     "demo:proposals": "node scripts/local/prepare-proposals.mjs",
     "responses:test": "npm run contracts:build && node scripts/local/test-responses.mjs",
-    "demo:responses": "npm run responses:test"
+    "demo:responses": "npm run responses:test",
+    "indexer:build": "npm run build --workspace indexer",
+    "indexer:deploy": "npm run deploy --workspace indexer"
   }
 }

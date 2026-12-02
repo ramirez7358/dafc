@@ -2,9 +2,9 @@
 
 ## Stack
 - Contratos: Solidity ^0.8.24, OpenZeppelin, Foundry.
-- Desarrollo local: Anvil; ERC-20 mock con 6 decimales.
+- Red de ejecución: Sepolia (`deployments/sepolia.json`); Anvil solo como fixture de pruebas e2e. ERC-20 mock con 6 decimales.
 - Frontend: React + TypeScript + Vite + viem; monorepo con npm workspaces.
-- Backend: no requerido en MVP. Si se añade indexador, tratarlo como caché no autoritativa.
+- Backend: funciones serverless en Vercel (publicación IPFS y proxy GraphQL). Indexador: subgraph de The Graph, caché no autoritativa (ver «Lecturas, indexador y despliegue»).
 
 ## Módulos
 - `ClubRegistry`: registro por wallet, cuota mensual, gracia/mora y padrón histórico; bajas por gobernanza.
@@ -383,3 +383,30 @@ MetaMask muestre el ERC-20 y se ofrecen instrucciones manuales si no está
 disponible. No se modifica el contrato: su `mint` sigue siendo público e
 ilimitado, por lo que la UI no es una barrera de seguridad ni es apto para
 activos reales. No habilitar en mainnet.
+
+## Lecturas, indexador y despliegue — 2026-12-01
+
+```
+Navegador (SPA en la CDN de Vercel)
+ ├─ /api/graphql  → función → subgraph The Graph (Sepolia)   [consultas fijas, caché CDN, clave oculta]
+ ├─ /api/*/publish → función → Pinata (+ nonces en Upstash)   [PINATA_JWT oculto]
+ ├─ RPC Sepolia (VITE_DAFC_RPC_URLS, fallback) + Multicall3   → estado vivo y verificación previa a firmar
+ └─ Wallet EIP-1193 → firma y envía
+```
+
+- `lib/chain.ts` carga `deployments/sepolia.json`. El cliente viem agrupa
+  lecturas del mismo bloque con Multicall3; `validateDeployment` completo una
+  vez por sesión y luego solo el hash del bloque de despliegue.
+- Historial: `historyThrough` siembra rangos grandes desde el indexador
+  (`lib/indexer.ts`) tras comprobar su bloque cabeza contra la RPC, completa la
+  cola con `getLogs` y vuelve a RPC ante cualquier problema. `EventStore` se
+  persiste en IndexedDB (`lib/persist.ts`) y se revalida por hash al cargar.
+- `indexer/`: `npm run indexer:build` genera ABI, `subgraph.yaml` y mapeos
+  desde el manifiesto; entidad única `Log` con argumentos ABI-codificados.
+- `apps/web/scripts/vercel-output.mjs` produce `.vercel/output`: estáticos,
+  rutas (cabeceras de seguridad, assets inmutables, fallback SPA) y funciones
+  empaquetadas desde `server/vercelEntry.ts`.
+- Medición contra Sepolia vía RPC gratuita (página de inicio): antes 195
+  solicitudes y ~34 s; ahora carga en frío 62 sin indexador o 37 + 2 al
+  indexador, y refresco en sesión 20 solicitudes, todas las lecturas en lotes
+  Multicall3.

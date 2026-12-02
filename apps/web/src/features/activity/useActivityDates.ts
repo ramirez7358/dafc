@@ -1,19 +1,38 @@
 import { useEffect, useState } from 'react';
 import { client, manifest, type ActivityEvent, type Snapshot } from '../../lib/chain';
+import { cacheGet, cacheSet } from '../../lib/persist';
 
-// Bounded, session-only header cache. Rebuilds/reorgs change lineage.
+type Header = { hash: string; timestamp: bigint };
+// Bounded session header cache. Rebuilds/reorgs change lineage.
 let cacheScope = '';
-const headers = new Map<string, Awaited<ReturnType<typeof client.getBlock>>>();
-async function header(blockNumber: bigint, scope: string) {
+const headers = new Map<string, Header>();
+// Finalized headers (far below the snapshot head) also persist across reloads on Sepolia. A reorg cannot change them.
+const FINALITY = 128n;
+const finalKey = `headers:${manifest.chainId}:${manifest.deploymentBlockHash}`;
+const persistent = manifest.chainId !== 31337;
+let final: Promise<Map<string, Header>> | undefined;
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+const finalHeaders = () => final ??= cacheGet<Map<string, Header>>(finalKey).then(m => m instanceof Map ? m : new Map(), () => new Map());
+async function header(blockNumber: bigint, scope: string, head: bigint): Promise<Header> {
+  const isFinal = persistent && blockNumber + FINALITY <= head;
+  const stored = isFinal ? (await finalHeaders()).get(String(blockNumber)) : undefined;
+  if (stored) return stored;
   const key = `${scope}:${blockNumber}`;
   const cached = headers.get(key);
   if (cached) return cached;
   const block = await client.getBlock({ blockNumber });
+  const value = { hash: block.hash, timestamp: block.timestamp };
   if (cacheScope === scope) {
     if (headers.size >= 512) headers.delete(headers.keys().next().value!);
-    headers.set(key, block);
+    headers.set(key, value);
   }
-  return block;
+  if (isFinal) {
+    const map = await finalHeaders();
+    map.set(String(blockNumber), value);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => void cacheSet(finalKey, map), 500);
+  }
+  return value;
 }
 export function useActivityPeriod(data: Snapshot, period: string, attempt: number) {
   const scope = `${data.instance}:${data.lineage}`;
@@ -32,7 +51,7 @@ export function useActivityPeriod(data: Snapshot, period: string, attempt: numbe
       while (lo < hi) {
         if (!active) return;
         const mid = (lo + hi) / 2n;
-        if ((await header(mid, scope)).timestamp < threshold) lo = mid + 1n;
+        if ((await header(mid, scope, data.block)).timestamp < threshold) lo = mid + 1n;
         else hi = mid;
       }
       await check();
@@ -54,13 +73,16 @@ export function useBlockDates(data: Snapshot, visible: ActivityEvent[], attempt:
     let active = true;
     (async () => {
       const values = new Map<string, bigint>();
-      for (const event of visible) {
-        if (!active) return;
-        if (values.has(String(event.blockNumber))) continue;
-        const block = await header(event.blockNumber, scope);
-        if (event.blockHash && event.blockHash !== block.hash) throw Error('Bloque cambiado');
-        values.set(String(event.blockNumber), block.timestamp);
-      }
+      const pending = [...new Map(visible.map(e => [String(e.blockNumber), e])).values()];
+      // A few header requests in flight at once; finalized ones usually come from the persistent cache.
+      await Promise.all(Array.from({ length: Math.min(4, pending.length) }, async () => {
+        for (let event = pending.shift(); event && active; event = pending.shift()) {
+          const block = await header(event.blockNumber, scope, data.block);
+          if (event.blockHash && event.blockHash !== block.hash) throw Error('Bloque cambiado');
+          values.set(String(event.blockNumber), block.timestamp);
+        }
+      }));
+      if (!active) return;
       if (active) setDates({ key: datesKey, values });
     })().catch(() => { if (active) setDates({ key: datesKey, values: new Map(), error: 'Fechas no disponibles. La evidencia del snapshot se conserva.' }); });
     return () => { active = false; };

@@ -7,6 +7,7 @@ import { installPinataFixture } from './pinata-fixture.mjs';
 import { accounts } from './common.mjs';
 
 export async function verifyIpfsPublication({ output, freePort, manifest, digest, cid, advance, revision, client }) {
+  process.env.VITE_DAFC_MANIFEST ??= 'localhost'; // Anvil fixture; the app defaults to Sepolia.
   const port = await freePort();
   const origin = `http://127.0.0.1:${port}`;
   const vite = await createServer({

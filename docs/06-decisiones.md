@@ -1536,3 +1536,66 @@ un segundo ciclo de refresco o firma.
 - Las lecturas siguen pasando por el proveedor y la cola existentes; no cambia
   el snapshot, la validación de instancia ni los requisitos de simulación antes
   de firmar.
+
+## Sepolia como única red de ejecución — 2026-12-01
+
+- La interfaz y los scripts de usuario apuntan solo a Sepolia (chainId
+  11155111). `npm run dev` ya no usa Anvil y se elimina `dev:sepolia`.
+- Las direcciones públicas, el bloque/hash de despliegue, ABI y huellas viven en
+  `deployments/sepolia.json`, versionado y generado con
+  `npm run sepolia:manifest` desde un archivo de entorno con las direcciones.
+  Las variables `VITE_DAFC_*` de direcciones dejan de usarse.
+- Anvil queda solo como fixture de pruebas: el runner e2e define
+  `VITE_DAFC_MANIFEST=localhost` y la build de producción elimina ese manifiesto
+  por constante de compilación. No cambia Solidity, autoridad ni alcance.
+- La RPC se configura con `VITE_DAFC_RPC_URLS` (lista con fallback). Toda URL
+  `VITE_` es visible en el navegador: usar claves restringidas por dominio.
+
+## Despliegue en Vercel con funciones propias — 2026-12-01
+
+- La SPA y la publicación IPFS se despliegan en Vercel (plan gratuito). La build
+  genera `.vercel/output` (Build Output API v3) con `npm run build:vercel`: la
+  SPA estática y cuatro funciones Node empaquetadas por nosotros
+  (`/api/consultations/publish`, `/api/binding/publish`,
+  `/api/binding/content/:digest`, `/api/graphql`). Empaquetar evita depender de
+  la compilación por archivo de Vercel.
+- Los handlers son agnósticos de framework (`server/publish.ts`, Request →
+  Response) y los reutiliza el middleware local de Vite. Las verificaciones de
+  origen firmado, ventana, firma, consejero vigente y CID no cambian.
+- Los nonces de un solo uso pasan de un `Map` en memoria a Upstash Redis
+  (`SET NX PX`), obligatorio en Vercel porque las instancias no comparten
+  memoria. El cerrojo global de una publicación a la vez se reemplaza por un
+  límite de 30 publicaciones por minuto. Local y pruebas usan memoria.
+- Secretos (`PINATA_JWT`, `GRAPH_API_KEY`, `SUBGRAPH_URL`, Upstash) solo en
+  variables de servidor sin prefijo `VITE_`.
+
+## Indexador no autoritativo y lecturas agrupadas — 2026-12-01
+
+Reemplaza la parte «sin backend/indexador nuevo» de UI-17. Motivo: con RPC
+gratuitas cada refresco hacía ~195 solicitudes secuenciales y tardaba ~34 s.
+
+- Lecturas: en Sepolia viem agrupa las lecturas del mismo bloque en llamadas
+  Multicall3. La validación completa del despliegue corre una vez por sesión;
+  después solo se confirma el hash del bloque de despliegue. Los rangos de
+  `getLogs` van en paralelo (3) con tamaño configurable (`VITE_DAFC_LOG_CHUNK`).
+- Caché persistente (IndexedDB): historial de eventos y timestamps de bloques
+  finalizados (128+ bloques bajo la cabeza). El historial persistido solo se
+  usa si el hash de su bloque de control coincide con la cadena; si no, se
+  descarta como antes.
+- Indexador: subgraph de The Graph (`indexer/`, generado desde
+  `deployments/sepolia.json`) que guarda cada log de los contratos con sus
+  argumentos ABI-codificados. La web decodifica con los mismos ABI y alimenta
+  el `EventStore` existente; toda la lógica derivada se conserva.
+- Límite de confianza: el indexador solo siembra historial. Antes de usarlo se
+  compara su bloque cabeza con la RPC; la cola hasta la cabeza se lee por
+  `getLogs`. Estados, saldos, permisos, validación, simulación y verificación
+  previa a firmar se leen siempre de la RPC. Cualquier error, atraso o hash
+  distinto vuelve a la lectura por RPC. La UI muestra «Historial: indexador /
+  RPC / caché local».
+- Acceso por `/api/graphql`: solo consultas fijas (meta y página de logs fijada
+  a un bloque), clave en el servidor y respuestas cacheables en la CDN. En
+  Sepolia se vuelve a sondear cada 30 s, pero solo al indexador, y se refresca
+  únicamente si apareció un log nuevo del club.
+- Alternativas descartadas: Ponder (requiere servidor y Postgres permanentes,
+  incompatibles con Vercel gratuito); Envio/Goldsky quedan como alternativas
+  compatibles con el mismo subgraph.

@@ -3,7 +3,7 @@ import type { ProposalEntry } from '../features/voting/proposal';
 import type { BindingDraft } from '../features/binding/bindingDraft';
 import type { Address } from 'viem';
 import { InvalidSnapshotError, RefreshQueue, retryTransientHeaderRead } from '../lib/snapshotStore';
-import { client, loadSnapshot, manifest, type Snapshot } from '../lib/chain';
+import { client, indexer, loadSnapshot, manifest, type Snapshot } from '../lib/chain';
 import { transact, txError, type Provider, type Send, type TxState } from '../lib/transactions';
 
 export interface FlowDraft { amount: string; recipient?: string; category?: string; reviewed?: boolean; allowance?: bigint; review?: { block: bigint; balance?: bigint; remaining?: bigint; limit?: bigint; expiresAt?: bigint }; done?: boolean }
@@ -93,10 +93,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void refresh(true);
     return () => { ++generation.current; readingBlocked.current = true; };
   }, [account, network, refresh]);
+  const snapshotBlock = useRef<bigint | undefined>(undefined);
+  snapshotBlock.current = data?.block;
   useEffect(() => {
-    if (manifest.chainId === 11155111) return;
-    const timer = setInterval(() => void refresh(), 10000);
-    return () => { clearInterval(timer); ++generation.current; };
+    if (manifest.chainId === 31337) {
+      const timer = setInterval(() => void refresh(), 10000);
+      return () => { clearInterval(timer); ++generation.current; };
+    }
+    // Sepolia: no RPC polling (free RPCs rate-limit). With the indexer, ask its CDN-cached endpoint every 30 s
+    // whether any club log landed after the current snapshot, and refresh only then.
+    const source = indexer;
+    if (!source) return;
+    const timer = setInterval(async () => {
+      const block = snapshotBlock.current;
+      if (block === undefined || document.hidden) return;
+      try { if (await source.hasLogsAfter(block, await source.meta())) void refresh(); } catch { /* manual refresh still works */ }
+    }, 30000);
+    return () => clearInterval(timer);
   }, [refresh]);
   const syncWallet = useCallback(async (provider: Provider, request = false) => {
     const walletRequest = ++walletGeneration.current;

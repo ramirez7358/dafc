@@ -1,0 +1,16 @@
+# One row per contract log. `args` is the ABI encoding of all event parameters as a tuple (indexed ones included,
+# in declaration order). The web app decodes it with the event ABI. Null if graph-node could not encode a value.
+type Log @entity(immutable: true) {
+  "zero-padded <blockNumber>-<logIndex>, so ids sort chronologically"
+  id: ID!
+  contract: String!
+  eventName: String!
+  args: Bytes
+  address: Bytes!
+  blockNumber: BigInt!
+  blockHash: Bytes!
+  timestamp: BigInt!
+  transactionHash: Bytes!
+  transactionIndex: BigInt!
+  logIndex: BigInt!
+}
