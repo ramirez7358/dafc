@@ -1,0 +1,21 @@
+# Files the Vercel CLI must not upload. The web build needs only the root package files,
+# deployments/*.json and apps/web; secrets stay local (set them in Vercel → Environment Variables).
+.env
+.env.*
+**/.env
+**/.env.*
+!apps/web/.env.example
+/node_modules
+**/node_modules
+/.claude
+/.vercel
+apps/web/.vercel
+apps/web/dist
+apps/web/test-results
+apps/web/src/lib/*.orig
+/contracts
+/docs
+/prompts
+/scripts
+/indexer/*
+!/indexer/package.json

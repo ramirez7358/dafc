@@ -337,13 +337,18 @@ Estado al 2026-12-02:
   110/110 logs idénticos a la RPC. Consulta (desarrollo, con límite de tasa):
   `https://api.studio.thegraph.com/query/1765124/dafc-sepolia/v0.0.1`.
 - [x] `apps/web/.env.local` local con RPC e indexador habilitado (no versionado).
-- [ ] Vercel: importar repo con Root Directory `apps/web`; agregar Upstash Redis
-  desde el Marketplace; cargar variables de `apps/web/.env.example`
-  (`VITE_DAFC_RPC_URLS`, `VITE_DAFC_INDEXER_URL=/api/graphql`, `SUBGRAPH_URL`,
-  `PINATA_JWT`, `PINATA_GATEWAY`, `DAFC_ALLOWED_ORIGINS`); primer deploy y prueba
-  de lectura, badge «indexador» y publicación IPFS (réplica de firma → 409).
-- [ ] Verificar en Vercel que el runtime `nodejs22.x` de las funciones es aceptado
-  (ajustable con `DAFC_VERCEL_RUNTIME`).
+- [x] Vercel (2026-12-03): proyecto `dafc1/dafc` creado por CLI (Root Directory
+  `apps/web`, archivos fuera de la raíz incluidos, Node 22.x); variables públicas
+  `VITE_DAFC_RPC_URLS`, `VITE_DAFC_INDEXER_URL`, `SUBGRAPH_URL` cargadas; deploy
+  de producción en https://dafc-flax.vercel.app con lectura y badge «indexador»
+  verificados. Se corrigió `installCommand` (`--workspace @dafc/web`) y se agregó
+  `.vercelignore` (sin `.env*` ni carpetas ajenas al build).
+- [x] Runtime `nodejs22.x` de las funciones aceptado por Vercel.
+- [ ] Vercel, pendiente del usuario: `PINATA_JWT` (y `GRAPH_API_KEY` si se usa),
+  Upstash Redis desde el Marketplace (`DAFC_ALLOWED_ORIGINS` ya cargada), redeploy y prueba de publicación IPFS (réplica de firma → 409).
+- [ ] Vercel: conectar GitHub (agregar Login Connection de GitHub a la cuenta y
+  acceso de la app al repo) para deploys automáticos por push; hoy se despliega
+  con `vercel deploy --prod` desde la raíz del repo.
 - [ ] Ejecutar `npm run web:test` (e2e en Anvil) en una máquina con Foundry.
 - [ ] Producción: publicar el subgraph en The Graph Network, crear API key y
   usar la URL del gateway en `SUBGRAPH_URL` + `GRAPH_API_KEY`.

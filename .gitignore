@@ -14,3 +14,6 @@ apps/web/playwright-report/
 apps/web/.vercel/
 indexer/generated/
 indexer/build/
+.vercel/
+.env*
+!**/.env.example
