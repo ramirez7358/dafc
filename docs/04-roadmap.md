@@ -330,4 +330,27 @@ Plan aprobado por el usuario; decisiones en [06](06-decisiones.md#indexador-no-a
 3. Fase 2 — Multicall3, validación por sesión, historial y timestamps persistidos, `getLogs` en paralelo.
 4. Fase 3 — Subgraph (`indexer/`), proxy `/api/graphql`, siembra de historial con verificación y fallback, sondeo por indexador.
 
-Pendiente del usuario: desplegar el subgraph en Subgraph Studio, crear el proyecto Vercel y cargar variables. Pendiente de verificación: suite e2e en Anvil (requiere Foundry instalado).
+Estado al 2026-12-02:
+
+- [x] Fases 0–3 implementadas (commit `4485501`).
+- [x] Subgraph `dafc-sepolia` v0.0.1 desplegado en Subgraph Studio y sincronizado;
+  110/110 logs idénticos a la RPC. Consulta (desarrollo, con límite de tasa):
+  `https://api.studio.thegraph.com/query/1765124/dafc-sepolia/v0.0.1`.
+- [x] `apps/web/.env.local` local con RPC e indexador habilitado (no versionado).
+- [ ] Vercel: importar repo con Root Directory `apps/web`; agregar Upstash Redis
+  desde el Marketplace; cargar variables de `apps/web/.env.example`
+  (`VITE_DAFC_RPC_URLS`, `VITE_DAFC_INDEXER_URL=/api/graphql`, `SUBGRAPH_URL`,
+  `PINATA_JWT`, `PINATA_GATEWAY`, `DAFC_ALLOWED_ORIGINS`); primer deploy y prueba
+  de lectura, badge «indexador» y publicación IPFS (réplica de firma → 409).
+- [ ] Verificar en Vercel que el runtime `nodejs22.x` de las funciones es aceptado
+  (ajustable con `DAFC_VERCEL_RUNTIME`).
+- [ ] Ejecutar `npm run web:test` (e2e en Anvil) en una máquina con Foundry.
+- [ ] Producción: publicar el subgraph en The Graph Network, crear API key y
+  usar la URL del gateway en `SUBGRAPH_URL` + `GRAPH_API_KEY`.
+- [x] Lecturas en rondas paralelas (fase A de rendimiento, 2026-12-02): carga
+  9,3 s → 2,9 s en frío; ver [06](06-decisiones.md#lecturas-en-rondas-paralelas--2026-12-02).
+  Falta correr la suite e2e en Anvil.
+- [ ] Rendimiento fase B (validación persistida) y fase C (snapshot en caché
+  mientras se verifica): requieren aprobación y ADR.
+- [ ] Al cambiar contratos: `npm run sepolia:manifest`, `npm run indexer:deploy --
+  --version-label v0.0.N` y actualizar `SUBGRAPH_URL`.

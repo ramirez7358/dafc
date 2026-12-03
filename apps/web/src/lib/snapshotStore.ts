@@ -37,13 +37,25 @@ export class EventStore<T extends IndexedEvent> {
       const stored = await this.persistence.load().catch(() => undefined);
       if (stored?.key === key) previous = stored;
     }
-    if (previous && (rebuild || previous.key !== key || target.number < previous.point.number
-      || await hashAt(previous.point.number) !== previous.point.hash)) {
-      this.clear(); previous = undefined;
-    }
-    const revision = this.revision;
-    const from = previous ? previous.point.number + 1n : origin;
-    const incoming = from <= target.number ? await fetch(from, target.number) : [];
+    if (previous && (rebuild || previous.key !== key || target.number < previous.point.number)) { this.clear(); previous = undefined; }
+    let revision = this.revision;
+    let incoming: T[];
+    if (previous) {
+      // The checkpoint hash check and the incremental fetch are independent: run them together, and keep the
+      // increment only if the checkpoint is still canonical. Otherwise discard it and rebuild from the origin.
+      const checkpoint = previous.point;
+      const from = checkpoint.number + 1n;
+      const increment = from <= target.number ? fetch(from, target.number) : Promise.resolve([]);
+      let canonical: boolean;
+      try { canonical = await hashAt(checkpoint.number) === checkpoint.hash; }
+      catch (error) { increment.catch(() => undefined); throw error; }
+      if (canonical) incoming = await increment;
+      else {
+        increment.catch(() => undefined);
+        this.clear(); previous = undefined; revision = this.revision;
+        incoming = origin <= target.number ? await fetch(origin, target.number) : [];
+      }
+    } else incoming = origin <= target.number ? await fetch(origin, target.number) : [];
     const unique = new Map<string, T>();
     for (const event of [...(previous?.events ?? []), ...incoming]) {
       if (event.blockNumber < origin || event.blockNumber > target.number) throw new InvalidSnapshotError('Evento fuera del bloque objetivo.');

@@ -1599,3 +1599,27 @@ gratuitas cada refresco hacía ~195 solicitudes secuenciales y tardaba ~34 s.
 - Alternativas descartadas: Ponder (requiere servidor y Postgres permanentes,
   incompatibles con Vercel gratuito); Envio/Goldsky quedan como alternativas
   compatibles con el mismo subgraph.
+
+## Lecturas en rondas paralelas — 2026-12-02
+
+- Problema medido: con indexador, la carga inicial seguía tardando ~9,5 s con
+  Tenderly (~1 min con RPC lentas o limitadas). No era el historial: eran ~28
+  ida-y-vueltas a la RPC encadenadas por `await` (validación, snapshot y
+  comprobaciones finales), y Multicall3 solo agrupa lecturas del mismo instante.
+- Decisión (fase A, sin cambiar el modelo de confianza): agrupar las lecturas
+  en rondas. Validación del despliegue en una sola ronda (los chequeos estáticos
+  de ABI/build van antes, sin RPC; los resultados se evalúan en el orden
+  original para conservar los mensajes de error). Lecturas que no dependen del
+  historial arrancan junto con él; las derivadas del historial arrancan todas a
+  la vez y solo encadenan dependencias reales (carnet → token → dueño,
+  revisión → elegibilidad de socios). El chequeo del bloque de control del
+  historial persistido corre en paralelo con el incremento, que se descarta si
+  el hash no coincide; lo mismo para el bloque cabeza del indexador.
+- Transporte: JSON-RPC batch en Sepolia (peticiones del mismo tick en un solo
+  HTTP) y reintentos acotados (1 por RPC con varias RPC y `fallback`; 3 con una
+  sola, desde 500 ms). Antes, 6 reintentos con backoff exponencial desde 1 s
+  podían frenar una lectura ~1 min.
+- Resultado medido (preview de producción, Tenderly): carga en frío 9,3 s / 40
+  peticiones → 2,9 s / 11; recarga con caché 9,7 s → 3,2 s.
+- Pendiente de aprobación: fase B (recordar la validación del despliegue entre
+  recargas) y fase C (mostrar el último snapshot mientras se verifica el nuevo).
