@@ -340,12 +340,20 @@ Estado al 2026-12-02:
 - [x] Vercel (2026-12-03): proyecto `dafc1/dafc` creado por CLI (Root Directory
   `apps/web`, archivos fuera de la raíz incluidos, Node 22.x); variables públicas
   `VITE_DAFC_RPC_URLS`, `VITE_DAFC_INDEXER_URL`, `SUBGRAPH_URL` cargadas; deploy
-  de producción en https://dafc-flax.vercel.app con lectura y badge «indexador»
+  de producción en https://dafc-sib.vercel.app con lectura y badge «indexador»
   verificados. Se corrigió `installCommand` (`--workspace @dafc/web`) y se agregó
   `.vercelignore` (sin `.env*` ni carpetas ajenas al build).
 - [x] Runtime `nodejs22.x` de las funciones aceptado por Vercel.
-- [ ] Vercel, pendiente del usuario: `PINATA_JWT` (y `GRAPH_API_KEY` si se usa),
-  Upstash Redis desde el Marketplace (`DAFC_ALLOWED_ORIGINS` ya cargada), redeploy y prueba de publicación IPFS (réplica de firma → 409).
+- [x] Vercel (2026-12-03): `PINATA_JWT` y Upstash Redis (`KV_REST_API_*`) cargados,
+  redeploy. Sonda con clave descartable: origen ajeno → 403; firma válida de
+  no consejero → 403 «Se requiere un consejero habilitado» (pasa por Upstash y
+  validación on-chain); `/api/graphql` → 200.
+- [x] Dominio `dafc-sib.vercel.app` (2026-12-03); `dafc-flax.vercel.app` redirige con
+  308 y `DAFC_ALLOWED_ORIGINS` apunta al nuevo origen.
+- [ ] MetaMask (Blockaid) marca el dominio nuevo como posible phishing al conectar:
+  reportar falso positivo y, si persiste, evaluar un dominio propio.
+- [ ] Prueba de publicación IPFS con wallet consejera en
+  https://dafc-sib.vercel.app (201 con CID) y réplica de la misma firma → 409.
 - [ ] Vercel: conectar GitHub (agregar Login Connection de GitHub a la cuenta y
   acceso de la app al repo) para deploys automáticos por push; hoy se despliega
   con `vercel deploy --prod` desde la raíz del repo.
