@@ -1623,3 +1623,34 @@ gratuitas cada refresco hacía ~195 solicitudes secuenciales y tardaba ~34 s.
   peticiones → 2,9 s / 11; recarga con caché 9,7 s → 3,2 s.
 - Pendiente de aprobación: fase B (recordar la validación del despliegue entre
   recargas) y fase C (mostrar el último snapshot mientras se verifica el nuevo).
+
+## Validación del despliegue persistida — 2026-12-02
+
+- Contexto: tras la fase A, la validación completa del despliegue (chainId,
+  bytecode de los 9 contratos, referencias cruzadas, configuración de cuotas)
+  seguía costando una ronda RPC propia en cada carga de página.
+- Base de la decisión: lo que se valida no puede cambiar después de validado.
+  Los contratos no tienen `selfdestruct`, `delegatecall` ni ruta de
+  actualización; las referencias son `immutable` o de asignación única
+  (`LinkProjects`/`voting` revierten si ya están enlazados, las cuotas solo se
+  habilitan una vez). Lo único que puede invalidarlo es una reorganización del
+  bloque de despliegue, que se sigue comprobando en cada carga.
+- Decisión (fase B): en Sepolia, el resultado de una validación completa
+  exitosa se guarda en IndexedDB (`validation:<chainId>:<deploymentBlockHash>`)
+  con los `codeHash` leídos de la cadena. En cargas siguientes se restaura si:
+  la huella coincide (manifiesto sin `rpcUrl`, builds esperados y el código
+  de `validateDeploymentFully`), no superó 24 h y los `codeHash` son válidos y
+  compatibles con el manifiesto. Aun así, el bloque de despliegue se compara
+  con la cadena; ahora viaja en la primera ronda junto al bloque cabeza.
+- Invalidación: hash de anclaje distinto, cualquier error de validación,
+  huella distinta (cambio de manifiesto, de builds o de las comprobaciones) o
+  vencimiento. En todos los casos se borra el registro y se valida completo.
+  El fixture de Anvil siempre valida completo.
+- Fuera de alcance: no se persisten estados, saldos ni permisos; esos se leen
+  siempre de la RPC al bloque del snapshot.
+- Resultado medido (preview de producción, Tenderly): recarga con caché 3,2 s
+  / 10 peticiones → 1,8 s / 7. Prueba de manipulación: con la huella alterada
+  se ejecutó la validación completa y se reescribió el registro.
+- Observación: el gateway público de Tenderly respondió 429 tras recargas
+  seguidas; viem reintenta a los 500 ms. Para Vercel conviene una RPC con clave
+  propia como primera URL de `VITE_DAFC_RPC_URLS`.

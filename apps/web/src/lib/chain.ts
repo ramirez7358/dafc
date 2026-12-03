@@ -98,18 +98,51 @@ export const label = (address: string) => Object.entries(raw.accounts).find(([, 
 export const short = (s: string) => `${s.slice(0, 8)}…${s.slice(-6)}`;
 export const categories = Object.entries(raw.categories ?? {}).map(([name, id]) => ({ name, id: id as Hex }));
 export const categoryLabel = (id: string) => categories.find(c => same(c.id, id))?.name ?? short(id);
-// Bytecode, build hashes and cross-contract references are immutable once validated. On Sepolia a full validation runs once
-// per page session; later calls only confirm the deployment block is still canonical. The Anvil fixture always validates fully.
+// Bytecode, build hashes and cross-contract references are immutable once validated: the contracts have no selfdestruct,
+// delegatecall or upgrade path, and every reference is `immutable` or set-once. On Sepolia a full validation runs once and is
+// remembered in IndexedDB (bounded by VALIDATION_TTL); later loads only confirm the deployment block is still canonical.
+// The record is bound to a fingerprint of the manifest, the expected builds and the validation code itself, so a change to
+// any of them (including new checks) forces a full validation.
+// The Anvil fixture always validates fully. See docs/06-decisiones.md, "Validación del despliegue persistida".
 let validatedAt: string | undefined;
-export async function validateDeployment(blockNumber?: bigint) {
-  if (!localFixture && validatedAt === raw.deploymentBlockHash) {
-    const anchor = await client.getBlock({ blockNumber: BigInt(raw.deploymentBlock) });
-    if (same(anchor.hash, raw.deploymentBlockHash)) return;
+const VALIDATION_TTL = 24 * 60 * 60 * 1000;
+const validationKey = `validation:${raw.chainId}:${raw.deploymentBlockHash}`;
+interface StoredValidation { fingerprint: Hex; savedAt: number; codeHashes: Record<string, string> }
+let fingerprint: Hex | undefined;
+const validationFingerprint = () => fingerprint ??= keccak256(toBytes(JSON.stringify([validateDeploymentFully.toString(), { ...raw, rpcUrl: undefined },
+  [legacyResponseAbiHash, legacyResponseBuildHash, schema4ResponseBuildHash, schema4TreasuryBuild, legacyMembershipBuilds, schema5ResponseBuildHash, membershipBuilds, responseAbiHash, responseBuildHash]])));
+let restoring: Promise<void> | undefined;
+/** Loads a remembered full validation (once per page). The anchor block is still checked by the caller before use. */
+export function restoreValidation(): Promise<void> {
+  if (localFixture) return Promise.resolve();
+  return restoring ??= (async () => {
+    const stored = await cacheGet<StoredValidation>(validationKey).catch(() => undefined);
+    const age = stored ? Date.now() - stored.savedAt : Infinity;
+    if (!stored || stored.fingerprint !== validationFingerprint() || !(age >= 0 && age < VALIDATION_TTL)) return;
+    const entries = Object.entries(contracts);
+    if (!entries.every(([name, c]) => /^0x[0-9a-f]{64}$/.test(stored.codeHashes[name] ?? '') && (!c.codeHash || c.codeHash === stored.codeHashes[name]))) return;
+    if (validatedAt === raw.deploymentBlockHash) return; // A full validation finished meanwhile.
+    for (const [name, c] of entries) c.codeHash = stored.codeHashes[name];
+    validatedAt = raw.deploymentBlockHash;
+  })();
+}
+export const deploymentValidated = () => !localFixture && validatedAt === raw.deploymentBlockHash;
+/** `anchor` may be prefetched by the caller (same request round as the head block) when deploymentValidated() is true. */
+export async function validateDeployment(blockNumber?: bigint, anchor?: Promise<{ hash: Hex | null }>) {
+  await restoreValidation();
+  if (deploymentValidated()) {
+    if (same((await (anchor ?? client.getBlock({ blockNumber: BigInt(raw.deploymentBlock) }))).hash ?? undefined, raw.deploymentBlockHash)) return;
     validatedAt = undefined;
+    void cacheDelete(validationKey);
     throw new InvalidSnapshotError(`El bloque de despliegue de ${raw.networkName} no coincide con la configuración.`);
   }
-  await validateDeploymentFully(blockNumber);
-  if (!localFixture) validatedAt = raw.deploymentBlockHash;
+  try { await validateDeploymentFully(blockNumber); }
+  catch (error) { if (error instanceof InvalidSnapshotError) void cacheDelete(validationKey); throw error; }
+  if (!localFixture) {
+    validatedAt = raw.deploymentBlockHash;
+    void cacheSet(validationKey, { fingerprint: validationFingerprint(), savedAt: Date.now(),
+      codeHashes: Object.fromEntries(Object.entries(contracts).map(([name, c]) => [name, c.codeHash])) } satisfies StoredValidation);
+  }
 }
 async function validateDeploymentFully(blockNumber?: bigint) {
   if (configProblems) throw new InvalidSnapshotError(`Configuración Sepolia incompleta: ${configProblems}`);
@@ -316,11 +349,14 @@ async function assembleSnapshot(account?: Address, options: { rebuild?: boolean 
   try {
     // Reads are grouped into as few sequential rounds as possible. Every round trip costs a full RPC latency, and reads
     // that start in the same tick at the same block share one Multicall3 eth_call (and one HTTP request with JSON-RPC batching).
-    // Round 1: head block, plus the genesis hash (fixed per chain, fetched once per page session on Sepolia).
+    // Round 1: head block, plus the genesis hash (fixed per chain, fetched once per page session on Sepolia) and, when the
+    // deployment is already validated (this session or remembered), its anchor block, so validation needs no round of its own.
+    await restoreValidation();
+    const anchorRead = deploymentValidated() ? settle(client.getBlock({ blockNumber: BigInt(raw.deploymentBlock) })) : undefined;
     const [block, genesis] = await Promise.all([client.getBlock(), localFixture || !genesisHash ? client.getBlock({ blockNumber: 0n }) : undefined]);
     if (block.number < BigInt(raw.deploymentBlock)) { history.clear(); throw new InvalidSnapshotError('Despliegue obsoleto: cadena reiniciada.'); }
-    // Round 2: deployment validation (a single round; on later refreshes only the anchor block).
-    try { await validateDeployment(block.number); }
+    // Round 2 (first visit or after expiry only): full deployment validation, a single round.
+    try { await validateDeployment(block.number, anchorRead && take(anchorRead)); }
     catch (error) { if (error instanceof InvalidSnapshotError) history.clear(); throw error; }
     if (genesis) genesisHash = genesis.hash;
     const instance = JSON.stringify([localFixture ? rpcUrls.join(',') : raw.chainId, raw.schemaVersion, genesisHash, raw.deploymentBlock, raw.deploymentBlockHash,

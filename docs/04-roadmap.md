@@ -350,7 +350,9 @@ Estado al 2026-12-02:
 - [x] Lecturas en rondas paralelas (fase A de rendimiento, 2026-12-02): carga
   9,3 s → 2,9 s en frío; ver [06](06-decisiones.md#lecturas-en-rondas-paralelas--2026-12-02).
   Falta correr la suite e2e en Anvil.
-- [ ] Rendimiento fase B (validación persistida) y fase C (snapshot en caché
-  mientras se verifica): requieren aprobación y ADR.
+- [x] Rendimiento fase B (validación persistida, 2026-12-02): recarga 3,2 s →
+  1,8 s; ver [06](06-decisiones.md#validación-del-despliegue-persistida--2026-12-02).
+- [ ] Rendimiento fase C (snapshot en caché mientras se verifica): requiere
+  aprobación y ADR.
 - [ ] Al cambiar contratos: `npm run sepolia:manifest`, `npm run indexer:deploy --
   --version-label v0.0.N` y actualizar `SUBGRAPH_URL`.
